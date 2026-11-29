@@ -390,6 +390,15 @@
             <Edit class="w-4 h-4" />
           </button>
 
+          <!-- Print Barcode Button -->
+          <router-link
+            :to="`/ohda/barcode-print?productId=${data.id}`"
+            class="p-1.5 rounded-xl bg-brand-light dark:bg-white/5 hover:bg-brand-accent/20 text-brand-gray hover:text-brand-accent transition cursor-pointer border border-brand-gray/15"
+            title="طباعة باركود الصنف"
+          >
+            <Printer class="w-4 h-4" />
+          </router-link>
+
           <!-- Movements History Button -->
           <button
             type="button"
@@ -541,6 +550,13 @@
             >
               <Edit class="w-3.5 h-3.5" />
             </button>
+            <router-link
+              :to="`/ohda/barcode-print?productId=${p.id}`"
+              class="p-1.5 rounded-xl bg-brand-light dark:bg-white/5 hover:bg-brand-accent/20 text-brand-gray hover:text-brand-accent transition cursor-pointer border border-brand-gray/15"
+              title="طباعة باركود الصنف"
+            >
+              <Printer class="w-3.5 h-3.5" />
+            </router-link>
             <button
               type="button"
               @click="openMovementsHistoryModal(p)"
@@ -740,6 +756,7 @@
                   placeholder="ابحث واختر الرف..."
                   filter
                   @change="syncDefaultShelfLocation"
+                  @update:modelValue="syncDefaultShelfLocation"
                   class="w-full text-xs"
                 />
 
@@ -1483,7 +1500,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useOhdaInventoryStore } from "../stores/useOhdaInventoryStore";
 import { useOhdaWarehouseBinStore } from "../stores/useOhdaWarehouseBinStore";
 import { useToastStore } from "@/stores/toastStore";
@@ -1845,13 +1862,13 @@ const warehouseSelectOptions = computed(() => {
 
 const selectedWarehouseName = computed(() => {
   if (!selectedWarehouseId.value) return "";
-  const dept = binStore.departments?.find(d => d.id === selectedWarehouseId.value);
+  const dept = binStore.departments?.find(d => d.id == selectedWarehouseId.value);
   return dept?.name || "المستودع المختار";
 });
 
 const shelvesForSelectedWarehouse = computed(() => {
   if (!selectedWarehouseId.value) return [];
-  const deptBins = (binStore.bins || []).filter(b => b.departmentId === selectedWarehouseId.value);
+  const deptBins = (binStore.bins || []).filter(b => b.departmentId == selectedWarehouseId.value);
   const options = deptBins.map(b => ({
     value: b.name || b.code,
     label: `${b.name} (${b.code}) - سعة شاغرة: ${b.remainingCapacity != null ? b.remainingCapacity : Math.max(0, (b.capacity || 0) - (b.itemsCount || 0))}`
@@ -1883,7 +1900,7 @@ const categoryFilterOptions = computed(() => {
 });
 
 function onWarehouseSelectionChange() {
-  const deptBins = (binStore.bins || []).filter(b => b.departmentId === selectedWarehouseId.value);
+  const deptBins = (binStore.bins || []).filter(b => b.departmentId == selectedWarehouseId.value);
   if (deptBins.length > 0) {
     selectedShelfName.value = deptBins[0].name || deptBins[0].code;
   } else {
@@ -1911,6 +1928,11 @@ function syncDefaultShelfLocation() {
   form.value.defaultShelfLocation = `[${wName}] ${sName}`;
 }
 
+// Watch warehouse and shelf selections to keep defaultShelfLocation always in sync
+watch([selectedWarehouseId, selectedShelfName, isCustomShelfMode, customShelfText], () => {
+  syncDefaultShelfLocation();
+}, { deep: true });
+
 function initShelfSelection(locationStr) {
   isCustomShelfMode.value = false;
   customShelfText.value = "";
@@ -1925,34 +1947,47 @@ function initShelfSelection(locationStr) {
   const str = locationStr.trim();
   const bracketMatch = str.match(/^\[(.*?)\]\s*(.*)$/);
   if (bracketMatch) {
-    const wName = bracketMatch[1].trim();
+    const wName = bracketMatch[1].trim().toLowerCase();
     const sName = bracketMatch[2].trim();
-    const dept = binStore.departments?.find(d => d.name.trim() === wName);
+    const dept = binStore.departments?.find(d => d.name && d.name.trim().toLowerCase() === wName);
     if (dept) {
       selectedWarehouseId.value = dept.id;
-      const binExists = (binStore.bins || []).some(
-        b => b.departmentId === dept.id && (b.name === sName || b.code === sName)
+      const exactBin = (binStore.bins || []).find(
+        b => b.departmentId == dept.id && (
+          b.name?.toLowerCase() === sName.toLowerCase() ||
+          b.code?.toLowerCase() === sName.toLowerCase() ||
+          sName.toLowerCase().includes(b.name?.toLowerCase() || "") ||
+          sName.toLowerCase().includes(b.code?.toLowerCase() || "")
+        )
       );
-      if (binExists || sName === "الرف الرئيسي") {
-        selectedShelfName.value = sName;
+      if (exactBin || sName === "الرف الرئيسي") {
+        selectedShelfName.value = exactBin ? (exactBin.name || exactBin.code) : sName;
       } else {
         isCustomShelfMode.value = true;
         customShelfText.value = sName;
       }
+      syncDefaultShelfLocation();
       return;
     }
   }
 
-  const matchedBin = (binStore.bins || []).find(b => b.name === str || b.code === str);
+  const matchedBin = (binStore.bins || []).find(b =>
+    b.name?.toLowerCase() === str.toLowerCase() ||
+    b.code?.toLowerCase() === str.toLowerCase() ||
+    str.toLowerCase().includes(b.name?.toLowerCase() || "") ||
+    str.toLowerCase().includes(b.code?.toLowerCase() || "")
+  );
   if (matchedBin && matchedBin.departmentId) {
     selectedWarehouseId.value = matchedBin.departmentId;
     selectedShelfName.value = matchedBin.name || matchedBin.code;
+    syncDefaultShelfLocation();
     return;
   }
 
   selectedWarehouseId.value = binStore.departments?.[0]?.id || null;
   isCustomShelfMode.value = true;
   customShelfText.value = str;
+  syncDefaultShelfLocation();
 }
 
 // Computed Metrics
@@ -2088,6 +2123,9 @@ async function saveProduct() {
     return;
   }
 
+  // Synchronize shelf location before building payload
+  syncDefaultShelfLocation();
+
   saving.value = true;
   try {
     const targetQty = Number(form.value.currentQuantity) || 0;
@@ -2126,6 +2164,10 @@ async function saveProduct() {
     if (res.success) {
       toastStore.addSuccessToast(res.message || (isEditing.value ? "تم تحديث الصنف بنجاح" : "تمت إضافة الصنف بنجاح"));
       showModal.value = false;
+      await Promise.all([
+        inventoryStore.fetchProducts(),
+        binStore.fetchBins()
+      ]);
     } else {
       toastStore.addErrorToast(res.message || "فشلت العملية");
     }
@@ -2239,10 +2281,15 @@ async function executeDeleteProduct() {
 
 // Excel Actions
 function exportExcel() {
-  if (typeof inventoryStore.exportExcel === 'function') {
-    inventoryStore.exportExcel("products");
+  const dataToExport = (filteredProducts.value && filteredProducts.value.length > 0)
+    ? filteredProducts.value
+    : inventoryStore.products;
+  if (typeof inventoryStore.exportProductsToExcel === 'function') {
+    inventoryStore.exportProductsToExcel(dataToExport);
+  } else if (typeof inventoryStore.exportExcel === 'function') {
+    inventoryStore.exportExcel("products", dataToExport);
   } else if (typeof inventoryStore.exportToExcel === 'function') {
-    inventoryStore.exportToExcel("products");
+    inventoryStore.exportToExcel("products", dataToExport);
   }
 }
 

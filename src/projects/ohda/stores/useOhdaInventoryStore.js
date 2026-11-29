@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { apiGet, apiPost, apiPut, apiDelete } from "@/utilities/fetchApi";
+import { exportToExcelCsv } from "../utils/excelHelper";
 
 export const useOhdaInventoryStore = defineStore("ohdaInventory", {
   state: () => ({
@@ -245,7 +246,8 @@ export const useOhdaInventoryStore = defineStore("ohdaInventory", {
     // ------------------------------------
     // Categories Endpoints (/api/Category)
     // ------------------------------------
-    async fetchCategories() {
+    async fetchCategories(force = false) {
+      if (this.categories.length > 0 && !force) return this.categories;
       try {
         const res = await apiGet("/api/Category");
         const data = res?.data?.objects || res?.data?.singleObject;
@@ -318,7 +320,8 @@ export const useOhdaInventoryStore = defineStore("ohdaInventory", {
     // ------------------------------------
     // Suppliers Endpoints (/api/Supplier)
     // ------------------------------------
-    async fetchSuppliers() {
+    async fetchSuppliers(force = false) {
+      if (this.suppliers.length > 0 && !force) return this.suppliers;
       try {
         const res = await apiGet("/api/Supplier");
         const data = res?.data?.objects || res?.data?.singleObject;
@@ -430,34 +433,93 @@ export const useOhdaInventoryStore = defineStore("ohdaInventory", {
     // ------------------------------------
     // Excel Import & Export (/api/Excel/*)
     // ------------------------------------
-    exportExcel(entityName = "products") {
-      return this.exportToExcel(entityName);
+    exportProductsToExcel(customList = null) {
+      const list = (customList && Array.isArray(customList) && customList.length > 0)
+        ? customList
+        : (this.products || []);
+
+      const columns = [
+        { key: "sku", label: "كود الصنف (SKU)" },
+        { key: "name", label: "اسم الصنف / المنتج" },
+        { key: "categoryName", label: "التصنيف / الفئة", formatter: v => v || "عام" },
+        { key: "unit", label: "وحدة القياس الأساسية", formatter: v => v || "قطعة" },
+        { key: "currentQuantity", label: "رصيد المخزون الحالي", formatter: (v, item) => Number(item.currentQuantity ?? item.quantity ?? 0) },
+        { key: "costPrice", label: "سعر التكلفة (ج.م)", formatter: (v, item) => Number(item.costPrice ?? item.purchasePrice ?? 0).toFixed(2) },
+        { key: "sellingPrice", label: "سعر البيع للجمهور (ج.م)", formatter: (v, item) => Number(item.sellingPrice ?? item.unitPrice ?? 0).toFixed(2) },
+        { key: "totalCost", label: "إجمالي قيمة المخزون بالتكلفة (ج.م)", formatter: (v, item) => ((Number(item.currentQuantity ?? item.quantity ?? 0)) * (Number(item.costPrice ?? item.purchasePrice ?? 0))).toFixed(2) },
+        { key: "totalSelling", label: "إجمالي قيمة المخزون بسعر البيع (ج.م)", formatter: (v, item) => ((Number(item.currentQuantity ?? item.quantity ?? 0)) * (Number(item.sellingPrice ?? item.unitPrice ?? 0))).toFixed(2) },
+        { key: "defaultShelfLocation", label: "المستودع وموقع الرف", formatter: v => v || "غير محدد" },
+        { key: "minQuantity", label: "حد الطلب (تنبيه النقص)", formatter: (v, item) => Number(item.minQuantity ?? item.minThreshold ?? 5) },
+        { key: "barcode", label: "الباركود", formatter: v => v || "" },
+        { key: "supplierName", label: "المورد", formatter: v => v || "" },
+        { key: "trackSerialNumbers", label: "يتطلب رقم تسلسلي (سيريال)", formatter: (v, item) => (item.trackSerialNumbers || item.requiresSerialNumber) ? "نعم" : "لا" },
+        { key: "hasExpiryDate", label: "له تاريخ صلاحية", formatter: v => v ? "نعم" : "لا" },
+        { key: "isMeasurable", label: "يقبل كسور وتجزئة", formatter: (v, item) => (item.isMeasurable || item.isDivisible) ? "نعم" : "لا" }
+      ];
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      exportToExcelCsv(`دليل_الأصناف_وقطع_الغيار_${dateStr}.csv`, columns, list);
     },
 
-    async exportToExcel(entityName) {
-      try {
-        const res = await apiGet(`/api/Excel/export/${entityName}`, { responseType: 'blob' });
-        if (res?.data) {
-          const url = URL.createObjectURL(new Blob([res.data]));
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = `Ohda_${entityName}_Export.xlsx`;
-          link.click();
-          URL.revokeObjectURL(url);
-          return;
+    exportInventoryToExcel(customList = null) {
+      const list = (customList && Array.isArray(customList) && customList.length > 0)
+        ? customList
+        : (this.products || []);
+
+      const columns = [
+        { key: "sku", label: "كود الصنف (SKU)" },
+        { key: "name", label: "اسم الصنف" },
+        { key: "categoryName", label: "التصنيف", formatter: v => v || "عام" },
+        { key: "currentQuantity", label: "الرصيد الفعلي المتاح", formatter: (v, item) => Number(item.currentQuantity ?? item.quantity ?? 0) },
+        { key: "unit", label: "وحدة القياس", formatter: v => v || "قطعة" },
+        { key: "costPrice", label: "سعر التكلفة للوحدة (ج.م)", formatter: (v, item) => Number(item.costPrice ?? item.purchasePrice ?? 0).toFixed(2) },
+        { key: "totalCost", label: "إجمالي قيمة المخزون بالتكلفة (ج.م)", formatter: (v, item) => ((Number(item.currentQuantity ?? item.quantity ?? 0)) * (Number(item.costPrice ?? item.purchasePrice ?? 0))).toFixed(2) },
+        { key: "sellingPrice", label: "سعر البيع المقترح (ج.م)", formatter: (v, item) => Number(item.sellingPrice ?? item.unitPrice ?? 0).toFixed(2) },
+        { key: "totalSelling", label: "إجمالي قيمة المخزون بسعر البيع (ج.م)", formatter: (v, item) => ((Number(item.currentQuantity ?? item.quantity ?? 0)) * (Number(item.sellingPrice ?? item.unitPrice ?? 0))).toFixed(2) },
+        { key: "minQuantity", label: "حد الأمان الأدنى", formatter: (v, item) => Number(item.minQuantity ?? item.minThreshold ?? 5) },
+        { key: "status", label: "حالة المخزون", formatter: (v, item) => {
+          const qty = Number(item.currentQuantity ?? item.quantity ?? 0);
+          const min = Number(item.minQuantity ?? item.minThreshold ?? 5);
+          if (qty <= 0) return "نفد الرصيد";
+          if (qty <= min) return "منخفض (يحتاج توريد)";
+          return "متوفر";
+        }},
+        { key: "defaultShelfLocation", label: "المستودع وموقع الرف", formatter: v => v || "غير محدد" },
+        { key: "barcode", label: "الباركود", formatter: v => v || "" }
+      ];
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      exportToExcelCsv(`تقرير_أرصدة_المخزون_${dateStr}.csv`, columns, list);
+    },
+
+    exportExcel(entityName = "products", customList = null) {
+      return this.exportToExcel(entityName, customList);
+    },
+
+    async exportToExcel(entityName = "products", customList = null) {
+      if (!customList) {
+        try {
+          const res = await apiGet(`/api/Excel/export/${entityName}`, { responseType: 'blob' });
+          if (res?.data && res.data.size > 0 && (res.data.type?.includes("spreadsheet") || res.data.type?.includes("excel") || res.data.type?.includes("octet-stream") || res.headers?.['content-type']?.includes('spreadsheetml'))) {
+            const url = URL.createObjectURL(new Blob([res.data]));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Ohda_${entityName}_Export_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            link.click();
+            URL.revokeObjectURL(url);
+            return;
+          }
+        } catch (err) {
+          console.warn("Backend Excel export unavailable, using client-side CSV helper:", err);
         }
-      } catch (err) {
-        console.warn("API Excel Export fallback, saving JSON file locally", err);
       }
 
-      const dataStr = JSON.stringify(this[entityName] || this.products, null, 2);
-      const blob = new Blob([dataStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `Ohda_${entityName}_Export_${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
+      // Seamless fallback with full Arabic headers and proper columns
+      if (entityName === "inventory") {
+        this.exportInventoryToExcel(customList);
+      } else {
+        this.exportProductsToExcel(customList);
+      }
     },
 
     async importExcelProducts(file) {

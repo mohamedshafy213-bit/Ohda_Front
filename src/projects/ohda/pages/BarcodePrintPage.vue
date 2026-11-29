@@ -75,9 +75,9 @@
                 <span>الفئة:</span>
                 <span>{{ selectedProduct.categoryName || 'عام' }}</span>
               </div>
-              <div v-if="selectedProduct.unitPrice" class="flex items-center justify-between text-[11px] text-brand-gray">
+              <div v-if="selectedProductPrice" class="flex items-center justify-between text-[11px] text-brand-gray">
                 <span>السعر:</span>
-                <span class="font-bold text-emerald-600 font-mono">{{ selectedProduct.unitPrice }} ر.س</span>
+                <span class="font-bold text-emerald-600 font-mono">{{ selectedProductPrice.toFixed(2) }} ج.م</span>
               </div>
             </div>
 
@@ -256,7 +256,7 @@
                     <span v-if="item.serial" class="font-bold text-slate-800 truncate">S/N: {{ item.serial }}</span>
                     <span v-else class="text-[8px] text-slate-400">صنف مخزني</span>
                     <span v-if="labelOptions.showPrice && item.price" class="font-bold text-emerald-700 font-mono">
-                      {{ item.price }} ر.س
+                      {{ item.price }} ج.م
                     </span>
                   </div>
                 </div>
@@ -302,7 +302,7 @@
             <span v-if="item.serial" class="serial-text">S/N: {{ item.serial }}</span>
             <span v-else class="serial-text">#{{ item.barcode }}</span>
             <span v-if="labelOptions.showPrice && item.price" class="price-text">
-              {{ item.price }} ر.س
+              {{ item.price }} ج.م
             </span>
           </div>
         </div>
@@ -453,11 +453,18 @@ async function onProductChange() {
   }
 }
 
+const selectedProductPrice = computed(() => {
+  if (!selectedProduct.value) return 0;
+  return Number(selectedProduct.value.sellingPrice ?? selectedProduct.value.unitPrice ?? 0);
+});
+
 const previewItems = computed(() => {
   if (!selectedProduct.value) return [];
 
   const masterCode = selectedProduct.value.barcode || selectedProduct.value.sku || "PROD";
   const masterQr = qrMap.value[masterCode] || "";
+  const priceVal = Number(selectedProduct.value.sellingPrice ?? selectedProduct.value.unitPrice ?? 0);
+  const formattedPrice = priceVal > 0 ? priceVal.toFixed(2) : null;
 
   if (printMode.value === "serials" && productSerials.value.length > 0) {
     return productSerials.value.map(item => ({
@@ -465,7 +472,7 @@ const previewItems = computed(() => {
       sku: selectedProduct.value.sku,
       barcode: item.serialNumber || masterCode,
       serial: item.serialNumber,
-      price: selectedProduct.value.unitPrice,
+      price: formattedPrice,
       qrDataUrl: qrMap.value[item.serialNumber] || masterQr
     }));
   }
@@ -479,7 +486,7 @@ const previewItems = computed(() => {
       sku: selectedProduct.value.sku,
       barcode: masterCode,
       serial: null,
-      price: selectedProduct.value.unitPrice,
+      price: formattedPrice,
       qrDataUrl: masterQr
     });
   }
@@ -545,7 +552,300 @@ function getLabelItemStyle() {
 }
 
 function handlePrint() {
-  window.print();
+  if (!previewItems.value.length) return;
+
+  // 1. Remove old print iframe if present
+  const oldIframe = document.getElementById("barcode-print-iframe");
+  if (oldIframe) {
+    oldIframe.remove();
+  }
+
+  // 2. Create isolated print iframe
+  const iframe = document.createElement("iframe");
+  iframe.id = "barcode-print-iframe";
+  iframe.style.position = "fixed";
+  iframe.style.top = "-9999px";
+  iframe.style.left = "-9999px";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "none";
+  document.body.appendChild(iframe);
+
+  // 3. Determine exact page size for printer driver
+  let pageSizeCss = "@page { size: auto; margin: 0; }";
+  if (selectedTemplate.value === "thermal_50x25") {
+    pageSizeCss = "@page { size: 50mm 25mm; margin: 0; }";
+  } else if (selectedTemplate.value === "thermal_60x40") {
+    pageSizeCss = "@page { size: 60mm 40mm; margin: 0; }";
+  } else if (selectedTemplate.value === "shelf_tag") {
+    pageSizeCss = "@page { size: 85mm 50mm; margin: 0; }";
+  } else if (selectedTemplate.value === "a4_24") {
+    pageSizeCss = "@page { size: A4 portrait; margin: 8mm 6mm; }";
+  } else if (selectedTemplate.value === "a4_30") {
+    pageSizeCss = "@page { size: A4 portrait; margin: 6mm 6mm; }";
+  }
+
+  const printAreaEl = document.getElementById("print-area");
+  if (!printAreaEl) {
+    window.print();
+    return;
+  }
+
+  const printHtml = printAreaEl.innerHTML;
+
+  const doc = iframe.contentWindow.document;
+  doc.open();
+  doc.write(`
+    <!DOCTYPE html>
+    <html dir="rtl" lang="ar">
+    <head>
+      <meta charset="utf-8">
+      <title>طباعة الملصقات - ${selectedProduct.value?.name || 'الباركود'}</title>
+      <style>
+        ${pageSizeCss}
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #ffffff !important;
+          color: #000000 !important;
+          direction: rtl !important;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", "Tajawal", Tahoma, sans-serif;
+        }
+
+        /* 50x25mm Thermal Roll */
+        .print-thermal-50x25 {
+          width: 50mm;
+          margin: 0 auto;
+        }
+        .print-thermal-50x25 .print-label-item {
+          width: 50mm;
+          height: 25mm;
+          max-height: 25mm;
+          padding: 1.5mm 2mm;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          align-items: center;
+          text-align: center;
+          overflow: hidden;
+          page-break-inside: avoid;
+          break-inside: avoid;
+          page-break-after: always;
+          break-after: page;
+        }
+        .print-thermal-50x25 .print-label-item:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+
+        /* 60x40mm Thermal Roll */
+        .print-thermal-60x40 {
+          width: 60mm;
+          margin: 0 auto;
+        }
+        .print-thermal-60x40 .print-label-item {
+          width: 60mm;
+          height: 40mm;
+          max-height: 40mm;
+          padding: 2mm 3mm;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          align-items: center;
+          text-align: center;
+          overflow: hidden;
+          page-break-inside: avoid;
+          break-inside: avoid;
+          page-break-after: always;
+          break-after: page;
+        }
+        .print-thermal-60x40 .print-label-item:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+
+        /* Shelf Tag 85x50mm */
+        .print-shelf-tag {
+          width: 85mm;
+          margin: 0 auto;
+        }
+        .print-shelf-tag .print-label-item {
+          width: 85mm;
+          height: 50mm;
+          max-height: 50mm;
+          padding: 3mm 4mm;
+          border: 1px dashed #bbb;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          align-items: center;
+          text-align: center;
+          overflow: hidden;
+          page-break-inside: avoid;
+          break-inside: avoid;
+          page-break-after: always;
+          break-after: page;
+        }
+        .print-shelf-tag .print-label-item:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+
+        /* A4 24 labels (3 cols x 8 rows) */
+        .print-a4-24 {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 2.5mm;
+          width: 100%;
+          page-break-inside: auto;
+        }
+        .print-a4-24 .print-label-item {
+          height: 33.5mm;
+          max-height: 33.5mm;
+          padding: 2mm;
+          border: 1px dotted #ccc;
+          border-radius: 4px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          align-items: center;
+          text-align: center;
+          overflow: hidden;
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+
+        /* A4 30 labels (3 cols x 10 rows) */
+        .print-a4-30 {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 2mm;
+          width: 100%;
+          page-break-inside: auto;
+        }
+        .print-a4-30 .print-label-item {
+          height: 26.5mm;
+          max-height: 26.5mm;
+          padding: 1.5mm;
+          border: 1px dotted #ccc;
+          border-radius: 3px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          align-items: center;
+          text-align: center;
+          overflow: hidden;
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+
+        /* Content elements inside each label */
+        .label-header {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 7.5pt;
+          font-weight: bold;
+          border-bottom: 0.5pt solid #eee;
+          padding-bottom: 1.5px;
+          margin-bottom: 1px;
+          color: #333;
+        }
+        .branch-name {
+          max-width: 65%;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .sku-text {
+          font-family: monospace;
+          direction: ltr;
+          font-size: 7pt;
+        }
+        .product-name {
+          font-size: 8pt;
+          font-weight: bold;
+          line-height: 1.15;
+          max-height: 2.3em;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          width: 100%;
+          color: #111;
+          margin: 1px 0;
+        }
+        .barcode-wrapper {
+          width: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 3px;
+          margin: auto 0;
+        }
+        .barcode-svg-container {
+          flex: 1;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-width: 0;
+        }
+        .barcode-svg-container svg {
+          max-width: 100%;
+          height: auto;
+          max-height: 12mm;
+        }
+        .qr-code-img {
+          width: 9mm;
+          height: 9mm;
+          object-fit: contain;
+          flex-shrink: 0;
+        }
+        .label-footer {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 7pt;
+          border-top: 0.5pt solid #eee;
+          padding-top: 1.5px;
+          margin-top: 1px;
+          color: #444;
+        }
+        .serial-text {
+          font-family: monospace;
+          direction: ltr;
+          font-size: 6.5pt;
+        }
+        .price-text {
+          font-weight: bold;
+          font-size: 7.5pt;
+          color: #000;
+        }
+      </style>
+    </head>
+    <body>
+      ${printHtml}
+    </body>
+    </html>
+  `);
+  doc.close();
+
+  setTimeout(() => {
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+  }, 250);
 }
 </script>
 
@@ -588,7 +888,7 @@ function handlePrint() {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
     gap: 8px !important;
-    padding: 10mm 5mm !important;
+    padding: 8mm 5mm !important;
     page-break-inside: auto !important;
   }
 
@@ -596,7 +896,7 @@ function handlePrint() {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
     gap: 6px !important;
-    padding: 8mm 5mm !important;
+    padding: 6mm 5mm !important;
     page-break-inside: auto !important;
   }
 
@@ -613,8 +913,13 @@ function handlePrint() {
     page-break-inside: avoid !important;
     width: 50mm !important;
     height: 25mm !important;
+    max-height: 25mm !important;
     margin: 0 auto !important;
     box-sizing: border-box !important;
+  }
+
+  .print-thermal-50x25 .print-label-item:last-child {
+    page-break-after: auto !important;
   }
 
   .print-thermal-60x40 .print-label-item {
@@ -622,12 +927,16 @@ function handlePrint() {
     page-break-inside: avoid !important;
     width: 60mm !important;
     height: 40mm !important;
+    max-height: 40mm !important;
     margin: 0 auto !important;
     box-sizing: border-box !important;
   }
 
+  .print-thermal-60x40 .print-label-item:last-child {
+    page-break-after: auto !important;
+  }
+
   .print-label-item {
-    border: 1px solid #ddd !important;
     padding: 4px 6px !important;
     display: flex !important;
     flex-direction: column !important;
@@ -644,17 +953,17 @@ function handlePrint() {
     width: 100% !important;
     display: flex !important;
     justify-content: space-between !important;
-    font-size: 8pt !important;
+    font-size: 7.5pt !important;
     font-weight: bold !important;
     border-bottom: 0.5pt solid #eee !important;
     padding-bottom: 2px !important;
   }
 
   .product-name {
-    font-size: 9pt !important;
+    font-size: 8pt !important;
     font-weight: bold !important;
-    margin: 2px 0 !important;
-    line-height: 1.1 !important;
+    margin: 1px 0 !important;
+    line-height: 1.15 !important;
   }
 
   .barcode-wrapper {
@@ -662,25 +971,25 @@ function handlePrint() {
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
-    gap: 4px !important;
+    gap: 3px !important;
     margin: auto 0 !important;
   }
 
   .barcode-svg-container {
     flex: 1 !important;
-    height: 30px !important;
+    max-height: 12mm !important;
   }
 
   .qr-code-img {
-    width: 32px !important;
-    height: 32px !important;
+    width: 9mm !important;
+    height: 9mm !important;
   }
 
   .label-footer {
     width: 100% !important;
     display: flex !important;
     justify-content: space-between !important;
-    font-size: 8pt !important;
+    font-size: 7pt !important;
     font-family: monospace !important;
     border-top: 0.5pt solid #eee !important;
     padding-top: 2px !important;

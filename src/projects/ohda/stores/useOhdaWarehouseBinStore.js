@@ -45,7 +45,8 @@ export const useOhdaWarehouseBinStore = defineStore("ohdaWarehouseBin", {
       }
     },
 
-    async fetchDepartments() {
+    async fetchDepartments(force = false) {
+      if (this.departments.length > 0 && !force) return this.departments;
       try {
         const res = await apiGet("/api/Department");
         const list = res?.data?.objects || res?.data?.singleObject || [];
@@ -186,6 +187,21 @@ export const useOhdaWarehouseBinStore = defineStore("ohdaWarehouseBin", {
         return { success: false, message: res?.data?.returnMessage || res?.data?.message || "فشل إلغاء التسكين" };
       } catch (error) {
         console.error("Error unassigning item from bin:", error);
+        return { success: false, message: error?.response?.data?.returnMessage || error?.response?.data?.message || "حدث خطأ أثناء إلغاء التسكين" };
+      }
+    },
+
+    async unassignProductFromBin(binId, productId) {
+      try {
+        const res = await apiPost(`/api/WarehouseBin/${binId}/unassign-product/${productId}`);
+        if (res?.data?.isDone) {
+          await this.fetchBins();
+          await this.fetchBinItems(binId);
+          return { success: true, message: res?.data?.returnMessage || res?.data?.message || "تم إلغاء تسكين الصنف من الرف بنجاح" };
+        }
+        return { success: false, message: res?.data?.returnMessage || res?.data?.message || "فشل إلغاء التسكين" };
+      } catch (error) {
+        console.error("Error unassigning product from bin:", error);
         return { success: false, message: error?.response?.data?.returnMessage || error?.response?.data?.message || "حدث خطأ أثناء إلغاء التسكين" };
       }
     }

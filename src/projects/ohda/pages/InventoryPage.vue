@@ -37,19 +37,19 @@
         </button>
 
         <!-- 3. Import PDF -->
-        <button
+        <!-- <button
           type="button"
           @click="showPdfModal = true"
           class="px-4 py-2.5 rounded-xl bg-brand-light dark:bg-white/5 hover:bg-brand-soft text-brand-dark dark:text-white border border-brand-gray/20 text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition"
         >
           <Upload class="w-4 h-4 text-brand-accent" />
           <span>{{ $t('ohda.inventory.pdfImportTitle') || 'استيراد PDF' }}</span>
-        </button>
+        </button> -->
 
         <!-- 4. Export Excel -->
         <button
           type="button"
-          @click="inventoryStore.exportToExcel('products')"
+          @click="exportInventoryExcel"
           class="px-4 py-2.5 rounded-xl bg-brand-light dark:bg-white/5 hover:bg-brand-soft text-brand-dark dark:text-white border border-brand-gray/20 text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-xs transition"
         >
           <Download class="w-4 h-4 text-brand-accent" />
@@ -248,6 +248,13 @@
         <Column header="الإجراءات" class="w-24 text-center">
           <template #body="{ data }">
             <div class="flex items-center justify-center gap-1">
+              <router-link
+                :to="`/ohda/barcode-print?productId=${data.id}`"
+                class="p-1.5 rounded-lg text-brand-dark dark:text-slate-300 hover:text-brand-accent hover:bg-brand-soft/60 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                title="طباعة ملصقات الباركود لهذا الصنف"
+              >
+                <Printer class="w-4 h-4 text-brand-accent" />
+              </router-link>
               <button
                 type="button"
                 @click="promptAdjustStock(data)"
@@ -1020,6 +1027,22 @@ async function printStocktakingSheet() {
     toastStore.addErrorToast("تعذر تحميل استمارة الجرد");
   } finally {
     isPrintingSheet.value = false;
+  }
+}
+
+// -------------------------------------------------------------
+// Export Inventory to Excel
+// -------------------------------------------------------------
+function exportInventoryExcel() {
+  const dataToExport = (filteredProducts.value && filteredProducts.value.length > 0)
+    ? filteredProducts.value
+    : inventoryStore.products;
+  if (typeof inventoryStore.exportInventoryToExcel === 'function') {
+    inventoryStore.exportInventoryToExcel(dataToExport);
+  } else if (typeof inventoryStore.exportExcel === 'function') {
+    inventoryStore.exportExcel("inventory", dataToExport);
+  } else if (typeof inventoryStore.exportToExcel === 'function') {
+    inventoryStore.exportToExcel("inventory", dataToExport);
   }
 }
 

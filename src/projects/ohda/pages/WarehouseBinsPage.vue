@@ -77,7 +77,7 @@
           <p class="text-[11px] text-brand-gray dark:text-slate-400 mb-2">عرض أرفف ومساحات كافة المخازن</p>
           <div class="flex items-center justify-between text-[11px] font-mono text-brand-gray dark:text-slate-400 pt-2 border-t border-brand-gray/10">
             <span>إجمالي الشاغر</span>
-            <span class="font-bold text-emerald-600 dark:text-emerald-400">{{ binStore.totalRemainingSpace }} قطعة</span>
+            <span class="font-bold text-emerald-600 dark:text-emerald-400">{{ totalAllRemainingSpace }} قطعة</span>
           </div>
         </div>
 
@@ -315,10 +315,14 @@
               type="button"
               @click="viewBinItems(data)"
               class="px-2.5 py-1 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 border"
-              :class="(data.itemsCount || 0) > 0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20' : 'bg-brand-light dark:bg-white/5 text-brand-gray border-brand-gray/20'"
+              :class="getBinOccupiedItems(data) > 0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20' : 'bg-brand-light dark:bg-white/5 text-brand-gray border-brand-gray/20'"
+              title="عرض تفاصيل الأصناف والأجهزة المسكنة في هذا الرف"
             >
               <Box class="w-3.5 h-3.5" />
-              <span>{{ data.itemsCount || 0 }} {{ $t('ohda.common.piece') }}</span>
+              <span>{{ getBinOccupiedItems(data) }} {{ $t('ohda.common.piece') }}</span>
+              <span v-if="getBinAssignedProducts(data).length > 0" class="text-[10px] bg-brand-accent/20 px-1 py-0.2 rounded font-sans font-bold text-brand-dark dark:text-brand-accent">
+                ({{ getBinAssignedProducts(data).length }} صنف)
+              </span>
             </button>
           </template>
         </Column>
@@ -595,31 +599,99 @@
         <div class="p-3 bg-brand-light dark:bg-white/5 rounded-xl border border-brand-gray/15 flex items-center justify-between">
           <div class="space-y-0.5">
             <span class="font-bold text-brand-dark dark:text-white">{{ selectedBin.name }} ({{ selectedBin.code }})</span>
-            <span class="text-[11px] text-brand-gray block">{{ selectedBin.aisle ? `ممر ${selectedBin.aisle} / رف ${selectedBin.shelf}` : '' }}</span>
+            <span class="text-[11px] text-brand-gray block">
+              {{ getDeptName(selectedBin.departmentId) }} {{ selectedBin.aisle ? `• ممر ${selectedBin.aisle} / رف ${selectedBin.shelf}` : '' }}
+            </span>
           </div>
-          <span class="font-mono font-bold text-brand-accent">{{ binStore.binItems?.length || 0 }} قطعة مسكنة</span>
+          <div class="text-left font-mono">
+            <span class="font-bold text-amber-600 dark:text-amber-400 block text-sm">
+              {{ getBinOccupiedItems(selectedBin) }} من {{ selectedBin.capacity || 0 }} قطعة
+            </span>
+            <span class="text-[10px] text-brand-gray">
+              المتبقي: {{ getRemainingSpace(selectedBin) }} قطعة ({{ Math.round(getUsedPercentage(selectedBin)) }}% مشغول)
+            </span>
+          </div>
         </div>
 
-        <div class="max-h-80 overflow-y-auto space-y-2">
-          <div
-            v-for="item in binStore.binItems"
-            :key="item.id"
-            class="p-3 bg-brand-white dark:bg-white/5 border border-brand-gray/10 rounded-xl flex items-center justify-between"
-          >
-            <div class="space-y-1">
-              <span class="font-bold text-brand-dark dark:text-white">{{ item.productName }}</span>
-              <span class="font-mono text-xs text-brand-accent block">SN: {{ item.serialNumber || 'N/A' }}</span>
+        <div class="max-h-96 overflow-y-auto space-y-3">
+          <!-- 1. Stock Products Assigned to this Shelf (الأصناف المخزنية المسكنة على الرف) -->
+          <div v-if="getBinAssignedProducts(selectedBin).length > 0" class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-bold text-brand-dark dark:text-white border-b border-brand-gray/10 pb-1">
+              <span class="flex items-center gap-1.5 text-brand-accent">
+                <Box class="w-3.5 h-3.5" />
+                <span>الأصناف والمنتجات المسكنة في هذا الرف ({{ getBinAssignedProducts(selectedBin).length }})</span>
+              </span>
             </div>
-            <Button
-              type="button"
-              @click="promptUnassignItem(item)"
-              class="!bg-red-500/10 hover:!bg-red-500/20 !text-red-600 !border !border-red-500/20 !px-3 !py-1 !text-[11px] !rounded-lg"
+
+            <div
+              v-for="prod in getBinAssignedProducts(selectedBin)"
+              :key="prod.id"
+              class="p-3 bg-brand-soft/40 dark:bg-white/5 border border-brand-accent/20 rounded-xl flex items-center justify-between gap-3"
             >
-              إلغاء التسكين
-            </Button>
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-brand-dark dark:text-white text-xs">{{ prod.name }}</span>
+                  <span class="font-mono text-[10px] bg-brand-accent/20 px-1.5 py-0.5 rounded text-brand-dark dark:text-white">
+                    {{ prod.sku || 'بدون كود' }}
+                  </span>
+                  <span class="text-[10px] text-brand-gray">({{ prod.categoryName || 'عام' }})</span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] text-brand-gray">
+                  <span>الرصيد بالمخزن: <strong class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{{ prod.currentQuantity ?? prod.quantity ?? 0 }} {{ prod.unit || 'قطعة' }}</strong></span>
+                  <span v-if="prod.sellingPrice">سعر البيع: <strong class="font-mono text-brand-dark dark:text-white">{{ prod.sellingPrice }} ج.م</strong></span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <Button
+                  type="button"
+                  @click="handleUnassignProductFromBin(prod, selectedBin)"
+                  class="!bg-red-500/10 hover:!bg-red-500/20 !text-red-600 !border !border-red-500/20 !px-2.5 !py-1 !text-[11px] !rounded-lg flex items-center gap-1 cursor-pointer"
+                  title="إلغاء تسكين هذا الصنف من الرف"
+                >
+                  <Trash2 class="w-3 h-3" />
+                  <span>إلغاء التسكين</span>
+                </Button>
+              </div>
+            </div>
           </div>
-          <div v-if="!binStore.binItems || binStore.binItems.length === 0" class="text-center py-6 text-brand-gray">
-            لا توجد أجهزة أو أصناف مسكنة في هذا الرف حالياً.
+
+          <!-- 2. Serialized Items (الأجهزة ذات الأرقام التسلسلية) -->
+          <div v-if="binStore.binItems && binStore.binItems.length > 0" class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-bold text-brand-dark dark:text-white border-b border-brand-gray/10 pb-1">
+              <span class="flex items-center gap-1.5 text-blue-500">
+                <Layers class="w-3.5 h-3.5" />
+                <span>الأجهزة المسكنة بالسيريال ({{ binStore.binItems.length }})</span>
+              </span>
+            </div>
+
+            <div
+              v-for="item in binStore.binItems"
+              :key="item.id"
+              class="p-2.5 bg-brand-white dark:bg-white/5 border border-brand-gray/10 rounded-xl flex items-center justify-between"
+            >
+              <div class="space-y-0.5">
+                <span class="font-bold text-brand-dark dark:text-white">{{ item.productName }}</span>
+                <span class="font-mono text-[11px] text-brand-accent block">SN: {{ item.serialNumber || 'N/A' }}</span>
+              </div>
+              <Button
+                type="button"
+                @click="promptUnassignItem(item)"
+                class="!bg-red-500/10 hover:!bg-red-500/20 !text-red-600 !border !border-red-500/20 !px-2.5 !py-1 !text-[11px] !rounded-lg cursor-pointer"
+              >
+                إلغاء
+              </Button>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div
+            v-if="(!binStore.binItems || binStore.binItems.length === 0) && getBinAssignedProducts(selectedBin).length === 0"
+            class="text-center py-8 text-brand-gray space-y-2"
+          >
+            <Box class="w-10 h-10 mx-auto text-brand-gray/30" />
+            <p class="font-bold text-xs">لا توجد أصناف أو أجهزة مسكنة في هذا الرف حالياً.</p>
+            <p class="text-[11px] opacity-75">يمكنك تسكين الأصناف من صفحة الأصناف عبر تحديد موقع الرف، أو بالضغط على زر "+ تسكين صنف" من جدول الأرفف.</p>
           </div>
         </div>
 
@@ -758,7 +830,7 @@ function getDeptIcon(name) {
 
 function getDeptName(deptId) {
   if (!deptId) return "مستودع عام";
-  const dept = binStore.departments?.find(d => d.id === deptId);
+  const dept = binStore.departments?.find(d => d.id == deptId);
   return dept?.name || "مستودع عام";
 }
 
@@ -776,13 +848,81 @@ const departmentSelectOptions = computed(() => {
 
 function getBinsForDept(deptId) {
   if (!deptId) return [];
-  return (binStore.bins || []).filter(b => b.departmentId === deptId);
+  return (binStore.bins || []).filter(b => b.departmentId == deptId);
+}
+
+// Helper to check if a product is assigned to a specific shelf/bin
+function isProductAssignedToBin(p, bin) {
+  if (!p || !bin) return false;
+  const loc = (p.defaultShelfLocation || p.DefaultShelfLocation || "").trim();
+  if (!loc) return false;
+
+  const bName = (bin.name || "").trim().toLowerCase();
+  const bCode = (bin.code || "").trim().toLowerCase();
+  const deptName = (bin.departmentName || getDeptName(bin.departmentId) || "").trim().toLowerCase();
+  const locLower = loc.toLowerCase();
+
+  // 1. Bracket format: [Department Name] Shelf Name Or Code
+  const bracketMatch = loc.match(/^\[(.*?)\]\s*(.*)$/);
+  if (bracketMatch) {
+    const pDept = bracketMatch[1].trim().toLowerCase();
+    const pShelf = bracketMatch[2].trim().toLowerCase();
+
+    // Check department match only if both are specified and not generic
+    if (bin.departmentId && deptName && pDept && deptName !== "مستودع عام" && deptName !== "غير محدد") {
+      if (!deptName.includes(pDept) && !pDept.includes(deptName)) {
+        return false;
+      }
+    }
+
+    if (bName && (pShelf === bName || pShelf.includes(bName) || bName.includes(pShelf))) {
+      return true;
+    }
+    if (bCode && (pShelf === bCode || pShelf.includes(bCode) || bCode.includes(pShelf))) {
+      return true;
+    }
+    return false;
+  }
+
+  // 2. Direct format (without brackets)
+  if (bCode && locLower.includes(bCode)) return true;
+  if (bName && (locLower === bName || locLower.includes(bName) || bName.includes(locLower))) return true;
+
+  return false;
+}
+
+// Get all products assigned to a bin
+function getBinAssignedProducts(bin) {
+  if (!bin) return [];
+  return (inventoryStore.products || []).filter(p => isProductAssignedToBin(p, bin));
+}
+
+// Accurately compute total occupied pieces in a bin (serialized items + stock products)
+function getBinOccupiedItems(bin) {
+  if (!bin) return 0;
+  const prods = getBinAssignedProducts(bin);
+  let nonSerializedQty = 0;
+  for (const p of prods) {
+    if (!p.trackSerialNumbers) {
+      nonSerializedQty += Number(p.currentQuantity ?? p.quantity ?? 0);
+    }
+  }
+
+  const rawCount = Number(bin.itemsCount || 0);
+  if (rawCount >= nonSerializedQty) {
+    return rawCount;
+  }
+  return rawCount + nonSerializedQty;
 }
 
 function getDeptOccupiedItems(deptId) {
   const bins = getBinsForDept(deptId);
-  return bins.reduce((acc, b) => acc + (b.itemsCount || 0), 0);
+  return bins.reduce((acc, b) => acc + getBinOccupiedItems(b), 0);
 }
+
+const totalAllRemainingSpace = computed(() => {
+  return (binStore.bins || []).reduce((acc, b) => acc + getRemainingSpace(b), 0);
+});
 
 const selectedDepartment = computed(() => {
   if (!selectedDepartmentId.value) return null;
@@ -816,7 +956,7 @@ const currentCapacity = computed(() => {
 });
 
 const currentOccupied = computed(() => {
-  return filteredBins.value.reduce((acc, b) => acc + (b.itemsCount || 0), 0);
+  return filteredBins.value.reduce((acc, b) => acc + getBinOccupiedItems(b), 0);
 });
 
 const currentRemaining = computed(() => {
@@ -825,16 +965,15 @@ const currentRemaining = computed(() => {
 
 function getRemainingSpace(bin) {
   if (!bin) return 0;
-  if (bin.remainingCapacity != null) return bin.remainingCapacity;
-  const cap = bin.capacity || 0;
-  const items = bin.itemsCount || 0;
-  return Math.max(0, cap - items);
+  const cap = Number(bin.capacity || 0);
+  const occupied = getBinOccupiedItems(bin);
+  return Math.max(0, cap - occupied);
 }
 
 function getUsedPercentage(bin) {
   if (!bin || !bin.capacity) return 0;
-  const items = bin.itemsCount || 0;
-  return Math.min(100, (items / bin.capacity) * 100);
+  const occupied = getBinOccupiedItems(bin);
+  return Math.min(100, (occupied / bin.capacity) * 100);
 }
 
 function getProgressBarClass(bin) {
@@ -1024,19 +1163,60 @@ async function handleAssignProduct() {
   if (!targetBin.value || !assignForm.value.productId) return;
   isAssigning.value = true;
   try {
-    const res = await binStore.assignProductToBin(
+    const prod = inventoryStore.products.find(p => p.id === assignForm.value.productId);
+    const deptName = getDeptName(targetBin.value.departmentId);
+    const shelfLoc = `[${deptName}] ${targetBin.value.name}`;
+
+    // 1. Update product default shelf location in inventory store
+    if (prod) {
+      await inventoryStore.quickUpdateProduct({
+        id: prod.id,
+        defaultShelfLocation: shelfLoc
+      });
+      prod.defaultShelfLocation = shelfLoc;
+    }
+
+    // 2. Call backend assign endpoint
+    await binStore.assignProductToBin(
       targetBin.value.id,
       assignForm.value.productId,
       assignForm.value.quantity
     );
-    if (res.success) {
-      toastStore.addSuccessToast(t("ohda.common.operationSuccess"));
-      showAssignModal.value = false;
-    }
+
+    await Promise.all([
+      inventoryStore.fetchProducts(),
+      binStore.fetchBins()
+    ]);
+
+    toastStore.addSuccessToast(`تم تسكين صنف '${prod?.name || ''}' بنجاح في الرف '${targetBin.value.name}'`);
+    showAssignModal.value = false;
   } catch (err) {
     console.error("Assign product error:", err);
+    toastStore.addErrorToast("فشل تسكين الصنف في الرف");
   } finally {
     isAssigning.value = false;
+  }
+}
+
+async function handleUnassignProductFromBin(product, bin) {
+  if (!product) return;
+  try {
+    if (bin?.id) {
+      await binStore.unassignProductFromBin(bin.id, product.id);
+    }
+    await inventoryStore.quickUpdateProduct({
+      id: product.id,
+      defaultShelfLocation: ""
+    });
+    product.defaultShelfLocation = "";
+    await Promise.all([
+      inventoryStore.fetchProducts(),
+      binStore.fetchBins()
+    ]);
+    toastStore.addSuccessToast(`تم إلغاء تسكين صنف '${product.name}' من الرف بنجاح`);
+  } catch (err) {
+    console.error("Unassign product error:", err);
+    toastStore.addErrorToast("حدث خطأ أثناء إلغاء تسكين الصنف");
   }
 }
 
