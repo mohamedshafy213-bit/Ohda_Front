@@ -16,6 +16,16 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
+          @click="showBatchImportModal = true"
+          class="bg-brand-light dark:bg-white/5 hover:bg-brand-soft text-brand-dark dark:text-white border border-brand-gray/20 rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 shadow-xs cursor-pointer transition-all"
+          title="استيراد فواتير المركز السابقة (Excel / CSV) دفعة واحدة"
+        >
+          <FileSpreadsheet class="w-4 h-4 text-emerald-500" />
+          <span>استيراد فواتير سابقة</span>
+        </button>
+
+        <button
+          type="button"
           @click="exportJobsToExcel"
           class="bg-brand-light dark:bg-white/5 hover:bg-brand-soft text-brand-dark dark:text-white border border-brand-gray/20 rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 shadow-xs cursor-pointer transition-all"
           title="تصدير أوامر الشغل إلى ملف Excel"
@@ -319,14 +329,36 @@
             <span>بيانات العميل والسيارة</span>
           </span>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold mb-1">نوع العميل / الفاتورة</label>
+              <div class="flex items-center gap-1.5 p-1 bg-white dark:bg-brand-dark rounded-xl border border-brand-gray/25">
+                <button
+                  type="button"
+                  @click="form.isCompany = false"
+                  :class="!form.isCompany ? 'bg-brand-accent text-brand-dark font-bold shadow-xs' : 'text-brand-gray hover:text-brand-dark dark:hover:text-white'"
+                  class="flex-1 py-1.5 px-2 rounded-lg text-xs transition cursor-pointer text-center"
+                >
+                  فردي (بدون ضريبة)
+                </button>
+                <button
+                  type="button"
+                  @click="form.isCompany = true"
+                  :class="form.isCompany ? 'bg-brand-accent text-brand-dark font-bold shadow-xs' : 'text-brand-gray hover:text-brand-dark dark:hover:text-white'"
+                  class="flex-1 py-1.5 px-2 rounded-lg text-xs transition cursor-pointer text-center"
+                >
+                  شركة (14% ضريبة)
+                </button>
+              </div>
+            </div>
             <div>
               <label class="block font-semibold mb-1">اسم العميل <span class="text-red-500">*</span></label>
               <input
                 v-model="form.customerName"
+                @input="onCustomerNameInput"
                 required
                 type="text"
-                placeholder="مثال: أحمد محمود"
+                placeholder="مثال: شركه ابو المخادع / أحمد محمود"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white text-xs font-medium focus:border-brand-accent transition-all"
               />
             </div>
@@ -582,9 +614,9 @@
           </div>
         </div>
 
-        <!-- 4. Invoice Financial Totals (2-Column Grid) -->
+        <!-- 4. Invoice Financial Totals (4-Column Grid) -->
         <div class="p-4 bg-brand-light/60 dark:bg-white/5 rounded-2xl border border-brand-gray/15 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
               <label class="block font-semibold mb-1">المجموع الفرعي (ج.م)</label>
               <div class="h-10 px-3 flex items-center rounded-xl bg-white dark:bg-brand-dark border border-brand-gray/20 font-mono font-bold text-brand-dark dark:text-white">
@@ -603,7 +635,27 @@
             </div>
 
             <div>
-              <label class="block font-semibold mb-1">الإجمالي النهائي المطلوب</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block font-semibold">
+                  {{ form.isCompany ? 'ضريبة مبيعات (14%)' : 'الضريبة (ج.م)' }}
+                </label>
+                <span v-if="form.isCompany" class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold">14% شركات</span>
+              </div>
+              <div v-if="form.isCompany" class="h-10 px-3 flex items-center rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono font-bold text-amber-600 dark:text-amber-400">
+                + {{ computedTax.toLocaleString() }} ج.م
+              </div>
+              <input
+                v-else
+                v-model.number="form.tax"
+                type="number"
+                min="0"
+                placeholder="0"
+                class="w-full px-3.5 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono text-xs focus:border-brand-accent transition-all"
+              />
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1">الصافي المطلوب (ج.م)</label>
               <div class="h-10 px-3 flex items-center rounded-xl bg-brand-accent/15 border border-brand-accent/40 font-mono font-bold text-sm text-brand-accent">
                 {{ computedTotalAmount.toLocaleString() }} ج.م
               </div>
@@ -982,6 +1034,14 @@
         </button>
       </template>
     </OhdaModal>
+
+    <!-- 5. Batch Invoices Import Modal -->
+    <InvoiceBatchImportModal
+      :visible="showBatchImportModal"
+      @update:visible="showBatchImportModal = $event"
+      @close="showBatchImportModal = false"
+      @imported="onInvoicesBatchImported"
+    />
   </div>
 </template>
 
@@ -994,6 +1054,7 @@ import { useToastStore } from "@/stores/toastStore";
 import apiClient from "@/utilities/apiClient";
 import OhdaDataTable from "../components/OhdaDataTable.vue";
 import OhdaModal from "../components/OhdaModal.vue";
+import InvoiceBatchImportModal from "../components/InvoiceBatchImportModal.vue";
 import MultiPaymentMethodSelector from "../components/MultiPaymentMethodSelector.vue";
 import QrCodeCanvas from "../components/QrCodeCanvas.vue";
 import { downloadServerPdf, printServerPdf } from "../utils/pdfHelper";
@@ -1022,6 +1083,7 @@ import {
   Download,
   MessageCircle,
   ExternalLink,
+  FileSpreadsheet,
   X
 } from "lucide-vue-next";
 
@@ -1081,6 +1143,7 @@ const jobColumns = [
 
 // Add/Edit State
 const showJobModal = ref(false);
+const showBatchImportModal = ref(false);
 const isEditing = ref(false);
 const editingJobId = ref(null);
 const editingJobNumber = ref("");
@@ -1093,6 +1156,7 @@ const form = ref({
   carType: "سيدان",
   carModel: "",
   odometer: null,
+  isCompany: false,
   discount: 0,
   tax: 0,
   initialPaidAmount: 0,
@@ -1154,14 +1218,28 @@ const filteredJobs = computed(() => {
   return list;
 });
 
+function onCustomerNameInput() {
+  const name = (form.value.customerName || "").toLowerCase();
+  if (!form.value.isCompany && /شرك|مؤسس|سياح|مقاول|تجارة|توكيل|نقل/.test(name)) {
+    form.value.isCompany = true;
+  }
+}
+
 const computedSubTotal = computed(() => {
   const sTotal = form.value.services.reduce((acc, s) => acc + (Number(s.price) || 0), 0);
   const pTotal = form.value.products.reduce((acc, p) => acc + ((Number(p.quantity) || 0) * (Number(p.unitPrice) || 0)), 0);
   return sTotal + pTotal;
 });
 
+const computedTax = computed(() => {
+  if (!form.value.isCompany) return Number(form.value.tax) || 0;
+  const taxable = Math.max(0, computedSubTotal.value - (Number(form.value.discount) || 0));
+  return Math.round(taxable * 0.14 * 100) / 100;
+});
+
 const computedTotalAmount = computed(() => {
-  return Math.max(0, computedSubTotal.value - (Number(form.value.discount) || 0) + (Number(form.value.tax) || 0));
+  const tax = form.value.isCompany ? computedTax.value : (Number(form.value.tax) || 0);
+  return Math.max(0, computedSubTotal.value - (Number(form.value.discount) || 0) + tax);
 });
 
 function getStatusBadgeClass(status) {
@@ -1195,6 +1273,10 @@ function formatDateTime(dtStr) {
   }
 }
 
+async function onInvoicesBatchImported() {
+  await jobStore.fetchJobs();
+}
+
 // Modal open
 function openCreateModal() {
   isEditing.value = false;
@@ -1206,6 +1288,7 @@ function openCreateModal() {
     carType: "سيدان",
     carModel: "",
     odometer: null,
+    isCompany: false,
     discount: 0,
     tax: 0,
     initialPaidAmount: 0,
@@ -1222,6 +1305,7 @@ function openEditModal(job) {
   isEditing.value = true;
   editingJobId.value = job.id;
   editingJobNumber.value = job.jobNumber;
+  const isComp = (Number(job.tax) > 0) || (job.client?.type === 2) || /شرك|مؤسس|سياح|مقاول|تجارة/.test(job.customerName || "");
   form.value = {
     customerName: job.customerName,
     customerPhone: job.customerPhone,
@@ -1229,6 +1313,7 @@ function openEditModal(job) {
     carType: job.carType || "سيدان",
     carModel: job.carModel,
     odometer: job.odometer,
+    isCompany: isComp,
     discount: job.discount || 0,
     tax: job.tax || 0,
     initialPaidAmount: 0,
@@ -1387,7 +1472,7 @@ async function saveJobCard() {
       carModel: form.value.carModel?.trim() || "",
       odometer: form.value.odometer,
       discount: form.value.discount || 0,
-      tax: form.value.tax || 0,
+      tax: form.value.isCompany ? computedTax.value : (Number(form.value.tax) || 0),
       notes: form.value.notes?.trim() || null,
       services: form.value.services.filter(s => s.serviceName?.trim()),
       products: form.value.products.filter(p => p.productId && p.quantity > 0).map(p => ({
