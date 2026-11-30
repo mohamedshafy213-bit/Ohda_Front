@@ -421,55 +421,159 @@
     </div>
 
     <!-- ==================== MODAL: CASH PAYMENT KEYPAD & CHANGE DUE ==================== -->
-    <Dialog v-model:visible="showCashModal" modal header="إتمام الدفع النقدي (كاش)" class="max-w-sm w-full">
-      <div class="space-y-4 text-xs">
-        <div class="p-3 rounded-xl bg-brand-light dark:bg-white/5 flex justify-between items-center font-bold">
-          <span>المطلوب سداده:</span>
-          <span class="font-mono text-lg text-brand-accent">{{ netTotal.toFixed(2) }} ج.م</span>
-        </div>
-
-        <div>
-          <label class="block font-bold mb-1">المبلغ المدفوع من العميل:</label>
-          <input
-            v-model.number="cashReceived"
-            type="number"
-            min="0"
-            step="any"
-            class="w-full p-3 rounded-xl border-2 border-brand-accent text-center font-mono text-xl font-extrabold"
-            autofocus
-          />
-          <div class="grid grid-cols-4 gap-1.5 mt-2">
-            <button v-for="amt in [50, 100, 200, 500]" :key="amt" type="button" @click="cashReceived = amt" class="py-1.5 rounded-lg bg-black/5 dark:bg-white/10 font-mono font-bold cursor-pointer">
-              {{ amt }}
-            </button>
+    <OhdaModal
+      :visible="showCashModal"
+      @close="showCashModal = false"
+      title="إتمام الدفع النقدي (كاش)"
+      subtitle="تسجيل المبلغ المستلم من العميل وحساب المتبقي تلقائياً"
+      :icon="Banknote"
+      maxWidthClass="max-w-md"
+    >
+      <div class="space-y-4">
+        <!-- 1. Total Amount Due Card -->
+        <div class="p-4 rounded-2xl bg-gradient-to-l from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-brand-gray dark:text-gray-400 font-semibold block">إجمالي المطلوب سداده</span>
+            <span class="text-[11px] text-brand-gray/80 dark:text-gray-500 font-medium">صافي الفاتورة المستحق</span>
+          </div>
+          <div class="text-left font-mono font-black text-2xl text-emerald-600 dark:text-emerald-400">
+            {{ netTotal.toFixed(2) }} <span class="text-xs font-bold font-sans">ج.م</span>
           </div>
         </div>
 
-        <div class="p-3 rounded-xl flex justify-between items-center font-bold" :class="cashChangeDue >= 0 ? 'bg-emerald-500/15 text-emerald-700' : 'bg-red-500/15 text-red-600'">
-          <span>الباقي للعميل:</span>
-          <span class="font-mono text-lg">{{ cashChangeDue.toFixed(2) }} ج.م</span>
+        <!-- 2. Cash Received Input & Denominations -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-brand-dark dark:text-white">المبلغ المدفوع من العميل:</label>
+          <div class="relative flex items-center">
+            <input
+              v-model.number="cashReceived"
+              @keydown.enter.prevent="handleCashEnter"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="0.00"
+              class="w-full py-3 px-4 pr-12 rounded-2xl border-2 border-emerald-500/40 focus:border-emerald-500 bg-white dark:bg-slate-900/50 text-center font-mono text-2xl font-black text-brand-dark dark:text-white shadow-inner transition-all outline-none"
+              autofocus
+            />
+            <span class="absolute left-4 text-xs font-bold text-brand-gray font-sans pointer-events-none">ج.م</span>
+            <button
+              v-if="cashReceived > 0"
+              type="button"
+              @click="cashReceived = 0"
+              class="absolute right-3 w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-500 flex items-center justify-center transition cursor-pointer"
+              title="مسح"
+            >
+              <X class="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <!-- Quick Cash Shortcut Buttons -->
+          <div class="space-y-1.5 pt-1">
+            <!-- Exact Amount Chip -->
+            <button
+              type="button"
+              @click="cashReceived = netTotal"
+              class="w-full py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
+              :class="cashReceived === netTotal
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-emerald-500/20'
+                : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'"
+            >
+              <CheckCircle2 class="w-3.5 h-3.5" />
+              <span>المبلغ بالكامل بالضبط ({{ netTotal.toFixed(2) }} ج.م)</span>
+            </button>
+
+            <!-- Currency Denominations Grid -->
+            <div class="grid grid-cols-4 gap-2">
+              <button
+                v-for="amt in [50, 100, 200, 500]"
+                :key="amt"
+                type="button"
+                @click="cashReceived = amt"
+                class="py-2.5 rounded-xl border text-xs font-mono font-bold cursor-pointer transition-all flex flex-col items-center justify-center shadow-xs"
+                :class="cashReceived === amt
+                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-md scale-[1.02]'
+                  : 'bg-slate-50 hover:bg-slate-100 dark:bg-white/5 dark:hover:bg-white/10 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'"
+              >
+                <span>{{ amt }}</span>
+                <span class="text-[9px] font-sans opacity-70">ج.م</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" @click="showCashModal = false" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">إلغاء</button>
-          <button
-            type="button"
-            @click="confirmCashSale"
-            :disabled="cashReceived < netTotal || posStore.loading"
-            class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-extrabold cursor-pointer disabled:opacity-40"
-          >
-            تأكيد وحفظ الفاتورة ✓
-          </button>
+        <!-- 3. Change Due Calculation Card -->
+        <div
+          class="p-4 rounded-2xl border transition-all flex items-center justify-between"
+          :class="cashChangeDue > 0
+            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+            : cashChangeDue === 0
+              ? 'bg-blue-500/10 border-blue-500/25 text-blue-900 dark:text-blue-200'
+              : 'bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300'"
+        >
+          <div class="flex items-center gap-2.5">
+            <div
+              class="w-9 h-9 rounded-xl flex items-center justify-center text-sm"
+              :class="cashChangeDue >= 0 ? 'bg-emerald-500/20 text-emerald-600' : 'bg-red-500/20 text-red-600'"
+            >
+              <DollarSign v-if="cashChangeDue > 0" class="w-5 h-5" />
+              <CheckCircle2 v-else-if="cashChangeDue === 0" class="w-5 h-5" />
+              <AlertCircle v-else class="w-5 h-5" />
+            </div>
+            <div>
+              <span class="text-xs font-extrabold block">
+                {{ cashChangeDue > 0 ? 'المتبقي لإرجاعه للعميل:' : cashChangeDue === 0 ? 'المدفوع مطابق للمطلوب' : 'المبلغ المدفوع غير كافٍ:' }}
+              </span>
+              <span class="text-[10px] opacity-80 block">
+                {{ cashChangeDue > 0 ? 'يجب إرجاع الفكة للعميل' : cashChangeDue === 0 ? 'لا يوجد باقي مالي' : 'متبقي ' + Math.abs(cashChangeDue).toFixed(2) + ' ج.م' }}
+              </span>
+            </div>
+          </div>
+          <div class="text-left font-mono font-black text-xl">
+            {{ cashChangeDue >= 0 ? cashChangeDue.toFixed(2) : ('-' + Math.abs(cashChangeDue).toFixed(2)) }}
+            <span class="text-xs font-bold font-sans">ج.م</span>
+          </div>
         </div>
       </div>
-    </Dialog>
+
+      <!-- Footer Buttons -->
+      <template #footer="{ close }">
+        <button
+          type="button"
+          @click="close"
+          class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer transition"
+        >
+          إلغاء [Esc]
+        </button>
+        <button
+          type="button"
+          @click="confirmCashSale"
+          :disabled="cashReceived < netTotal || posStore.loading"
+          class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-black text-xs cursor-pointer shadow-lg shadow-emerald-600/25 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
+        >
+          <div v-if="posStore.loading" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          <span>تأكيد وحفظ الفاتورة ✓ [Enter]</span>
+        </button>
+      </template>
+    </OhdaModal>
 
     <!-- ==================== MODAL: SPLIT PAYMENT (CASH + BANK) ==================== -->
-    <Dialog v-model:visible="showSplitModal" modal header="دفع مجزأ (كاش + فيزا / بنك)" class="max-w-md w-full">
-      <div class="space-y-4 text-xs">
-        <div class="p-3 rounded-xl bg-brand-light dark:bg-white/5 flex justify-between items-center font-bold">
-          <span>إجمالي الفاتورة المطلوب:</span>
-          <span class="font-mono text-lg text-brand-accent">{{ netTotal.toFixed(2) }} ج.م</span>
+    <OhdaModal
+      :visible="showSplitModal"
+      @close="showSplitModal = false"
+      title="دفع مجزأ (كاش + فيزا / بنك)"
+      subtitle="توزيع المبلغ الإجمالي على أكثر من وسيلة سداد"
+      :icon="Layers"
+      maxWidthClass="max-w-lg"
+    >
+      <div class="space-y-4">
+        <div class="p-4 rounded-2xl bg-gradient-to-l from-indigo-500/10 via-purple-500/5 to-transparent border border-indigo-500/20 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-brand-gray dark:text-gray-400 font-semibold block">إجمالي الفاتورة المطلوب سداده</span>
+            <span class="text-[11px] text-brand-gray/80 dark:text-gray-500 font-medium">توزيع المبالغ حتى يتطابق الإجمالي</span>
+          </div>
+          <div class="text-left font-mono font-black text-2xl text-indigo-600 dark:text-indigo-400">
+            {{ netTotal.toFixed(2) }} <span class="text-xs font-bold font-sans">ج.م</span>
+          </div>
         </div>
 
         <MultiPaymentMethodSelector
@@ -478,72 +582,132 @@
           @update:valid="isPosSplitValid = $event"
           label="توزيع طرق سداد الفاتورة (كاش / فيزا / إنستاباي / بنك)"
         />
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" @click="showSplitModal = false" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">إلغاء</button>
-          <button
-            type="button"
-            @click="confirmSplitSale"
-            :disabled="!isPosSplitValid || posStore.loading"
-            class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold cursor-pointer disabled:opacity-40"
-          >
-            تأكيد السداد وتوليد الفاتورة ✓
-          </button>
-        </div>
       </div>
-    </Dialog>
+
+      <template #footer="{ close }">
+        <button
+          type="button"
+          @click="close"
+          class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer transition"
+        >
+          إلغاء [Esc]
+        </button>
+        <button
+          type="button"
+          @click="confirmSplitSale"
+          :disabled="!isPosSplitValid || posStore.loading"
+          class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white font-black text-xs cursor-pointer shadow-lg shadow-indigo-600/25 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
+        >
+          <div v-if="posStore.loading" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          <span>تأكيد السداد وتوليد الفاتورة ✓</span>
+        </button>
+      </template>
+    </OhdaModal>
 
     <!-- ==================== MODAL: SERIAL SELECTION FOR SERIALIZED PRODUCT ==================== -->
-    <Dialog v-model:visible="showSerialPrompt" modal header="اختيار أو مسح الرقم التسلسلي (Serial)" class="max-w-md w-full">
+    <OhdaModal
+      :visible="showSerialPrompt"
+      @close="showSerialPrompt = false"
+      title="اختيار أو مسح الرقم التسلسلي (Serial)"
+      :subtitle="serialPromptProduct?.name || 'حدد الرقم التسلسلي المطلوب بيعه بدقة'"
+      :icon="Barcode"
+      maxWidthClass="max-w-md"
+    >
       <div v-if="serialPromptProduct" class="space-y-3 text-xs">
-        <p class="font-bold text-sm">{{ serialPromptProduct.name }}</p>
         <input
           v-model="serialPromptScan"
           @keydown.enter.prevent="selectSerialByScan"
           type="text"
-          placeholder="امسح السيريال أو اختر من القائمة..."
-          class="w-full p-2.5 rounded-xl border border-brand-accent font-mono"
+          placeholder="امسح السيريال بجهاز الباركود أو ابحث..."
+          class="w-full p-3 rounded-2xl border-2 border-emerald-500/40 focus:border-emerald-500 font-mono text-sm bg-white dark:bg-slate-900/50 outline-none"
           autofocus
         />
-        <div class="max-h-56 overflow-y-auto space-y-1.5">
+        <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
           <button
             v-for="sn in serialPromptAvailable"
             :key="sn.id"
             type="button"
             @click="addSerializedUnitToCart(serialPromptProduct, sn.serialNumber)"
-            class="w-full p-2.5 rounded-xl border border-brand-gray/20 hover:border-brand-accent hover:bg-brand-accent/10 flex items-center justify-between font-mono text-xs cursor-pointer"
+            class="w-full p-3 rounded-xl border border-slate-200 dark:border-white/10 hover:border-emerald-500 hover:bg-emerald-500/10 flex items-center justify-between font-mono text-xs cursor-pointer transition"
           >
-            <span class="font-bold">{{ sn.serialNumber }}</span>
-            <span class="text-[10px] text-brand-gray">دفعة: {{ sn.batchCode || 'أقدم دفعة' }}</span>
+            <span class="font-bold text-slate-800 dark:text-white">{{ sn.serialNumber }}</span>
+            <span class="text-[10px] text-slate-500 bg-slate-100 dark:bg-white/10 px-2 py-0.5 rounded-md">دفعة: {{ sn.batchCode || 'أقدم دفعة' }}</span>
           </button>
         </div>
       </div>
-    </Dialog>
+      <template #footer="{ close }">
+        <button type="button" @click="close" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer transition">
+          إلغاء [Esc]
+        </button>
+      </template>
+    </OhdaModal>
 
     <!-- ==================== MODAL: QUICK SET PRICE ==================== -->
-    <Dialog v-model:visible="showPriceModal" modal header="تسعير سريع للصنف" class="max-w-xs w-full">
+    <OhdaModal
+      :visible="showPriceModal"
+      @close="showPriceModal = false"
+      title="تسعير سريع للصنف"
+      :subtitle="priceTargetProduct?.name || 'تحديد سعر البيع المؤقت للصنف'"
+      :icon="Tag"
+      maxWidthClass="max-w-sm"
+    >
       <div v-if="priceTargetProduct" class="space-y-3 text-xs">
-        <p class="font-bold">{{ priceTargetProduct.name }}</p>
-        <p class="text-brand-gray font-mono">التكلفة: {{ priceTargetProduct.costPrice.toFixed(2) }} ج.م</p>
-        <input v-model.number="quickNewPrice" type="number" min="0.1" step="0.01" class="w-full p-2.5 rounded-xl border font-mono font-bold text-center" />
-        <button type="button" @click="submitQuickPrice" class="w-full py-2.5 rounded-xl bg-brand-accent text-brand-dark font-bold cursor-pointer">
-          حفظ السعر وتفعيله بالبيع
-        </button>
-      </div>
-    </Dialog>
-
-    <!-- ==================== MODAL: HELD SALES ==================== -->
-    <Dialog v-model:visible="showHeldModal" modal header="الفواتير المعلقة" class="max-w-md w-full">
-      <div class="space-y-2 text-xs">
-        <div v-for="(h, idx) in heldSales" :key="idx" class="p-3 rounded-xl border flex items-center justify-between">
-          <div>
-            <div class="font-bold">{{ h.items.length }} أصناف — {{ h.total.toFixed(2) }} ج.م</div>
-            <div class="text-[10px] text-brand-gray">{{ h.time }}</div>
-          </div>
-          <button type="button" @click="resumeHeldSale(idx)" class="px-3 py-1.5 rounded-lg bg-brand-accent text-brand-dark font-bold cursor-pointer">استئناف</button>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex justify-between items-center">
+          <span class="text-brand-gray font-semibold">سعر التكلفة:</span>
+          <span class="font-mono font-bold">{{ priceTargetProduct.costPrice.toFixed(2) }} ج.م</span>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">سعر البيع الجديد للوحدة:</label>
+          <input
+            v-model.number="quickNewPrice"
+            @keydown.enter.prevent="submitQuickPrice"
+            type="number"
+            min="0.1"
+            step="0.01"
+            class="w-full p-3 rounded-xl border-2 border-emerald-500/40 focus:border-emerald-500 font-mono font-black text-xl text-center bg-white dark:bg-slate-900/50 outline-none"
+            autofocus
+          />
         </div>
       </div>
-    </Dialog>
+      <template #footer="{ close }">
+        <button type="button" @click="close" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer transition">
+          إلغاء
+        </button>
+        <button type="button" @click="submitQuickPrice" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs cursor-pointer shadow-md shadow-emerald-600/20 transition">
+          حفظ السعر وتفعيله بالبيع
+        </button>
+      </template>
+    </OhdaModal>
+
+    <!-- ==================== MODAL: HELD SALES ==================== -->
+    <OhdaModal
+      :visible="showHeldModal"
+      @close="showHeldModal = false"
+      title="الفواتير المعلقة"
+      subtitle="استئناف الفواتير المحفوظة مؤقتاً"
+      :icon="Clock"
+      maxWidthClass="max-w-md"
+    >
+      <div class="space-y-2 text-xs">
+        <div v-if="!heldSales.length" class="text-center py-6 text-brand-gray">
+          لا توجد أي فواتير معلقة حالياً
+        </div>
+        <div v-for="(h, idx) in heldSales" :key="idx" class="p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 flex items-center justify-between hover:border-emerald-500/40 transition">
+          <div>
+            <div class="font-extrabold text-sm text-slate-800 dark:text-white">{{ h.items.length }} أصناف — <span class="text-emerald-600 font-mono">{{ h.total.toFixed(2) }} ج.م</span></div>
+            <div class="text-[10px] text-brand-gray mt-0.5">وقت التعليق: {{ h.time }}</div>
+          </div>
+          <button type="button" @click="resumeHeldSale(idx)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs cursor-pointer shadow-sm shadow-emerald-600/20 transition">
+            استئناف الفاتورة
+          </button>
+        </div>
+      </div>
+      <template #footer="{ close }">
+        <button type="button" @click="close" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer transition">
+          إغلاق
+        </button>
+      </template>
+    </OhdaModal>
 
     <!-- ==================== MODAL: 80mm THERMAL RECEIPT WITH QR ==================== -->
     <OhdaModal :visible="showReceiptModal" @close="showReceiptModal = false; focusSearch()" title="إيصال فاتورة نقطة البيع (80mm)" subtitle="معاينة الإيصال الحراري وطباعته صامتاً 80mm أو تصدير PDF" maxWidthClass="max-w-sm">
@@ -624,7 +788,8 @@ import OhdaModal from "../components/OhdaModal.vue";
 import MultiPaymentMethodSelector from "../components/MultiPaymentMethodSelector.vue";
 import Dialog from "primevue/dialog";
 import {
-  ShoppingCart, Barcode, Trash2, Printer, Receipt, AlertCircle, RefreshCw, PauseCircle, Download
+  ShoppingCart, Barcode, Trash2, Printer, Receipt, AlertCircle, RefreshCw, PauseCircle, Download,
+  Banknote, DollarSign, CheckCircle2, X, Layers, Tag, Clock
 } from "lucide-vue-next";
 
 const toast = useToast();
@@ -997,6 +1162,12 @@ async function confirmSplitSale() {
     await posStore.fetchCatalog();
   } else {
     toast.add({ severity: "error", summary: "خطأ", detail: res.message, life: 4500 });
+  }
+}
+
+function handleCashEnter() {
+  if (cashReceived.value >= netTotal.value && !posStore.loading) {
+    confirmCashSale();
   }
 }
 
