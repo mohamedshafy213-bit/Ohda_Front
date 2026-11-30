@@ -407,44 +407,63 @@
               <Wrench class="w-4 h-4 text-brand-accent" />
               <span>الخدمات المطلوبة والمصنعيات</span>
             </span>
-            <button
-              type="button"
-              @click="addServiceRow"
-              class="text-xs text-brand-accent hover:underline flex items-center gap-1 font-bold cursor-pointer"
-            >
-              <Plus class="w-3.5 h-3.5" />
-              <span>إضافة خدمة</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                @click="addExternalServiceRow"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 flex items-center gap-1 cursor-pointer transition shadow-xs"
+                title="إضافة عمل يتم إنجازه خارج المركز (خراطة، كبس، مخرطة...)"
+              >
+                <ExternalLink class="w-3.5 h-3.5" />
+                <span>+ عمل خارجي</span>
+              </button>
+              <button
+                type="button"
+                @click="addServiceRow"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-accent/20 text-brand-dark dark:text-white hover:bg-brand-accent/30 flex items-center gap-1 cursor-pointer transition shadow-xs"
+              >
+                <Plus class="w-3.5 h-3.5" />
+                <span>إضافة خدمة</span>
+              </button>
+            </div>
           </div>
 
           <div v-if="!form.services.length" class="text-center py-4 text-brand-gray text-[11px]">
-            لم يتم إضافة خدمات لأمر الشغل بعد. اضغط "إضافة خدمة" لإضافة مصنعية أو فحص.
+            لم يتم إضافة خدمات لأمر الشغل بعد. اضغط "إضافة خدمة" أو "عمل خارجي" لإضافة مصنعية أو فحص أو مخرطة.
           </div>
 
           <div v-else class="space-y-2">
             <div
               v-for="(svc, idx) in form.services"
               :key="idx"
-              class="grid grid-cols-12 gap-2 items-center bg-white dark:bg-brand-dark p-2.5 rounded-xl border border-brand-gray/15"
+              class="grid grid-cols-12 gap-2 items-center bg-white dark:bg-brand-dark p-2.5 rounded-xl border transition-colors"
+              :class="isExternalWork(svc) ? 'border-amber-500/40 bg-amber-500/5' : 'border-brand-gray/15'"
             >
               <div class="col-span-5">
-                <select
+                <SearchableDropdown
                   v-model="svc.workshopServiceId"
-                  @change="onServiceCatalogSelected(idx, svc.workshopServiceId)"
-                  class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-transparent text-xs text-brand-dark dark:text-white focus:border-brand-accent"
-                >
-                  <option :value="null">-- اختر من قائمة الخدمات --</option>
-                  <option v-for="s in serviceStore.services" :key="s.id" :value="s.id">
-                    {{ s.name }} ({{ s.price }} ج.م)
-                  </option>
-                </select>
+                  :options="serviceStore.services"
+                  value-key="id"
+                  label-key="name"
+                  :secondary-key="(s) => s.price !== undefined ? `${s.price} ج.م` : ''"
+                  category-key="category"
+                  placeholder="-- اختر أو ابحث عن خدمة --"
+                  search-placeholder="ابحث باسم الخدمة أو التصنيف..."
+                  :allow-custom="true"
+                  @change="(selected) => onServiceCatalogSelected(idx, selected)"
+                  @select-custom="(text) => onCustomServiceEntered(idx, text)"
+                />
+                <span v-if="isExternalWork(svc)" class="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                  <span>عمل خارجي (مخرطة / كبس / ورشة متخصصة)</span>
+                </span>
               </div>
 
               <div class="col-span-4">
                 <input
                   v-model="svc.notes"
                   type="text"
-                  placeholder="ملاحظات الخدمة..."
+                  :placeholder="isExternalWork(svc) ? 'ملاحظات وبيان ما تم تنفيذه خارجياً (مثل: خراطة طنابير، كبس جلب مقصات)...' : 'ملاحظات الخدمة...'"
                   class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-transparent text-xs text-brand-dark dark:text-white focus:border-brand-accent"
                 />
               </div>
@@ -455,6 +474,7 @@
                   type="number"
                   step="any"
                   min="0"
+                  placeholder="السعر"
                   class="w-full px-2 py-1.5 rounded-lg border border-brand-gray/25 bg-transparent text-xs font-mono font-bold text-brand-dark dark:text-white text-center focus:border-brand-accent"
                 />
               </div>
@@ -464,6 +484,7 @@
                   type="button"
                   @click="removeServiceRow(idx)"
                   class="p-1 text-red-500 hover:bg-red-500/10 rounded cursor-pointer"
+                  title="حذف البند"
                 >
                   <X class="w-3.5 h-3.5" />
                 </button>
@@ -482,7 +503,7 @@
             <button
               type="button"
               @click="addProductRow"
-              class="text-xs text-brand-accent hover:underline flex items-center gap-1 font-bold cursor-pointer"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-accent/20 text-brand-dark dark:text-white hover:bg-brand-accent/30 flex items-center gap-1 cursor-pointer transition shadow-xs"
             >
               <Plus class="w-3.5 h-3.5" />
               <span>إضافة صنف</span>
@@ -500,16 +521,18 @@
               class="grid grid-cols-12 gap-2 items-center bg-white dark:bg-brand-dark p-2.5 rounded-xl border border-brand-gray/15"
             >
               <div class="col-span-5">
-                <select
+                <SearchableDropdown
                   v-model="prod.productId"
-                  @change="onProductCatalogSelected(idx, prod.productId)"
-                  class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-transparent text-xs text-brand-dark dark:text-white focus:border-brand-accent"
-                >
-                  <option :value="null">-- اختر من المخزون --</option>
-                  <option v-for="p in inventoryStore.products" :key="p.id" :value="p.id">
-                    {{ p.name }} (متاح: {{ p.currentQuantity ?? p.quantity }})
-                  </option>
-                </select>
+                  :options="inventoryStore.products"
+                  value-key="id"
+                  label-key="name"
+                  :secondary-key="(p) => `متاح: ${p.currentQuantity ?? p.quantity}`"
+                  category-key="categoryName"
+                  :filter-keys="['name', 'barcode', 'sku', 'categoryName']"
+                  placeholder="-- اختر أو ابحث في المخزون --"
+                  search-placeholder="ابحث باسم القطعة، الباركود، الكود، أو الزيت..."
+                  @change="(selected) => onProductCatalogSelected(idx, selected)"
+                />
               </div>
 
               <div class="col-span-2">
@@ -542,6 +565,7 @@
                   type="button"
                   @click="removeProductRow(idx)"
                   class="p-1 text-red-500 hover:bg-red-500/10 rounded cursor-pointer"
+                  title="حذف الصنف"
                 >
                   <X class="w-3.5 h-3.5" />
                 </button>
@@ -707,16 +731,24 @@
           </div>
 
           <!-- Customer & Car Details -->
-          <div class="grid grid-cols-2 gap-4 bg-gray-50 p-3 rounded-xl mb-4 border border-gray-100 text-xs">
+          <div class="grid grid-cols-3 gap-3 bg-gray-50 p-3 rounded-xl mb-4 border border-gray-100 text-xs">
             <div>
               <span class="text-gray-400 block text-[10px]">العميل:</span>
               <span class="font-bold text-gray-800">{{ targetJobForInvoice.customerName }}</span>
-              <span class="text-gray-500 font-mono text-[11px] block">{{ targetJobForInvoice.customerPhone }}</span>
+              <span class="text-gray-500 font-mono text-[11px] block">{{ targetJobForInvoice.customerPhone || '—' }}</span>
+              <span class="text-gray-400 text-[10px] block mt-1">الفني: {{ targetJobForInvoice.technicianName || '—' }}</span>
             </div>
             <div>
-              <span class="text-gray-400 block text-[10px]">السيارة:</span>
+              <span class="text-gray-400 block text-[10px]">السيارة واللوحة:</span>
               <span class="font-bold text-gray-800 font-mono">{{ targetJobForInvoice.carPlate }}</span>
-              <span class="text-gray-500 text-[11px] block">{{ targetJobForInvoice.carModel }}</span>
+              <span class="text-gray-600 text-[11px] block">{{ targetJobForInvoice.carModel }}</span>
+              <span v-if="targetJobForInvoice.carColor" class="text-gray-500 text-[10px] block">اللون: {{ targetJobForInvoice.carColor }}</span>
+            </div>
+            <div>
+              <span class="text-gray-400 block text-[10px]">العداد والتواريخ:</span>
+              <span class="font-bold text-gray-800 font-mono">{{ targetJobForInvoice.odometer ? Number(targetJobForInvoice.odometer).toLocaleString() + ' كم' : '—' }}</span>
+              <span class="text-gray-500 text-[10px] block font-mono">دخول: {{ formatDateTime(targetJobForInvoice.insertDate) }}</span>
+              <span v-if="targetJobForInvoice.closedDate" class="text-gray-500 text-[10px] block font-mono">خروج: {{ formatDateTime(targetJobForInvoice.closedDate) }}</span>
             </div>
           </div>
 
@@ -724,21 +756,47 @@
           <table class="w-full text-right text-xs border-collapse mb-4">
             <thead>
               <tr class="border-b border-gray-200 text-gray-500 text-[10px] font-bold">
-                <th class="py-2">البند / الوصف</th>
+                <th class="py-2 text-start">النوع</th>
+                <th class="py-2 text-start">البند / البيان</th>
                 <th class="py-2 text-center">الكمية</th>
                 <th class="py-2 text-start">السعر</th>
                 <th class="py-2 text-end">الإجمالي</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
-              <tr v-for="s in targetJobForInvoice.services" :key="s.id">
-                <td class="py-2 font-medium">{{ s.serviceName }} (مصنعية)</td>
+              <!-- Services & External Work -->
+              <tr v-for="s in targetJobForInvoice.services" :key="'s-' + s.id">
+                <td class="py-2 font-medium">
+                  <span v-if="isExternalWork(s)" class="text-amber-600 font-bold">أعمال خارجية</span>
+                  <span v-else>خدمة ومصنعية</span>
+                </td>
+                <td class="py-2 font-medium">
+                  {{ s.serviceName }}
+                  <span v-if="s.notes" class="text-gray-500 text-[10px] block font-normal">({{ s.notes }})</span>
+                </td>
                 <td class="py-2 text-center font-mono">1</td>
                 <td class="py-2 font-mono">{{ Number(s.price).toLocaleString() }} ج.م</td>
                 <td class="py-2 text-end font-mono font-bold">{{ Number(s.price).toLocaleString() }} ج.م</td>
               </tr>
-              <tr v-for="p in targetJobForInvoice.products" :key="p.id">
-                <td class="py-2 font-medium">{{ p.productName }} (قطع غيار)</td>
+
+              <!-- Default "أعمال خارجية" row if none added to jobcard -->
+              <tr v-if="!targetJobForInvoice.services?.some(s => isExternalWork(s))" class="text-gray-400">
+                <td class="py-2 font-medium">أعمال خارجية</td>
+                <td class="py-2">أعمال خارجية (لا يوجد أعمال خارجية منفذة)</td>
+                <td class="py-2 text-center font-mono">—</td>
+                <td class="py-2 font-mono">0.00 ج.م</td>
+                <td class="py-2 text-end font-mono font-bold">0.00 ج.م</td>
+              </tr>
+
+              <!-- Products: Spare parts & Oils -->
+              <tr v-for="p in targetJobForInvoice.products" :key="'p-' + p.id">
+                <td class="py-2 font-medium">
+                  <span v-if="(p.productName || '').includes('زيت') || (p.productName || '').includes('شحم') || (p.productName || '').toLowerCase().includes('oil')" class="text-blue-600">
+                    زيوت وشحوم
+                  </span>
+                  <span v-else>قطع غيار</span>
+                </td>
+                <td class="py-2 font-medium">{{ p.productName }}</td>
                 <td class="py-2 text-center font-mono">{{ p.quantity }}</td>
                 <td class="py-2 font-mono">{{ Number(p.unitPrice).toLocaleString() }} ج.م</td>
                 <td class="py-2 text-end font-mono font-bold">{{ ((p.quantity || 0) * (p.unitPrice || 0)).toLocaleString() }} ج.م</td>
@@ -939,6 +997,7 @@ import OhdaModal from "../components/OhdaModal.vue";
 import MultiPaymentMethodSelector from "../components/MultiPaymentMethodSelector.vue";
 import QrCodeCanvas from "../components/QrCodeCanvas.vue";
 import { downloadServerPdf, printServerPdf } from "../utils/pdfHelper";
+import SearchableDropdown from "@/components/SearchableDropdown.vue";
 import searchField from "@/components/searchField.vue";
 import LoadingSkeleton from "@/components/LoadingSkeleton.vue";
 import { exportToExcelCsv } from "../utils/excelHelper";
@@ -962,6 +1021,7 @@ import {
   RefreshCw,
   Download,
   MessageCircle,
+  ExternalLink,
   X
 } from "lucide-vue-next";
 
@@ -1227,7 +1287,16 @@ function exportJobsToExcel() {
   toastStore.addSuccessToast(`تم تصدير ${exportData.length} أمر شغل إلى Excel بنجاح`);
 }
 
-// Row Handlers
+// Row Handlers & Helpers
+function isExternalWork(svc) {
+  if (!svc) return false;
+  return (
+    svc.category === "أعمال خارجية" ||
+    (svc.serviceName || "").includes("خارج") ||
+    (svc.notes || "").includes("خارج")
+  );
+}
+
 function addServiceRow() {
   const firstSvc = serviceStore.services[0];
   form.value.services.push({
@@ -1239,12 +1308,36 @@ function addServiceRow() {
   });
 }
 
-function onServiceCatalogSelected(idx, serviceId) {
-  const found = serviceStore.services.find(s => s.id === serviceId);
-  if (found && form.value.services[idx]) {
-    form.value.services[idx].serviceName = found.name;
-    form.value.services[idx].category = found.category;
-    form.value.services[idx].price = Number(found.price) || 0;
+function addExternalServiceRow() {
+  const externalSvc = serviceStore.services.find(
+    s => s.name === "أعمال خارجية" || s.category === "أعمال خارجية"
+  );
+  form.value.services.push({
+    workshopServiceId: externalSvc?.id || null,
+    serviceName: externalSvc?.name || "أعمال خارجية",
+    category: "أعمال خارجية",
+    price: Number(externalSvc?.price) || 0,
+    notes: ""
+  });
+}
+
+function onServiceCatalogSelected(idx, selected) {
+  if (!form.value.services[idx]) return;
+  if (!selected) {
+    form.value.services[idx].workshopServiceId = null;
+    return;
+  }
+  form.value.services[idx].workshopServiceId = selected.id;
+  form.value.services[idx].serviceName = selected.name;
+  form.value.services[idx].category = selected.category || "ميكانيكا";
+  form.value.services[idx].price = Number(selected.price) || 0;
+}
+
+function onCustomServiceEntered(idx, text) {
+  if (form.value.services[idx]) {
+    form.value.services[idx].workshopServiceId = null;
+    form.value.services[idx].serviceName = text;
+    form.value.services[idx].category = "أعمال أخرى";
   }
 }
 
@@ -1263,12 +1356,15 @@ function addProductRow() {
   });
 }
 
-function onProductCatalogSelected(idx, productId) {
-  const found = inventoryStore.products.find(p => p.id === productId);
-  if (found && form.value.products[idx]) {
-    form.value.products[idx].productName = found.name;
-    form.value.products[idx].unitPrice = Number(found.sellingPrice ?? found.unitPrice) || 0;
+function onProductCatalogSelected(idx, selected) {
+  if (!form.value.products[idx]) return;
+  if (!selected) {
+    form.value.products[idx].productId = null;
+    return;
   }
+  form.value.products[idx].productId = selected.id;
+  form.value.products[idx].productName = selected.name;
+  form.value.products[idx].unitPrice = Number(selected.sellingPrice ?? selected.unitPrice) || 0;
 }
 
 function removeProductRow(idx) {
