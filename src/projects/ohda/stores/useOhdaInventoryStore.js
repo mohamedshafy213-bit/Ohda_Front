@@ -60,23 +60,6 @@ export const useOhdaInventoryStore = defineStore("ohdaInventory", {
       }
     },
 
-    async recordStockMovement(movementPayload) {
-      this.loading = true;
-      try {
-        const res = await apiPost("/api/Product/stock-movement", movementPayload);
-        if (res?.data?.isDone) {
-          await this.fetchProducts();
-          return { success: true, message: res?.data?.returnMessage || "تم تسجيل حركة المخزون بنجاح" };
-        }
-        return { success: false, message: res?.data?.returnMessage || "فشل تسجيل حركة المخزون" };
-      } catch (err) {
-        console.warn("Record stock movement API failed", err);
-        return { success: false, message: err?.response?.data?.returnMessage || "فشل تسجيل حركة المخزون" };
-      } finally {
-        this.loading = false;
-      }
-    },
-
     async fetchProductMovements(productId) {
       try {
         const res = await apiGet(`/api/Product/${productId}/movements`);

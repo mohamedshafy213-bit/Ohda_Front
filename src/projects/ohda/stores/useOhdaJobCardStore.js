@@ -1,10 +1,11 @@
 import { defineStore } from "pinia";
-import { apiGet, apiPost, apiPut, apiDelete } from "@/utilities/fetchApi";
+import { apiGet, apiPost, apiPut } from "@/utilities/fetchApi";
 
 export const useOhdaJobCardStore = defineStore("ohdaJobCards", {
   state: () => ({
     jobs: [],
-    loading: false
+    loading: false,
+    error: null
   }),
 
   getters: {
@@ -17,12 +18,14 @@ export const useOhdaJobCardStore = defineStore("ohdaJobCards", {
     paidJobsCount: (state) => state.jobs.filter(j => j.status === 3).length,
 
     totalRevenue: (state) => {
-      return state.jobs.reduce((acc, j) => acc + (Number(j.paidAmount) || 0), 0);
+      return state.jobs
+        .filter(j => !j.isHistorical && j.status !== 4)
+        .reduce((acc, j) => acc + (Number(j.paidAmount) || 0), 0);
     },
 
     totalUnpaidReceivables: (state) => {
       return state.jobs
-        .filter(j => j.status !== 4) // exclude cancelled
+        .filter(j => !j.isHistorical && j.status !== 4) // exclude historical & cancelled
         .reduce((acc, j) => acc + (Number(j.remainingBalance) || 0), 0);
     }
   },
@@ -30,15 +33,18 @@ export const useOhdaJobCardStore = defineStore("ohdaJobCards", {
   actions: {
     async fetchJobs(status = null) {
       this.loading = true;
+      this.error = null;
       try {
         const url = status != null ? `/api/JobCard?status=${status}` : "/api/JobCard";
         const res = await apiGet(url);
         const data = res?.data?.objects || res?.data?.singleObject;
         if (res?.data?.isDone && data) {
           this.jobs = Array.isArray(data) ? data : [data];
+        } else {
+          this.error = res?.data?.returnMessage || "تعذر تحميل أوامر الشغل.";
         }
       } catch (err) {
-        console.warn("Fetch job cards failed, keeping active state", err);
+        this.error = err.response?.data?.returnMessage || err.message || "تعذر الاتصال بالخادم لتحميل أوامر الشغل.";
       } finally {
         this.loading = false;
       }
@@ -87,22 +93,44 @@ export const useOhdaJobCardStore = defineStore("ohdaJobCards", {
         }
         return { success: false, message: res?.data?.returnMessage || "فشل تحديث أمر الشغل" };
       } catch (err) {
-        return { success: false, message: err?.response?.data?.returnMessage || "فشل تحديث أمر الشغل" };
+        return {
+          success: false,
+          message: err?.response?.data?.returnMessage || err?.response?.data?.message || "فشل تحديث أمر الشغل"
+        };
       } finally {
         this.loading = false;
       }
     },
 
-    async updateStatus(id, status) {
+    async updateCustomerDetails(id, payload) {
       try {
-        const res = await apiPost("/api/JobCard/status", { id, status });
+        const res = await apiPut(`/api/JobCard/${id}/customer-details`, payload);
+        if (res?.data?.isDone) {
+          await this.fetchJobs();
+          return {
+            success: true,
+            message: res?.data?.returnMessage || "تم تحديث بيانات العميل في الفاتورة"
+          };
+        }
+        return { success: false, message: res?.data?.returnMessage || "فشل تحديث بيانات العميل" };
+      } catch (err) {
+        return { success: false, message: err?.response?.data?.returnMessage || "فشل تحديث بيانات العميل" };
+      }
+    },
+
+    async updateStatus(id, status, reason = null) {
+      try {
+        const res = await apiPost("/api/JobCard/status", { id, status, reason });
         if (res?.data?.isDone) {
           await this.fetchJobs();
           return { success: true, message: res?.data?.returnMessage || "تم تحديث الحالة بنجاح" };
         }
         return { success: false, message: res?.data?.returnMessage || "فشل تحديث الحالة" };
       } catch (err) {
-        return { success: false, message: err?.response?.data?.returnMessage || "فشل تحديث الحالة" };
+        return {
+          success: false,
+          message: err?.response?.data?.returnMessage || err?.response?.data?.message || "فشل تحديث الحالة"
+        };
       }
     },
 
@@ -118,18 +146,5 @@ export const useOhdaJobCardStore = defineStore("ohdaJobCards", {
         return { success: false, message: err?.response?.data?.returnMessage || "فشل تسجيل الدفعة" };
       }
     },
-
-    async deleteJob(id) {
-      try {
-        const res = await apiDelete(`/api/JobCard/${id}`);
-        if (res?.data?.isDone) {
-          this.jobs = this.jobs.filter(j => j.id !== id);
-          return { success: true, message: res?.data?.returnMessage || "تم حذف / إلغاء أمر الشغل" };
-        }
-        return { success: false, message: res?.data?.returnMessage || "فشل حذف أمر الشغل" };
-      } catch (err) {
-        return { success: false, message: err?.response?.data?.returnMessage || "فشل حذف أمر الشغل" };
-      }
-    }
   }
 });

@@ -2,10 +2,17 @@
   <div class="min-h-screen bg-brand-light dark:bg-brand-dark text-brand-dark dark:text-brand-light flex flex-col font-sans">
     <!-- Topbar Navigation -->
     <header class="bg-brand-dark border-b border-white/10 sticky top-0 z-40 backdrop-blur-md px-4 py-3 flex items-center justify-between text-white">
-      <!-- Brand & Mobile Toggle -->
+      <!-- Brand & Sidebar Toggle (Mobile + Desktop) -->
       <div class="flex items-center gap-3">
-        <button @click="sidebarOpen = !sidebarOpen" class="md:hidden text-slate-400 hover:text-white p-1 cursor-pointer">
-          <Menu class="w-6 h-6" />
+        <button
+          type="button"
+          @click="toggleSidebar"
+          class="text-slate-300 hover:text-white hover:bg-white/10 p-1.5 rounded-xl border border-white/10 transition-colors cursor-pointer"
+          :title="currentLocale === 'ar' ? (desktopSidebarOpen ? 'إغلاق القائمة الجانبية لعرض الصفحة كاملة' : 'فتح القائمة الجانبية') : (desktopSidebarOpen ? 'Hide Sidebar' : 'Show Sidebar')"
+        >
+          <PanelRightClose v-if="desktopSidebarOpen" class="w-5 h-5 hidden md:block text-brand-accent" />
+          <PanelRightOpen v-else class="w-5 h-5 hidden md:block text-brand-accent" />
+          <Menu class="w-5 h-5 md:hidden" />
         </button>
         <router-link :to="authStore.isSuperAdmin ? '/ohda/branches' : '/ohda/dashboard'" class="flex items-center gap-3 group">
           <div class="w-10 h-10 bg-brand-accent rounded-xl flex items-center justify-center shadow-lg shadow-brand-accent/20 group-hover:scale-105 transition-transform overflow-hidden">
@@ -152,14 +159,37 @@
       </div>
     </header>
 
-    <div class="flex-1 flex min-h-0">
+    <div class="flex-1 flex min-h-0 relative">
+      <!-- Mobile Backdrop -->
+      <div
+        v-if="sidebarOpen"
+        @click="sidebarOpen = false"
+        class="fixed inset-0 bg-black/50 z-40 md:hidden"
+      ></div>
+
       <!-- Sidebar Navigation -->
       <aside
         :class="[
-          'w-64 bg-brand-dark border-e border-white/10 shrink-0 backdrop-blur transition-all duration-300 z-30 flex flex-col h-[calc(100vh-3.75rem)] sticky top-[3.75rem]',
-          sidebarOpen ? 'flex fixed inset-y-0 start-0 top-[3.75rem] shadow-2xl z-50' : 'hidden md:flex'
+          'w-64 bg-brand-dark border-e border-white/10 shrink-0 backdrop-blur transition-all duration-300 z-30 flex-col h-[calc(100vh-3.75rem)]',
+          sidebarOpen ? 'flex fixed inset-y-0 start-0 top-[3.75rem] shadow-2xl z-50' : 'hidden',
+          desktopSidebarOpen ? 'md:flex md:sticky md:top-[3.75rem]' : 'md:hidden'
         ]"
       >
+        <!-- Quick Close Sidebar Strip -->
+        <div class="px-3 pt-2.5 pb-1 flex items-center justify-between border-b border-white/5">
+          <span class="text-[10px] font-bold text-slate-400 tracking-wide">
+            {{ currentLocale === 'ar' ? 'القائمة الرئيسية' : 'Navigation' }}
+          </span>
+          <button
+            type="button"
+            @click="closeSidebar"
+            class="px-2 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:text-white hover:bg-white/10 flex items-center gap-1 cursor-pointer transition-colors"
+            :title="currentLocale === 'ar' ? 'إغلاق القائمة وعرض الصفحة كاملة' : 'Close sidebar'"
+          >
+            <PanelRightClose class="w-3.5 h-3.5 text-brand-accent" />
+            <span>{{ currentLocale === 'ar' ? 'إخفاء القائمة' : 'Hide' }}</span>
+          </button>
+        </div>
         <!-- Nav Section: Clean with zero visible scrollbar -->
         <nav class="flex-1 space-y-2 p-3 overflow-y-auto no-scrollbar">
           <div v-for="(group, idx) in groupedNav" :key="group.key" class="space-y-1">
@@ -238,7 +268,21 @@
       </aside>
 
       <!-- Main Content Router Area -->
-      <main class="flex-1 overflow-y-auto p-6 bg-brand-light dark:bg-brand-dark/40">
+      <main class="flex-1 min-w-0 overflow-y-auto p-6 bg-brand-light dark:bg-brand-dark/40">
+        <section
+          v-if="operations.status?.nextRequired"
+          class="mb-5 flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-right sm:flex-row sm:items-center sm:justify-between"
+          role="alert"
+          dir="rtl"
+        >
+          <div>
+            <p class="font-bold text-amber-900 dark:text-amber-200">{{ operationsMessage }}</p>
+            <p class="mt-1 text-xs text-amber-800 dark:text-amber-300">يجب إكمال الخطوة المطلوبة قبل تسجيل أي حركة مالية أو مخزنية.</p>
+          </div>
+          <button type="button" class="shrink-0 rounded-xl bg-brand-accent px-4 py-2 text-xs font-bold text-brand-dark" @click="goToRequiredStep">
+            {{ operationsButton }}
+          </button>
+        </section>
         <router-view />
       </main>
     </div>
@@ -254,6 +298,7 @@
 
     <!-- Global App-wide Confirm Modal (Replaces browser confirm popup) -->
     <OhdaConfirmModal />
+
   </div>
 </template>
 
@@ -264,6 +309,7 @@ import { setLocale, getCurrentLocale } from "@/i18n";
 import { useOhdaAuthStore } from "../stores/useOhdaAuthStore";
 import { useOhdaNotificationStore } from "../stores/useOhdaNotificationStore";
 import { useOhdaConfirmStore } from "../stores/useOhdaConfirmStore";
+import { useBranchOperationsStore } from "../stores/useBranchOperationsStore";
 import { useI18n } from "vue-i18n";
 import PageHelpDrawer from "../components/PageHelpDrawer.vue";
 import ForceChangePasswordDialog from "../components/ForceChangePasswordDialog.vue";
@@ -272,6 +318,8 @@ import OhdaConfirmModal from "../components/OhdaConfirmModal.vue";
 import { 
   KeyRound, 
   Menu, 
+  PanelRightClose,
+  PanelRightOpen,
   Box, 
   HelpCircle, 
   CircleHelp,
@@ -297,10 +345,65 @@ const route = useRoute();
 const authStore = useOhdaAuthStore();
 const notifStore = useOhdaNotificationStore();
 const confirmStore = useOhdaConfirmStore();
+const operations = useBranchOperationsStore();
 const { t } = useI18n();
 
+const operationsMessage = computed(() => {
+  switch (operations.status?.nextRequired) {
+    case "MONTH_ENDED": return "انتهى الشهر المفتوح؛ اغلق الشهر السابق وافتح الشهر الجديد.";
+    case "MONTH_NOT_OPEN": return "لا يوجد شهر مفتوح لهذا الفرع. افتح الشهر أولاً.";
+    case "PREVIOUS_DRAWER_OPEN": return "خزينة اليوم السابق ما زالت مفتوحة؛ أغلقها بالرصيد المعدود أولاً.";
+    case "DRAWER_NOT_OPEN": return "خزينة اليوم غير مفتوحة؛ سجّل رصيد افتتاح اليوم.";
+    default: return "";
+  }
+});
+const operationsButton = computed(() => operations.status?.nextRequired === "MONTH_NOT_OPEN"
+  ? "فتح الشهر"
+  : operations.status?.nextRequired === "MONTH_ENDED" ? "الانتقال إلى إقفال الشهر" : "فتح / إقفال الخزينة");
+
+function goToRequiredStep() {
+  if (operations.redirectTo) router.push(operations.redirectTo);
+}
+
+async function refreshOperationalStatus(showWelcome = false) {
+  if (authStore.isSuperAdmin) return;
+  const status = await operations.fetchStatus();
+  if (!showWelcome || !status || status.drawerOpenToday || !status.monthOpen) return;
+  const dayKey = `ohda-drawer-prompt:${localStorage.getItem("currentBranchId") || localStorage.getItem("selectedBranchId") || "active"}:${status.today}`;
+  if (localStorage.getItem(dayKey)) return;
+  localStorage.setItem(dayKey, "1");
+  const confirmed = await confirmStore.showConfirm({
+    title: "افتح خزينة اليوم",
+    message: status.previousDrawerOpen
+      ? "خزينة اليوم السابق ما زالت مفتوحة. انتقل إلى المالية لإدخال النقدية المعدودة وإغلاقها أولاً."
+      : "لم تُفتح خزينة اليوم بعد. سجّل رصيد افتتاح اليوم للبدء.",
+    confirmText: status.previousDrawerOpen ? "إغلاق خزينة اليوم السابق" : "فتح خزينة اليوم",
+    cancelText: "لاحقاً",
+    isDestructive: false
+  });
+  if (confirmed) router.push("/ohda/finance");
+}
+
 const sidebarOpen = ref(false);
+const desktopSidebarOpen = ref(localStorage.getItem("ohda_sidebar_open") !== "false");
 const showNotifications = ref(false);
+
+function toggleSidebar() {
+  if (typeof window !== "undefined" && window.innerWidth < 768) {
+    sidebarOpen.value = !sidebarOpen.value;
+  } else {
+    desktopSidebarOpen.value = !desktopSidebarOpen.value;
+    localStorage.setItem("ohda_sidebar_open", String(desktopSidebarOpen.value));
+  }
+}
+
+function closeSidebar() {
+  sidebarOpen.value = false;
+  if (typeof window !== "undefined" && window.innerWidth >= 768) {
+    desktopSidebarOpen.value = false;
+    localStorage.setItem("ohda_sidebar_open", "false");
+  }
+}
 const showPageHelp = ref(false);
 const showChangePasswordModal = ref(false);
 const showGlobalSearch = ref(false);
@@ -400,11 +503,9 @@ const navItems = computed(() => {
           if (!pPath) return false;
           const norm = pPath.toLowerCase().startsWith("/ohda") ? pPath : `/ohda${pPath}`;
           const lower = norm.toLowerCase();
-          const normalizedPath = (lower === "/ohda/orders" || lower === "/ohda/order" || lower === "/ohda/entry-request" || lower === "/ohda/entry-requests")
-            ? "/ohda/entry-requests"
-            : (lower === "/ohda/exit-request" || lower === "/ohda/exit-requests")
-              ? "/ohda/exit-requests"
-              : lower;
+          const normalizedPath = (lower === "/ohda/orders" || lower === "/ohda/order")
+            ? "/ohda/purchases"
+            : lower;
           return normalizedPath === path.toLowerCase();
         });
         if (found) {
@@ -591,6 +692,7 @@ function logout() {
 watch(
   () => route.path,
   (currentPath) => {
+    refreshOperationalStatus(false).catch((error) => console.error("Could not load branch operations status", error));
     if (!currentPath) return;
     for (const group of groupedNav.value) {
       if (group.items.some(it => it.path.toLowerCase() === currentPath.toLowerCase())) {
@@ -605,6 +707,7 @@ onMounted(async () => {
   window.$confirm = (opts) => confirmStore.showConfirm(typeof opts === "string" ? { message: opts } : opts);
   applyTheme(getStoredThemeColor(), false);
   branchSettings.value = getBranchSettings();
+  await refreshOperationalStatus(true).catch((error) => console.error("Could not load branch operations status", error));
   Promise.allSettled([
     authStore.fetchMyPages(),
     notifStore.fetchMyNotifications()

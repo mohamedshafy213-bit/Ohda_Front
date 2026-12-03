@@ -196,6 +196,21 @@ export const useOhdaBookingStore = defineStore("ohdaBookings", () => {
     }
   }
 
+  async function deleteBooking(id) {
+    loading.value = true;
+    error.value = null;
+    try {
+      const res = await apiClient.delete(`/api/Bookings/${id}`);
+      bookings.value = bookings.value.filter(booking => booking.id !== id);
+      return res.data;
+    } catch (err) {
+      error.value = err.response?.data?.returnMessage || err.response?.data?.message || err.message;
+      throw err;
+    } finally {
+      loading.value = false;
+    }
+  }
+
   async function convertToJob(id) {
     loading.value = true;
     error.value = null;
@@ -272,6 +287,7 @@ export const useOhdaBookingStore = defineStore("ohdaBookings", () => {
     checkAvailability,
     createBooking,
     updateBookingStatus,
+    deleteBooking,
     convertToJob,
     createInstantWalkIn,
     fetchTodaysBoard,

@@ -171,6 +171,11 @@ export default [
         name: "OhdaMonthClosing",
         component: () => import("./pages/MonthClosingPage.vue")
       },
+      {
+        path: "open-month",
+        name: "OhdaOpenMonth",
+        component: () => import("./pages/OpenMonthPage.vue")
+      },
       // HR & Users
       {
         path: "employees",

@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useToastStore } from "@/stores/toastStore";
 import i18n from "@/i18n";
+import { useOhdaConfirmStore } from "@/projects/ohda/stores/useOhdaConfirmStore";
 
 const ROOT_URL =
   (typeof window !== "undefined" &&
@@ -121,6 +122,19 @@ apiClient.interceptors.response.use(
         const msg = data?.returnMessage || getLocalizedText("العنصر المطلوب غير موجود أو تم حذفه.", "The requested item was not found or has been removed.");
         toastStore.addWarningToast(msg);
       } else if (status === 409) {
+        if (["MONTH_NOT_OPEN", "DRAWER_NOT_OPEN", "PREVIOUS_DRAWER_OPEN", "MONTH_ENDED"].includes(data?.code) && data?.redirectTo) {
+          const confirmStore = useOhdaConfirmStore();
+          confirmStore.showConfirm({
+            title: "يلزم إكمال خطوة تشغيلية",
+            message: data.message || "يجب إكمال الخطوة المطلوبة قبل متابعة العملية.",
+            confirmText: "الانتقال للخطوة المطلوبة",
+            cancelText: "إغلاق",
+            isDestructive: false
+          }).then((confirmed) => {
+            if (confirmed) window.location.assign(data.redirectTo);
+          });
+          return Promise.reject(error);
+        }
         const msg = data?.returnMessage || getLocalizedText("تعارض في البيانات. السجل موجود مسبقاً أو مرتبط بعمليات أخرى.", "Data conflict: Record already exists or is in use.");
         toastStore.addErrorToast(msg);
       } else if (status === 400 || status === 422) {
@@ -154,4 +168,3 @@ apiClient.interceptors.response.use(
 );
 
 export default apiClient;
-

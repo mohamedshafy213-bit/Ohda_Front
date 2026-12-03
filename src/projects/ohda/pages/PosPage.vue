@@ -775,7 +775,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import { useRoute } from "vue-router";
 import { useToast } from "primevue/usetoast";
 import { useOhdaPosStore } from "../stores/useOhdaPosStore";
 import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
@@ -792,6 +793,7 @@ import {
   Banknote, DollarSign, CheckCircle2, X, Layers, Tag, Clock
 } from "lucide-vue-next";
 
+const route = useRoute();
 const toast = useToast();
 const posStore = useOhdaPosStore();
 const financeStore = useOhdaFinanceStore();
@@ -839,19 +841,44 @@ let lastKeyTime = 0;
 
 const canSetPrice = computed(() => ["SuperAdmin", "Admin", "Manager", "Supervisor", 0, 1, 4, 3].includes(authStore.user?.role));
 
+async function applyPosRouteFilter() {
+  const q = typeof route.query.search === "string" ? route.query.search.trim() : "";
+  if (q) {
+    activeView.value = "invoices";
+    invoiceSearchQuery.value = q;
+    await posStore.fetchInvoices(q);
+    return true;
+  }
+  return false;
+}
+
+watch(
+  () => [route.query.search, route.query.id],
+  async ([newSearch]) => {
+    if (typeof newSearch === "string" && newSearch.trim()) {
+      await applyPosRouteFilter();
+    }
+  }
+);
+
 onMounted(async () => {
+  const hasRouteSearch = typeof route.query.search === "string" && route.query.search.trim().length > 0;
+  if (hasRouteSearch) {
+    activeView.value = "invoices";
+    invoiceSearchQuery.value = route.query.search.trim();
+  }
   await Promise.all([
     posStore.fetchCatalog(),
     financeStore.fetchAccounts(),
     financeStore.fetchCurrentDrawerSession(),
     loadClients(),
-    posStore.fetchInvoices()
+    posStore.fetchInvoices(hasRouteSearch ? invoiceSearchQuery.value : undefined)
   ]);
 
   window.addEventListener("keydown", handleGlobalKeyDown);
   window.addEventListener("focus", refreshCatalog);
   refreshInterval = setInterval(refreshCatalog, 45000); // Keep list fresh every 45s
-  focusSearch();
+  if (!hasRouteSearch) focusSearch();
 });
 
 onUnmounted(() => {

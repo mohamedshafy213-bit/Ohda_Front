@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { apiGet, apiPost } from "@/utilities/fetchApi";
+import { apiGet, apiPost, apiPut, apiDelete } from "@/utilities/fetchApi";
 
 export const useOhdaFinanceStore = defineStore("ohdaFinance", {
   state: () => ({
@@ -116,6 +116,7 @@ export const useOhdaFinanceStore = defineStore("ohdaFinance", {
       try {
         const res = await apiDelete(`/api/Finance/accounts/${id}`);
         if (res?.data?.isDone) {
+          this.accounts = this.accounts.filter(a => a.id !== id);
           await this.fetchAccounts();
           return {
             success: true,
@@ -130,6 +131,36 @@ export const useOhdaFinanceStore = defineStore("ohdaFinance", {
         return {
           success: false,
           message: err?.response?.data?.returnMessage || err.message || "حدث خطأ أثناء حذف الحساب"
+        };
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async depositToAccount(id, payload) {
+      this.loading = true;
+      try {
+        const res = await apiPost(`/api/Finance/accounts/${id}/deposit`, payload);
+        if (res?.data?.isDone) {
+          await Promise.all([
+            this.fetchAccounts(),
+            this.fetchTransactions(),
+            this.fetchCurrentDrawerSession()
+          ]);
+          return {
+            success: true,
+            message: res?.data?.returnMessage || "تم إضافة الرصيد بنجاح",
+            data: res.data.singleObject
+          };
+        }
+        return {
+          success: false,
+          message: res?.data?.returnMessage || "فشل إضافة الرصيد"
+        };
+      } catch (err) {
+        return {
+          success: false,
+          message: err?.response?.data?.returnMessage || err.message || "حدث خطأ أثناء إضافة الرصيد"
         };
       } finally {
         this.loading = false;

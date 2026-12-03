@@ -26,6 +26,16 @@
 
         <button
           type="button"
+          @click="openBlankJobOrderModal()"
+          class="bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 rounded-xl px-3.5 py-2.5 text-xs font-bold flex items-center gap-2 shadow-xs cursor-pointer transition-all"
+          title="اختيار عميل وطباعة نموذج أمر الشغل الفارغ للورشة (مثل الإكسل) ليكتب فيه الفني"
+        >
+          <ClipboardList class="w-4 h-4" />
+          <span>أمر شغل ورشة (فارغ)</span>
+        </button>
+
+        <button
+          type="button"
           @click="exportJobsToExcel"
           class="bg-brand-light dark:bg-white/5 hover:bg-brand-soft text-brand-dark dark:text-white border border-brand-gray/20 rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 shadow-xs cursor-pointer transition-all"
           title="تصدير أوامر الشغل إلى ملف Excel"
@@ -140,8 +150,33 @@
       </div>
 
       <!-- Search Field -->
-      <div class="bg-brand-white dark:bg-white/5 border border-brand-gray/10 p-3 rounded-2xl shadow-sm flex items-center justify-between gap-3">
+      <div class="bg-brand-white dark:bg-white/5 border border-brand-gray/10 p-3 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-3">
         <searchField v-model="searchQuery" placeholder="ابحث برقم الأمر، اسم العميل، الهاتف، أو رقم اللوحة..." class="flex-1" />
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="sr-only" for="invoice-year-filter">السنة</label>
+          <select id="invoice-year-filter" v-model="invoiceYearFilter" class="rounded-lg border border-brand-gray/20 bg-white dark:bg-brand-dark px-2.5 py-2 text-xs">
+            <option value="">كل السنوات</option>
+            <option v-for="year in invoiceYears" :key="year" :value="String(year)">{{ year }}</option>
+          </select>
+          <label class="sr-only" for="invoice-month-filter">الشهر</label>
+          <select id="invoice-month-filter" v-model="invoiceMonthFilter" class="rounded-lg border border-brand-gray/20 bg-white dark:bg-brand-dark px-2.5 py-2 text-xs">
+            <option value="">كل الشهور</option>
+            <option v-for="month in invoiceMonths" :key="month.value" :value="String(month.value)">{{ month.label }}</option>
+          </select>
+          <label class="sr-only" for="invoice-day-filter">اليوم</label>
+          <select id="invoice-day-filter" v-model="invoiceDayFilter" class="rounded-lg border border-brand-gray/20 bg-white dark:bg-brand-dark px-2.5 py-2 text-xs">
+            <option value="">كل الأيام</option>
+            <option v-for="day in invoiceDays" :key="day" :value="String(day)">{{ day }}</option>
+          </select>
+          <button
+            v-if="invoiceYearFilter || invoiceMonthFilter || invoiceDayFilter"
+            type="button"
+            @click="clearInvoiceDateFilters"
+            class="rounded-lg border border-brand-gray/20 px-2.5 py-2 text-xs text-brand-gray hover:text-brand-dark dark:hover:text-white"
+          >
+            مسح التاريخ
+          </button>
+        </div>
         <span class="text-xs text-brand-gray dark:text-slate-400 font-mono px-2">
           عرض {{ filteredJobs.length }} من {{ jobStore.jobs.length }}
         </span>
@@ -150,6 +185,22 @@
 
     <!-- Loading Skeleton -->
     <LoadingSkeleton v-if="jobStore.loading && !jobStore.jobs.length" type="table" :count="6" />
+
+    <div
+      v-if="jobStore.error"
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-300"
+    >
+      <span>{{ jobStore.error }}</span>
+      <button
+        type="button"
+        @click="jobStore.fetchJobs()"
+        :disabled="jobStore.loading"
+        class="rounded-lg border border-rose-500/30 px-3 py-1.5 font-bold hover:bg-rose-500/10 disabled:opacity-60"
+      >
+        إعادة المحاولة
+      </button>
+    </div>
 
     <!-- Jobs DataTable using OhdaDataTable -->
     <OhdaDataTable
@@ -175,30 +226,57 @@
       <!-- Job Number & Date -->
       <template #jobNumber="{ data }">
         <div>
-          <span class="font-mono font-bold text-brand-accent text-xs block select-all">{{ data.jobNumber }}</span>
-          <span class="text-[10px] text-brand-gray dark:text-slate-400 font-mono">{{ formatDateTime(data.insertDate) }}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono font-bold text-brand-accent text-xs block select-all">{{ data.jobNumber }}</span>
+            <span
+              v-if="data.isHistorical"
+              class="px-1.5 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-300 text-[9px] font-bold border border-purple-500/25"
+              title="أرشيف فواتير تاريخية مستوردة"
+            >
+              أرشيف
+            </span>
+          </div>
+          <span class="text-[10px] text-brand-gray dark:text-slate-400 font-mono">{{ formatDateTime(data.closedDate || data.insertDate) }}</span>
         </div>
       </template>
 
       <!-- Customer -->
       <template #customerName="{ data }">
-        <div>
-          <span class="font-bold text-brand-dark dark:text-white block">{{ data.customerName }}</span>
-          <span class="text-[11px] text-brand-gray dark:text-slate-400 font-mono">{{ data.customerPhone || '-' }}</span>
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              @click="openJobHistoryModal(data)"
+              class="font-bold text-brand-dark dark:text-white hover:text-brand-accent transition text-right cursor-pointer"
+              title="عرض سجل وتاريخ العميل والسيارة"
+            >
+              {{ data.customerName }}
+            </button>
+          </div>
+          <span class="text-[11px] text-brand-gray dark:text-slate-400 font-mono block">{{ data.customerPhone || '-' }}</span>
         </div>
       </template>
 
-      <!-- Car Details -->
+      <!-- Car Details & History -->
       <template #carPlate="{ data }">
-        <div>
+        <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5">
             <Car class="w-3.5 h-3.5 text-brand-accent shrink-0" />
             <span class="font-bold text-brand-dark dark:text-white font-mono">{{ data.carPlate }}</span>
           </div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">
             <span>{{ data.carModel || 'موديل غير محدد' }}</span>
             <span v-if="data.odometer" class="text-[10px] font-mono mr-1">({{ data.odometer.toLocaleString() }} كم)</span>
           </div>
+          <button
+            type="button"
+            @click="openJobHistoryModal(data)"
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 hover:bg-purple-500/25 text-purple-700 dark:text-purple-300 border border-purple-500/30 cursor-pointer transition"
+            title="عرض وطباعة سجل صيانة السيارة والعميل"
+          >
+            <History class="w-3 h-3 shrink-0" />
+            <span>السجل ({{ getJobVisitsCount(data) }})</span>
+          </button>
         </div>
       </template>
 
@@ -233,17 +311,33 @@
 
       <!-- Status -->
       <template #status="{ data }">
-        <span
-          class="px-2.5 py-1 rounded-full text-[10px] font-bold inline-block"
+        <select
+          :value="data.status"
+          @change="changeJobStatus(data, $event)"
+          class="max-w-40 rounded-lg border px-2 py-1.5 text-[10px] font-bold cursor-pointer"
           :class="getStatusBadgeClass(data.status)"
+          :title="data.status === 4 ? 'الفاتورة الملغاة لا يمكن تغيير حالتها.' : 'يمكن إعادة فتح الفاتورة المكتملة من هنا بعد إدخال سبب التعديل.'"
         >
-          {{ data.statusText }}
-        </span>
+          <option :value="1">قيد العمل / إعادة فتح</option>
+          <option :value="2">مكتمل (جاهز للدفع)</option>
+          <option :value="3">مدفوع ومغلق</option>
+          <option :value="4" disabled>ملغي</option>
+        </select>
       </template>
 
       <!-- Actions -->
       <template #actions="{ data }">
         <div class="flex items-center justify-center gap-1.5">
+          <!-- Blank Workshop Job Order Sheet Button -->
+          <button
+            type="button"
+            @click="openBlankJobOrderModal(data)"
+            class="p-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 transition cursor-pointer border border-indigo-500/20"
+            title="طباعة نموذج أمر شغل فارغ للورشة (للفني)"
+          >
+            <ClipboardList class="w-3.5 h-3.5" />
+          </button>
+
           <!-- Printable Invoice Button -->
           <button
             type="button"
@@ -276,38 +370,27 @@
             <span>سداد</span>
           </button>
 
-          <!-- Fast Status Toggle (Done) -->
-          <button
-            v-if="data.status === 1"
-            type="button"
-            @click="markJobDone(data)"
-            class="p-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 transition cursor-pointer border border-blue-500/20"
-            title="تأكيد اكتمال الصيانة (جاهزة للتسليم)"
-          >
-            <Check class="w-3.5 h-3.5" />
-          </button>
-
           <!-- Edit Job -->
           <button
-            v-if="data.status === 1 || data.status === 2"
+            v-if="data.status !== 4"
             type="button"
             @click="openEditModal(data)"
             class="p-1.5 rounded-xl bg-brand-light dark:bg-white/5 hover:bg-brand-soft text-brand-gray hover:text-brand-accent transition cursor-pointer border border-brand-gray/15"
-            title="تعديل أمر الشغل"
+            :title="data.isStockDeducted ? 'تعديل / إعادة فتح الفاتورة نفسها؛ الإضافات فقط، والتخفيض يتم كمرتجع' : 'تعديل أمر الشغل'"
           >
             <Edit class="w-3.5 h-3.5" />
           </button>
 
-          <!-- Delete Job -->
           <button
-            v-if="data.status !== 3"
+            v-if="data.status !== 4"
             type="button"
-            @click="promptDelete(data)"
-            class="p-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-500 transition cursor-pointer border border-red-500/20"
-            title="حذف / إلغاء أمر الشغل"
+            @click="openCustomerDetailsModal(data)"
+            class="p-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 transition cursor-pointer border border-amber-500/20"
+            title="تعديل بيانات العميل والسيارة الظاهرة في الفاتورة"
           >
-            <Trash2 class="w-3.5 h-3.5" />
+            <User class="w-3.5 h-3.5" />
           </button>
+
         </div>
       </template>
     </OhdaDataTable>
@@ -317,7 +400,7 @@
       :visible="showJobModal"
       @close="showJobModal = false"
       :title="isEditing ? `تعديل أمر الشغل: ${editingJobNumber}` : 'إنشاء أمر شغل واستلام سيارة جديدة'"
-      description="إدخال بيانات العميل والسيارة واختيار الخدمات وقطع الغيار المطلوبة وسداد الفاتورة"
+      :description="isEditing && editingJobWasPosted ? 'تعديل على رقم الفاتورة نفسه. يمكن إضافة خدمات وقطع غيار جديدة؛ تخفيض أو حذف بند يتم من مسار المرتجعات.' : 'إدخال بيانات العميل والسيارة واختيار الخدمات وقطع الغيار المطلوبة وسداد الفاتورة'"
       :icon="FileText"
       max-width="max-w-4xl"
     >
@@ -430,6 +513,69 @@
               />
             </div>
           </div>
+
+          <!-- Inline Car & Client Maintenance History Preview -->
+          <div
+            v-if="formHistoryLoading || formHistoryVisits.length > 0 || formPlateLookup?.found"
+            class="mt-2 p-3 rounded-xl border border-purple-500/25 bg-purple-500/5 space-y-2"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-purple-800 dark:text-purple-300">
+                <History class="w-4 h-4 shrink-0" />
+                <span>سجل صيانة السيارة والعميل ({{ formHistoryVisits.length }} زيارة سابقة)</span>
+                <span
+                  v-if="formLastMileage"
+                  class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-brand-dark font-mono text-[10px] border border-purple-500/20"
+                >
+                  آخر عداد: {{ Number(formLastMileage).toLocaleString() }} كم
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  @click="showFormInlineHistory = !showFormInlineHistory"
+                  class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white dark:bg-brand-dark border border-purple-500/25 text-brand-dark dark:text-white cursor-pointer"
+                >
+                  {{ showFormInlineHistory ? 'إخفاء المختصر' : 'عرض المختصر' }}
+                </button>
+                <button
+                  type="button"
+                  @click="openFormHistoryModal"
+                  class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shadow-xs"
+                >
+                  عرض وطباعة السجل الكامل
+                </button>
+              </div>
+            </div>
+
+            <div v-if="formHistoryLoading" class="text-[11px] text-brand-gray">
+              جاري البحث في سجل السيارة والعميل...
+            </div>
+
+            <div v-else-if="showFormInlineHistory" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+              <div
+                v-for="(v, vIdx) in formHistoryVisits.slice(0, 5)"
+                :key="v.id || vIdx"
+                class="p-2 rounded-lg bg-white/85 dark:bg-brand-dark/80 border border-brand-gray/15 text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5"
+              >
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span
+                    class="px-1.5 py-0.5 rounded text-[9px] font-bold"
+                    :class="v.isHistorical ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'"
+                  >
+                    {{ v.isHistorical ? 'أرشيف' : 'نظام' }}
+                  </span>
+                  <span class="font-mono font-bold text-brand-dark dark:text-white">#{{ v.jobNumber || v.id }}</span>
+                  <span class="font-mono text-[10px] text-brand-gray">{{ formatDateShort(v.date) }}</span>
+                  <span v-if="v.odometer" class="font-mono text-[10px] text-purple-600 dark:text-purple-400">({{ Number(v.odometer).toLocaleString() }} كم)</span>
+                </div>
+                <div class="text-[10px] text-slate-600 dark:text-slate-300 truncate max-w-md">
+                  {{ formatVisitSummary(v) }}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- 2. Services Section -->
@@ -472,7 +618,15 @@
               :class="isExternalWork(svc) ? 'border-amber-500/40 bg-amber-500/5' : 'border-brand-gray/15'"
             >
               <div class="col-span-5">
+                <input
+                  v-if="svc.isExternal || svc.category === 'أعمال خارجية'"
+                  v-model="svc.serviceName"
+                  type="text"
+                  placeholder="اكتب اسم العمل الخارجي (مثال: خراطة طنابير، كبس جلب...)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/5 text-xs font-medium text-brand-dark dark:text-white focus:border-brand-accent focus:outline-none"
+                />
                 <SearchableDropdown
+                  v-else
                   v-model="svc.workshopServiceId"
                   :options="serviceStore.services"
                   value-key="id"
@@ -487,7 +641,7 @@
                 />
                 <span v-if="isExternalWork(svc)" class="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                  <span>عمل خارجي (مخرطة / كبس / ورشة متخصصة)</span>
+                  <span>عمل خارجي (إدخال يدوي — مخرطة / كبس / ورشة متخصصة)</span>
                 </span>
               </div>
 
@@ -527,33 +681,69 @@
 
         <!-- 3. Spare Parts & Products Section -->
         <div class="p-4 bg-brand-light/60 dark:bg-white/5 rounded-2xl border border-brand-gray/15 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-brand-dark dark:text-white flex items-center gap-1.5">
-              <Package class="w-4 h-4 text-brand-accent" />
-              <span>قطع الغيار والزيوت المستهلكة من المخزن</span>
-            </span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-bold text-brand-dark dark:text-white flex items-center gap-1.5">
+                <Package class="w-4 h-4 text-brand-accent" />
+                <span>قطع الغيار والزيوت</span>
+              </span>
+
+              <!-- Inventory vs Manual Input Switch Button -->
+              <button
+                type="button"
+                @click="togglePartsInventoryMode"
+                class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[11px] font-bold transition-all cursor-pointer select-none"
+                :class="useInventoryParts
+                  ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300'"
+                title="تبديل وضع قطع الغيار بين السحب من المخزون أو الإدخال اليدوي بدون مخزون"
+              >
+                <span
+                  class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors"
+                  :class="useInventoryParts ? 'bg-emerald-600' : 'bg-slate-400 dark:bg-slate-600'"
+                >
+                  <span
+                    class="inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform"
+                    :class="useInventoryParts ? '-translate-x-3.5 ltr:translate-x-3.5' : '-translate-x-0.5 ltr:translate-x-0.5'"
+                  ></span>
+                </span>
+                <span>{{ useInventoryParts ? 'سحب من المخزون (مفعل)' : 'إدخال يدوي بدون مخزون' }}</span>
+              </button>
+            </div>
+
             <button
               type="button"
               @click="addProductRow"
               class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-accent/20 text-brand-dark dark:text-white hover:bg-brand-accent/30 flex items-center gap-1 cursor-pointer transition shadow-xs"
             >
               <Plus class="w-3.5 h-3.5" />
-              <span>إضافة صنف</span>
+              <span>{{ useInventoryParts ? 'إضافة صنف من المخزون' : 'إضافة قطعة غيار يدوياً' }}</span>
             </button>
           </div>
 
           <div v-if="!form.products.length" class="text-center py-4 text-brand-gray text-[11px]">
-            لم يتم إضافة قطع غيار. اضغط "إضافة صنف" لسحب زيت أو فلتر أو قطعة من المخزن.
+            {{ useInventoryParts
+              ? 'لم يتم إضافة قطع غيار. اضغط "إضافة صنف من المخزون" للاختيار من المخزن، أو أغلق زر المخزون للإدخال اليدوي.'
+              : 'الوضع اليدوي مفعل (بدون تأثير على المخزون). اضغط "إضافة قطعة غيار يدوياً" لكتابة اسم القطعة وسعرها.' }}
           </div>
 
           <div v-else class="space-y-2">
+            <div class="grid grid-cols-12 gap-2 px-2.5 text-[10px] font-bold text-brand-gray">
+              <div class="col-span-5">قطعة الغيار / الصنف</div>
+              <div class="col-span-2 text-center">الكمية</div>
+              <div class="col-span-2 text-center">السعر (ج.م)</div>
+              <div class="col-span-2 text-center">الإجمالي</div>
+              <div class="col-span-1 text-center">حذف</div>
+            </div>
+
             <div
               v-for="(prod, idx) in form.products"
               :key="idx"
               class="grid grid-cols-12 gap-2 items-center bg-white dark:bg-brand-dark p-2.5 rounded-xl border border-brand-gray/15"
             >
-              <div class="col-span-5">
+              <div class="col-span-5 space-y-1">
                 <SearchableDropdown
+                  v-if="prod.useInventory !== false"
                   v-model="prod.productId"
                   :options="inventoryStore.products"
                   value-key="id"
@@ -565,6 +755,23 @@
                   search-placeholder="ابحث باسم القطعة، الباركود، الكود، أو الزيت..."
                   @change="(selected) => onProductCatalogSelected(idx, selected)"
                 />
+                <input
+                  v-else
+                  v-model="prod.productName"
+                  type="text"
+                  placeholder="اكتب اسم قطعة الغيار أو الزيت..."
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-amber-500/35 bg-amber-500/5 text-xs font-medium text-brand-dark dark:text-white focus:border-brand-accent focus:outline-none"
+                />
+                <div class="flex items-center justify-between px-0.5">
+                  <button
+                    type="button"
+                    @click="toggleRowInventoryMode(idx)"
+                    class="text-[10px] font-bold cursor-pointer hover:underline"
+                    :class="prod.useInventory !== false ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'"
+                  >
+                    {{ prod.useInventory !== false ? '📦 مرتبط بالمخزون (تبديل لليدوي)' : '✍️ إدخال يدوي بدون مخزون (تبديل للمخزون)' }}
+                  </button>
+                </div>
               </div>
 
               <div class="col-span-2">
@@ -584,6 +791,7 @@
                   type="number"
                   step="any"
                   min="0"
+                  placeholder="السعر"
                   class="w-full px-2 py-1.5 rounded-lg border border-brand-gray/25 bg-transparent text-xs font-mono font-bold text-center text-brand-dark dark:text-white focus:border-brand-accent"
                 />
               </div>
@@ -602,7 +810,7 @@
                   <X class="w-3.5 h-3.5" />
                 </button>
               </div>
-              <div v-if="inventoryStore.products.find(p => p.id === prod.productId)?.trackSerialNumbers" class="col-span-12 pt-1">
+              <div v-if="prod.useInventory !== false && inventoryStore.products.find(p => p.id === prod.productId)?.trackSerialNumbers" class="col-span-12 pt-1">
                 <input
                   v-model="prod.serialsText"
                   type="text"
@@ -693,6 +901,32 @@
             placeholder="شكوى العميل، ملاحظات الفني، تفاصيل الاستلام..."
             class="w-full px-3.5 py-2 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-white/5 text-brand-dark dark:text-white text-xs focus:border-brand-accent transition-all"
           />
+        </div>
+        <div v-if="isEditing && editingJobWasPosted" class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+          <label class="block font-semibold mb-1.5">سبب تعديل الفاتورة *</label>
+          <textarea
+            v-model.trim="form.revisionReason"
+            required
+            maxlength="500"
+            rows="2"
+            placeholder="مثال: عودة السيارة لنفس العطل، إضافة قطعة غيار، أو طلب العميل"
+            class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark"
+          ></textarea>
+          <p class="mt-1 text-[10px] text-brand-gray">يتطلب التعديل المرحّل صلاحية مدير أو مسؤول، ويسجل في سجل التدقيق.</p>
+          <div class="mt-2 rounded-lg bg-white/70 dark:bg-black/10 p-2 text-[11px]">
+            <div>الإجمالي بعد التعديل: <strong>{{ computedTotalAmount.toLocaleString() }} ج.م</strong></div>
+            <div>المدفوع المسجل: <strong>{{ editingJobOriginalPaid.toLocaleString() }} ج.م</strong></div>
+            <div>المتبقي بعد التعديل: <strong>{{ revisionPreviewRemaining.toLocaleString() }} ج.م</strong></div>
+            <div v-if="revisionPreviewDelta > 0" class="mt-1 font-bold text-amber-700 dark:text-amber-300">
+              سيزيد رصيد الفاتورة {{ revisionPreviewDelta.toLocaleString() }} ج.م؛ يُحصّل من زر السداد المعتاد.
+            </div>
+            <div v-else-if="computedTotalAmount < editingJobOriginalTotal" class="mt-1 font-bold text-red-600">
+              تخفيض قيمة الفاتورة يُسوى من مسار المرتجعات المعتمد، وليس بتعديل الدفعة السابقة.
+            </div>
+            <div v-else-if="revisionPreviewRemaining === 0" class="mt-1 font-bold text-emerald-700 dark:text-emerald-300">
+              ستظل الفاتورة مسددة بالكامل.
+            </div>
+          </div>
         </div>
       </form>
 
@@ -1000,37 +1234,50 @@
       </template>
     </OhdaModal>
 
-    <!-- 4. Delete Confirmation Modal using OhdaModal -->
     <OhdaModal
-      :visible="showDeleteModal"
-      @close="showDeleteModal = false"
-      title="تأكيد حذف / إلغاء أمر الشغل"
-      description="يرجى الانتباه قبل إلغاء أو حذف أمر شغل مسجل"
-      :icon="Trash2"
-      max-width="max-w-md"
+      :visible="showCustomerDetailsModal"
+      @close="showCustomerDetailsModal = false"
+      title="تعديل بيانات العميل في الفاتورة"
+      description="يُحدّث هذا بيانات العميل والسيارة الظاهرة على هذه الفاتورة فقط؛ لا يغيّر البنود أو المبالغ أو المخزون."
+      :icon="User"
+      max-width="max-w-2xl"
     >
-      <div class="space-y-3 text-xs">
-        <p class="text-slate-600 dark:text-slate-300">
-          هل أنت متأكد من رغبتك في إلغاء أمر الشغل <strong>"{{ deletingJob?.jobNumber }}"</strong> لسيارة {{ deletingJob?.carPlate }}؟
-        </p>
-      </div>
-
+      <form class="space-y-4 text-xs" @submit.prevent="saveCustomerDetails">
+        <div v-if="customerDetailsJob" class="rounded-xl border border-brand-gray/15 bg-brand-light/50 dark:bg-white/5 p-3">
+          <div class="font-bold">{{ customerDetailsJob.jobNumber }} · {{ customerDetailsJob.statusText }}</div>
+          <div class="mt-1 text-brand-gray">التاريخ: {{ formatDateTime(customerDetailsJob.closedDate || customerDetailsJob.insertDate) }}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="space-y-1">
+            <span class="font-semibold">اسم العميل *</span>
+            <input v-model.trim="customerDetailsForm.customerName" required maxlength="150" class="w-full rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark px-3 py-2" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-semibold">رقم الهاتف</span>
+            <input v-model.trim="customerDetailsForm.customerPhone" maxlength="50" class="w-full rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark px-3 py-2" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-semibold">رقم اللوحة *</span>
+            <input v-model.trim="customerDetailsForm.carPlate" required maxlength="50" class="w-full rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark px-3 py-2" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-semibold">موديل السيارة</span>
+            <input v-model.trim="customerDetailsForm.carModel" maxlength="100" class="w-full rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark px-3 py-2" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-semibold">قراءة العداد</span>
+            <input v-model.number="customerDetailsForm.odometer" type="number" min="0" class="w-full rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark px-3 py-2" />
+          </label>
+          <label class="space-y-1 sm:col-span-2">
+            <span class="font-semibold">سبب التعديل *</span>
+            <textarea v-model.trim="customerDetailsForm.reason" required maxlength="500" rows="2" placeholder="مثال: تصحيح رقم الهاتف بطلب العميل" class="w-full rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark px-3 py-2"></textarea>
+          </label>
+        </div>
+      </form>
       <template #footer="{ close }">
-        <button
-          type="button"
-          @click="close"
-          class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
-        >
-          إلغاء
-        </button>
-        <button
-          type="button"
-          @click="executeDeleteJob"
-          :disabled="isDeleting"
-          class="px-5 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
-        >
-          <RefreshCw v-if="isDeleting" class="w-4 h-4 animate-spin" />
-          <span>نعم، إلغاء</span>
+        <button type="button" @click="close" class="rounded-xl border border-brand-gray/20 px-4 py-2 text-xs font-bold">إلغاء</button>
+        <button type="button" @click="saveCustomerDetails" :disabled="savingCustomerDetails" class="rounded-xl bg-brand-accent px-5 py-2 text-xs font-bold text-brand-dark disabled:opacity-50">
+          {{ savingCustomerDetails ? 'جارٍ الحفظ...' : 'حفظ بيانات العميل' }}
         </button>
       </template>
     </OhdaModal>
@@ -1042,22 +1289,242 @@
       @close="showBatchImportModal = false"
       @imported="onInvoicesBatchImported"
     />
+
+    <!-- 6. Blank Workshop Job Order Sheet Modal -->
+    <OhdaModal
+      :visible="showBlankJobOrderModal"
+      @close="showBlankJobOrderModal = false"
+      title="طباعة نموذج أمر شغل الورشة (فارغ للفني)"
+      description="اختر العميل والسيارة لطباعة أو تنزيل استمارة أمر الشغل الفارغة (Excel / طباعة) ليكتب بها المهندس أو الفني الأعطال وقطع الغيار"
+      :icon="ClipboardList"
+      max-width="max-w-2xl"
+    >
+      <div class="space-y-4 text-xs">
+        <!-- Client & Vehicle Picker -->
+        <div class="p-3.5 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-brand-dark dark:text-white mb-1">اختيار العميل</label>
+              <SearchableDropdown
+                v-model="blankJobForm.selectedClientId"
+                :options="blankJobClientOptions"
+                label-key="name"
+                value-key="id"
+                secondary-key="phone"
+                :filter-keys="['name', 'phone', 'plateSearch']"
+                placeholder="-- ابحث واختر العميل --"
+                search-placeholder="ابحث باسم العميل أو الهاتف أو اللوحة..."
+                @change="onBlankOrderClientSelected"
+              />
+            </div>
+
+            <div>
+              <label class="block font-bold text-brand-dark dark:text-white mb-1">اختيار سيارة العميل</label>
+              <select
+                v-model="blankJobForm.selectedVehicleId"
+                @change="onBlankOrderVehicleSelected"
+                class="w-full px-3 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-xs focus:border-brand-accent focus:outline-none"
+                :disabled="!selectedBlankClientVehicles.length"
+              >
+                <option :value="null">
+                  {{ selectedBlankClientVehicles.length ? '-- اختر سيارة من سيارات العميل --' : 'لا توجد سيارات مسجلة (أو أدخل يدوياً)' }}
+                </option>
+                <option v-for="v in selectedBlankClientVehicles" :key="v.id" :value="v.id">
+                  {{ v.plateNumber }} — {{ [v.brandName || v.brand, v.model, v.year].filter(Boolean).join(' ') }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editable Sheet Header Fields -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">JOB NO.</label>
+            <input
+              v-model="blankJobForm.jobNumber"
+              type="text"
+              placeholder="مثال: JOB-2612-0001"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark font-mono text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">INV NO.</label>
+            <input
+              v-model="blankJobForm.invNumber"
+              type="text"
+              placeholder="رقم الفاتورة"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark font-mono text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">CODE</label>
+            <input
+              v-model="blankJobForm.clientCode"
+              type="text"
+              placeholder="كود العميل"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark font-mono text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">عدد الصفوف الفارغة</label>
+            <input
+              v-model.number="blankJobForm.rowCount"
+              type="number"
+              min="8"
+              max="30"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark font-mono text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">الاسم</label>
+            <input
+              v-model="blankJobForm.clientName"
+              type="text"
+              placeholder="اسم العميل"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">رقم اللوحات</label>
+            <input
+              v-model="blankJobForm.plateNumber"
+              type="text"
+              placeholder="رقم اللوحة"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark font-mono text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">قراءة العداد</label>
+            <input
+              v-model="blankJobForm.odometer"
+              type="number"
+              placeholder="كم"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark font-mono text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">الماركة</label>
+            <input
+              v-model="blankJobForm.brand"
+              type="text"
+              placeholder="مثال: تويوتا"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">الموديل</label>
+            <input
+              v-model="blankJobForm.model"
+              type="text"
+              placeholder="مثال: كورولا"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">سنة الصنع</label>
+            <input
+              v-model="blankJobForm.year"
+              type="text"
+              placeholder="مثال: 2020"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark font-mono text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">اللون</label>
+            <input
+              v-model="blankJobForm.color"
+              type="text"
+              placeholder="اللون"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-xs focus:border-brand-accent focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">شكوى العميل</label>
+            <textarea
+              v-model="blankJobForm.complaint"
+              rows="2"
+              placeholder="اختياري: شكوى العميل عند الدخول..."
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-xs focus:border-brand-accent focus:outline-none"
+            ></textarea>
+          </div>
+          <div>
+            <label class="block font-semibold text-brand-gray mb-1">التشخيص المبدئي</label>
+            <textarea
+              v-model="blankJobForm.initialDiagnosis"
+              rows="2"
+              placeholder="اختياري: التشخيص المبدئي..."
+              class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-xs focus:border-brand-accent focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <template #footer="{ close }">
+        <button
+          type="button"
+          @click="close"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-light dark:bg-white/5 text-brand-dark dark:text-white border border-brand-gray/20 cursor-pointer"
+        >
+          إغلاق
+        </button>
+        <button
+          type="button"
+          @click="downloadBlankJobOrderExcel"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 cursor-pointer"
+        >
+          <FileSpreadsheet class="w-4 h-4" />
+          <span>تنزيل Excel</span>
+        </button>
+        <button
+          type="button"
+          @click="printBlankJobOrder"
+          class="px-5 py-2 rounded-xl text-xs font-bold bg-brand-accent hover:bg-brand-accent/90 text-brand-dark flex items-center gap-2 cursor-pointer shadow-sm"
+        >
+          <Printer class="w-4 h-4" />
+          <span>طباعة أمر الشغل</span>
+        </button>
+      </template>
+    </OhdaModal>
+
+    <!-- Vehicle & Client History Modal -->
+    <VehicleHistoryModal
+      v-model:visible="showJobHistoryModal"
+      :vehicle-id="activeHistoryVehicleId"
+      :vehicle-data="activeHistoryVehicleData"
+      :fallback-visits="activeHistoryFallbackVisits"
+      @close="showJobHistoryModal = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
+import { useRoute } from "vue-router";
 import { useOhdaJobCardStore } from "../stores/useOhdaJobCardStore";
 import { useOhdaServiceStore } from "../stores/useOhdaServiceStore";
 import { useOhdaInventoryStore } from "../stores/useOhdaInventoryStore";
+import { useOhdaClientStore } from "../stores/useOhdaClientStore";
+import { useOhdaAuthStore } from "../stores/useOhdaAuthStore";
 import { useToastStore } from "@/stores/toastStore";
 import apiClient from "@/utilities/apiClient";
 import OhdaDataTable from "../components/OhdaDataTable.vue";
 import OhdaModal from "../components/OhdaModal.vue";
 import InvoiceBatchImportModal from "../components/InvoiceBatchImportModal.vue";
 import MultiPaymentMethodSelector from "../components/MultiPaymentMethodSelector.vue";
+import VehicleHistoryModal from "../components/VehicleHistoryModal.vue";
 import QrCodeCanvas from "../components/QrCodeCanvas.vue";
 import { downloadServerPdf, printServerPdf } from "../utils/pdfHelper";
+import { buildBlankJobOrderHtml, printHtmlDocument, downloadExcelHtml } from "../utils/printHelper";
 import SearchableDropdown from "@/components/SearchableDropdown.vue";
 import searchField from "@/components/searchField.vue";
 import LoadingSkeleton from "@/components/LoadingSkeleton.vue";
@@ -1066,9 +1533,9 @@ import { filterPhone, isValidPhone, allowOnlyNumbers } from "@/utilities/validat
 
 import {
   FileText,
+  ClipboardList,
   Plus,
   Edit,
-  Trash2,
   Clock,
   CheckCircle,
   AlertCircle,
@@ -1084,6 +1551,7 @@ import {
   MessageCircle,
   ExternalLink,
   FileSpreadsheet,
+  History,
   X
 } from "lucide-vue-next";
 
@@ -1117,10 +1585,66 @@ const popularCarBrands = [
 const jobStore = useOhdaJobCardStore();
 const serviceStore = useOhdaServiceStore();
 const inventoryStore = useOhdaInventoryStore();
+const clientStore = useOhdaClientStore();
+const authStore = useOhdaAuthStore();
 const toastStore = useToastStore();
 
+// Blank Workshop Job Order Sheet State
+const showBlankJobOrderModal = ref(false);
+const blankJobForm = ref({
+  selectedClientId: null,
+  selectedVehicleId: null,
+  jobNumber: "",
+  invNumber: "",
+  clientCode: "",
+  clientName: "",
+  brand: "",
+  model: "",
+  year: "",
+  plateNumber: "",
+  odometer: "",
+  color: "",
+  complaint: "",
+  initialDiagnosis: "",
+  rowCount: 16
+});
+const form = ref({
+  customerName: "",
+  customerPhone: "",
+  carPlate: "",
+  carType: "سيدان",
+  carModel: "",
+  odometer: null,
+  isCompany: false,
+  discount: 0,
+  tax: 0,
+  revisionReason: "",
+  initialPaidAmount: 0,
+  paymentMethod: 1,
+  notes: "",
+  services: [],
+  products: []
+});
+const blankJobClientOptions = computed(() => {
+  return (clientStore.clients || []).map(c => ({
+    ...c,
+    plateSearch: (c.vehicles || []).map(v => v.plateNumber).join(" ")
+  }));
+});
+
+const selectedBlankClientVehicles = computed(() => {
+  if (!blankJobForm.value.selectedClientId) return [];
+  const client = (clientStore.clients || []).find(c => c.id === blankJobForm.value.selectedClientId);
+  return client?.vehicles || [];
+});
+
+const route = useRoute();
 const searchQuery = ref("");
 const statusFilter = ref(null);
+const invoiceYearFilter = ref("");
+const invoiceMonthFilter = ref("");
+const invoiceDayFilter = ref("");
+const savingStatusJobId = ref(null);
 
 const paymentMethodOptions = [
   { value: 1, label: "نقدي (كاش)" },
@@ -1144,32 +1668,209 @@ const jobColumns = [
 // Add/Edit State
 const showJobModal = ref(false);
 const showBatchImportModal = ref(false);
+const useInventoryParts = ref(false);
 const isEditing = ref(false);
 const editingJobId = ref(null);
 const editingJobNumber = ref("");
+const editingJobWasPosted = ref(false);
+const editingJobOriginalTotal = ref(0);
+const editingJobOriginalPaid = ref(0);
 const savingJob = ref(false);
 
-const form = ref({
-  customerName: "",
-  customerPhone: "",
-  carPlate: "",
-  carType: "سيدان",
-  carModel: "",
-  odometer: null,
-  isCompany: false,
-  discount: 0,
-  tax: 0,
-  initialPaidAmount: 0,
-  paymentMethod: 1,
-  notes: "",
-  services: [],
-  products: []
+// Car & Client History Modal + Create/Edit Inline History State
+const showJobHistoryModal = ref(false);
+const activeHistoryVehicleId = ref(null);
+const activeHistoryVehicleData = ref(null);
+const activeHistoryFallbackVisits = ref([]);
+
+const formPlateLookup = ref(null);
+const formHistoryLoading = ref(false);
+const showFormInlineHistory = ref(true);
+let plateLookupTimer = null;
+
+function normalizePlateKey(plate) {
+  return (plate || "").replace(/\s+/g, "").toLowerCase();
+}
+
+function getMatchingVisitsForJobOrForm({ clientId = null, plateNumber = "", customerName = "", customerPhone = "" }, excludeJobId = null) {
+  const normPlate = normalizePlateKey(plateNumber);
+  const normPhone = (customerPhone || "").trim();
+  const normName = (customerName || "").trim().toLowerCase();
+
+  return (jobStore.jobs || [])
+    .filter(j => {
+      if (!j || (excludeJobId && j.id === excludeJobId)) return false;
+      if (clientId && j.clientId && j.clientId === clientId) return true;
+      const jPlate = normalizePlateKey(j.carPlate);
+      if (normPlate && normPlate !== "—" && jPlate && jPlate === normPlate) return true;
+      if (normPhone && normPhone.length >= 6 && j.customerPhone && j.customerPhone.trim() === normPhone) return true;
+      if (normName && normName.length >= 3 && j.customerName && j.customerName.trim().toLowerCase() === normName) return true;
+      return false;
+    })
+    .sort((a, b) => new Date(b.closedDate || b.insertDate || 0) - new Date(a.closedDate || a.insertDate || 0));
+}
+
+function getJobVisitsCount(job) {
+  if (!job) return 0;
+  return getMatchingVisitsForJobOrForm({
+    clientId: job.clientId,
+    plateNumber: job.carPlate,
+    customerName: job.customerName,
+    customerPhone: job.customerPhone
+  }).length;
+}
+
+function openJobHistoryModal(job) {
+  if (!job) return;
+  activeHistoryVehicleId.value = job.vehicleId || null;
+  activeHistoryVehicleData.value = {
+    plateNumber: job.carPlate || "",
+    model: job.carModel || "",
+    clientName: job.customerName || "",
+    clientPhone: job.customerPhone || ""
+  };
+  activeHistoryFallbackVisits.value = getMatchingVisitsForJobOrForm({
+    clientId: job.clientId,
+    plateNumber: job.carPlate,
+    customerName: job.customerName,
+    customerPhone: job.customerPhone
+  });
+  showJobHistoryModal.value = true;
+}
+
+async function runFormPlateLookup(plateRaw) {
+  const plate = (plateRaw || "").trim();
+  if (!plate || plate.length < 2 || plate === "—") {
+    formPlateLookup.value = null;
+    return;
+  }
+  formHistoryLoading.value = true;
+  try {
+    const res = await apiClient.get(`/api/Clients/vehicles/by-plate/${encodeURIComponent(plate)}/lookup`);
+    const data = res.data?.singleObject || res.data;
+    if (data && data.found) {
+      formPlateLookup.value = data;
+      if (!isEditing.value) {
+        if (!form.value.customerName && data.client?.name) form.value.customerName = data.client.name;
+        if (!form.value.customerPhone && data.client?.phone) form.value.customerPhone = data.client.phone;
+        if (!form.value.carModel && (data.vehicle?.model || data.client?.carModel)) {
+          form.value.carModel = [data.vehicle?.brand, data.vehicle?.model || data.client?.carModel].filter(Boolean).join(" ").trim();
+        }
+      }
+    } else {
+      formPlateLookup.value = null;
+    }
+  } catch {
+    formPlateLookup.value = null;
+  } finally {
+    formHistoryLoading.value = false;
+  }
+}
+
+watch(
+  () => form.value?.carPlate,
+  (newPlate) => {
+    if (!showJobModal.value) return;
+    if (plateLookupTimer) clearTimeout(plateLookupTimer);
+    plateLookupTimer = setTimeout(() => {
+      runFormPlateLookup(newPlate);
+    }, 450);
+  }
+);
+
+const formHistoryVisits = computed(() => {
+  const apiVisits = (formPlateLookup.value?.lastVisits || []).map(v => ({
+    id: v.id,
+    jobNumber: v.jobNumber,
+    date: v.date,
+    odometer: v.odometer,
+    totalAmount: v.amount ?? 0,
+    isHistorical: !!v.isHistorical,
+    services: v.services || [],
+    products: v.products || [],
+    notes: v.notes || ""
+  }));
+
+  const localVisits = getMatchingVisitsForJobOrForm({
+    plateNumber: form.value.carPlate,
+    customerName: form.value.customerName,
+    customerPhone: form.value.customerPhone
+  }, isEditing.value ? editingJobId.value : null);
+
+  const merged = [];
+  const seen = new Set();
+  for (const v of [...apiVisits, ...localVisits]) {
+    if (isEditing.value && editingJobId.value && v.id === editingJobId.value) continue;
+    const key = v.jobNumber || String(v.id);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push({
+      id: v.id,
+      jobNumber: v.jobNumber,
+      date: v.date || v.closedDate || v.insertDate,
+      odometer: v.odometer,
+      totalAmount: v.totalAmount ?? v.amount ?? 0,
+      isHistorical: !!v.isHistorical,
+      services: v.services || [],
+      products: v.products || [],
+      notes: v.notes || ""
+    });
+  }
+  return merged.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 });
+
+const formLastMileage = computed(() => {
+  if (formPlateLookup.value?.lastOdometer) return formPlateLookup.value.lastOdometer;
+  if (formPlateLookup.value?.vehicle?.currentMileage) return formPlateLookup.value.vehicle.currentMileage;
+  const maxLocal = formHistoryVisits.value.reduce((m, v) => Math.max(m, Number(v.odometer) || 0), 0);
+  return maxLocal || null;
+});
+
+function openFormHistoryModal() {
+  activeHistoryVehicleId.value = formPlateLookup.value?.vehicle?.id || null;
+  activeHistoryVehicleData.value = {
+    plateNumber: form.value.carPlate || formPlateLookup.value?.vehicle?.plateNumber || "",
+    model: form.value.carModel || formPlateLookup.value?.vehicle?.model || "",
+    clientName: form.value.customerName || formPlateLookup.value?.client?.name || "",
+    clientPhone: form.value.customerPhone || formPlateLookup.value?.client?.phone || ""
+  };
+  activeHistoryFallbackVisits.value = formHistoryVisits.value;
+  showJobHistoryModal.value = true;
+}
+
+function formatDateShort(dateStr) {
+  if (!dateStr) return "—";
+  try {
+    return new Date(dateStr).toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" });
+  } catch {
+    return "—";
+  }
+}
+
+function formatVisitSummary(v) {
+  const svcs = (v.services || []).map(s => typeof s === "string" ? s : s.serviceName).filter(Boolean);
+  const parts = (v.products || []).map(p => typeof p === "string" ? p : p.productName).filter(Boolean);
+  const combined = [...svcs, ...parts].join(" • ");
+  return combined || v.notes || "صيانة وفحص";
+}
+
+
 
 // Invoice Modal State
 const showInvoiceModal = ref(false);
 const targetJobForInvoice = ref(null);
 const invoicePrintMode = ref("a4"); // "a4" or "receipt"
+const showCustomerDetailsModal = ref(false);
+const customerDetailsJob = ref(null);
+const savingCustomerDetails = ref(false);
+const customerDetailsForm = ref({
+  customerName: "",
+  customerPhone: "",
+  carPlate: "",
+  carModel: "",
+  odometer: null,
+  reason: ""
+});
 
 // Payment Modal State
 const showPaymentModal = ref(false);
@@ -1185,15 +1886,28 @@ const paymentForm = ref({
 });
 
 // Delete Modal State
-const showDeleteModal = ref(false);
-const deletingJob = ref(null);
-const isDeleting = ref(false);
+
+function applyJobRouteFilter() {
+  const q = typeof route.query.search === "string" ? route.query.search.trim() : "";
+  if (q) {
+    statusFilter.value = null;
+    searchQuery.value = q;
+  }
+}
+
+watch(
+  () => [route.query.search, route.query.id],
+  () => applyJobRouteFilter(),
+  { immediate: true }
+);
 
 onMounted(async () => {
+  applyJobRouteFilter();
   await Promise.all([
     jobStore.fetchJobs(),
     serviceStore.fetchServices(),
-    inventoryStore.fetchProducts()
+    inventoryStore.fetchProducts(),
+    clientStore.fetchClients()
   ]);
 });
 
@@ -1215,8 +1929,96 @@ const filteredJobs = computed(() => {
     );
   }
 
+  if (invoiceYearFilter.value || invoiceMonthFilter.value || invoiceDayFilter.value) {
+    list = list.filter(job => {
+      const parts = getInvoiceDateParts(job);
+      if (!parts) return false;
+      return (!invoiceYearFilter.value || parts.year === Number(invoiceYearFilter.value)) &&
+        (!invoiceMonthFilter.value || parts.month === Number(invoiceMonthFilter.value)) &&
+        (!invoiceDayFilter.value || parts.day === Number(invoiceDayFilter.value));
+    });
+  }
+
   return list;
 });
+
+const invoiceYears = computed(() => [...new Set(
+  (jobStore.jobs || [])
+    .map(getInvoiceDateParts)
+    .filter(Boolean)
+    .map(parts => parts.year)
+)].sort((a, b) => b - a));
+
+const invoiceMonths = computed(() => {
+  const months = [...new Set(
+    (jobStore.jobs || [])
+      .map(getInvoiceDateParts)
+      .filter(parts => parts && (!invoiceYearFilter.value || parts.year === Number(invoiceYearFilter.value)))
+      .map(parts => parts.month)
+  )].sort((a, b) => a - b);
+
+  return months.map(month => ({
+    value: month,
+    label: new Intl.DateTimeFormat("ar-EG", { month: "long", timeZone: "UTC" })
+      .format(new Date(Date.UTC(2020, month - 1, 15)))
+  }));
+});
+
+const invoiceDays = computed(() => [...new Set(
+  (jobStore.jobs || [])
+    .map(getInvoiceDateParts)
+    .filter(parts =>
+      parts &&
+      (!invoiceYearFilter.value || parts.year === Number(invoiceYearFilter.value)) &&
+      (!invoiceMonthFilter.value || parts.month === Number(invoiceMonthFilter.value))
+    )
+    .map(parts => parts.day)
+)].sort((a, b) => a - b));
+
+watch(invoiceYearFilter, () => {
+  invoiceMonthFilter.value = "";
+  invoiceDayFilter.value = "";
+});
+
+watch(invoiceMonthFilter, () => {
+  invoiceDayFilter.value = "";
+});
+
+function clearInvoiceDateFilters() {
+  invoiceYearFilter.value = "";
+  invoiceMonthFilter.value = "";
+  invoiceDayFilter.value = "";
+}
+
+function getInvoiceDateParts(job) {
+  const rawDate = job?.closedDate || job?.insertDate;
+  if (!rawDate) return null;
+
+  const rawText = String(rawDate);
+  const localDate = rawText.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/);
+  if (localDate) {
+    return {
+      year: Number(localDate[1]),
+      month: Number(localDate[2]),
+      day: Number(localDate[3])
+    };
+  }
+
+  const date = new Date(rawText);
+  if (Number.isNaN(date.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return {
+    year: Number(values.year),
+    month: Number(values.month),
+    day: Number(values.day)
+  };
+}
 
 function onCustomerNameInput() {
   const name = (form.value.customerName || "").toLowerCase();
@@ -1241,6 +2043,8 @@ const computedTotalAmount = computed(() => {
   const tax = form.value.isCompany ? computedTax.value : (Number(form.value.tax) || 0);
   return Math.max(0, computedSubTotal.value - (Number(form.value.discount) || 0) + tax);
 });
+const revisionPreviewDelta = computed(() => Math.max(0, computedTotalAmount.value - editingJobOriginalTotal.value));
+const revisionPreviewRemaining = computed(() => Math.max(0, computedTotalAmount.value - editingJobOriginalPaid.value));
 
 function getStatusBadgeClass(status) {
   switch (status) {
@@ -1260,13 +2064,36 @@ function getStatusBadgeClass(status) {
 function formatDateTime(dtStr) {
   if (!dtStr) return "-";
   try {
-    const d = new Date(dtStr);
-    return d.toLocaleString("ar-EG", {
+    const rawText = String(dtStr);
+    const localDate = rawText.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/);
+    const hasTime = Boolean(localDate?.[4]);
+    const d = localDate
+      ? new Date(Date.UTC(
+          Number(localDate[1]),
+          Number(localDate[2]) - 1,
+          Number(localDate[3]),
+          Number(localDate[4] || 0),
+          Number(localDate[5] || 0),
+          Number(localDate[6] || 0)
+        ))
+      : new Date(rawText);
+
+    if (Number.isNaN(d.getTime())) return dtStr;
+    const formatOptions = {
       year: "numeric",
       month: "short",
       day: "numeric",
       hour: "2-digit",
       minute: "2-digit"
+    };
+    if (!hasTime && localDate) {
+      delete formatOptions.hour;
+      delete formatOptions.minute;
+    }
+
+    return d.toLocaleString("ar-EG", {
+      ...formatOptions,
+      timeZone: localDate ? "UTC" : "Africa/Cairo"
     });
   } catch {
     return dtStr;
@@ -1277,10 +2104,50 @@ async function onInvoicesBatchImported() {
   await jobStore.fetchJobs();
 }
 
+function openCustomerDetailsModal(job) {
+  customerDetailsJob.value = job;
+  customerDetailsForm.value = {
+    customerName: job.customerName || "",
+    customerPhone: job.customerPhone || "",
+    carPlate: job.carPlate || "",
+    carModel: job.carModel || "",
+    odometer: job.odometer ?? null,
+    reason: ""
+  };
+  showCustomerDetailsModal.value = true;
+}
+
+async function saveCustomerDetails() {
+  if (!customerDetailsJob.value || !customerDetailsForm.value.customerName.trim() ||
+      !customerDetailsForm.value.carPlate.trim() || !customerDetailsForm.value.reason.trim()) {
+    toastStore.addErrorToast("اسم العميل ورقم اللوحة وسبب التعديل مطلوبة.");
+    return;
+  }
+
+  savingCustomerDetails.value = true;
+  try {
+    const result = await jobStore.updateCustomerDetails(customerDetailsJob.value.id, customerDetailsForm.value);
+    if (!result.success) {
+      toastStore.addErrorToast(result.message);
+      return;
+    }
+
+    toastStore.addSuccessToast(result.message);
+    showCustomerDetailsModal.value = false;
+    customerDetailsJob.value = null;
+  } finally {
+    savingCustomerDetails.value = false;
+  }
+}
+
 // Modal open
 function openCreateModal() {
   isEditing.value = false;
   editingJobId.value = null;
+  editingJobWasPosted.value = false;
+  editingJobOriginalTotal.value = 0;
+  editingJobOriginalPaid.value = 0;
+  useInventoryParts.value = (inventoryStore.products || []).length > 0;
   form.value = {
     customerName: "",
     customerPhone: "",
@@ -1291,13 +2158,17 @@ function openCreateModal() {
     isCompany: false,
     discount: 0,
     tax: 0,
+    revisionReason: "",
     initialPaidAmount: 0,
     paymentMethod: 1,
+    splits: [],
     notes: "",
     services: [],
     products: []
   };
   addServiceRow();
+  formPlateLookup.value = null;
+  showFormInlineHistory.value = true;
   showJobModal.value = true;
 }
 
@@ -1305,7 +2176,24 @@ function openEditModal(job) {
   isEditing.value = true;
   editingJobId.value = job.id;
   editingJobNumber.value = job.jobNumber;
+  editingJobWasPosted.value = Boolean(job.isStockDeducted || job.status === 2 || job.status === 3);
+  editingJobOriginalTotal.value = Number(job.totalAmount) || 0;
+  editingJobOriginalPaid.value = Number(job.paidAmount) || 0;
   const isComp = (Number(job.tax) > 0) || (job.client?.type === 2) || /شرك|مؤسس|سياح|مقاول|تجارة/.test(job.customerName || "");
+  const mappedProducts = (job.products || []).map(p => ({
+    useInventory: !!(p.productId && p.productId > 0),
+    productId: p.productId || null,
+    productName: p.productName || "",
+    unit: p.unit || "قطعة",
+    quantity: p.quantity,
+    unitPrice: p.unitPrice,
+    serialsText: Array.isArray(p.serialNumbers) ? p.serialNumbers.join(", ") : "",
+    notes: p.notes
+  }));
+  useInventoryParts.value = mappedProducts.length > 0
+    ? mappedProducts.some(p => p.useInventory)
+    : (inventoryStore.products || []).length > 0;
+
   form.value = {
     customerName: job.customerName,
     customerPhone: job.customerPhone,
@@ -1316,8 +2204,10 @@ function openEditModal(job) {
     isCompany: isComp,
     discount: job.discount || 0,
     tax: job.tax || 0,
+    revisionReason: "",
     initialPaidAmount: 0,
     paymentMethod: 1,
+    splits: [],
     notes: job.notes || "",
     services: (job.services || []).map(s => ({
       workshopServiceId: s.workshopServiceId,
@@ -1326,16 +2216,11 @@ function openEditModal(job) {
       price: s.price,
       notes: s.notes
     })),
-    products: (job.products || []).map(p => ({
-      productId: p.productId,
-      productName: p.productName,
-      quantity: p.quantity,
-      unitPrice: p.unitPrice,
-      serialsText: Array.isArray(p.serialNumbers) ? p.serialNumbers.join(", ") : "",
-      notes: p.notes
-    }))
+    products: mappedProducts
   };
+  showFormInlineHistory.value = true;
   showJobModal.value = true;
+  runFormPlateLookup(job.carPlate);
 }
 
 // Excel Export
@@ -1356,7 +2241,7 @@ function exportJobsToExcel() {
 
   const exportData = (jobStore.jobs || []).map(j => ({
     jobNumber: j.jobNumber || "",
-    insertDate: formatDateTime(j.insertDate),
+    insertDate: formatDateTime(j.closedDate || j.insertDate),
     customerName: j.customerName || "",
     customerPhone: j.customerPhone || "",
     carPlate: j.carPlate || "",
@@ -1430,13 +2315,44 @@ function removeServiceRow(idx) {
   form.value.services.splice(idx, 1);
 }
 
+function togglePartsInventoryMode() {
+  useInventoryParts.value = !useInventoryParts.value;
+  // Sync existing empty/uncommitted rows with the switched mode so the user sees immediate change
+  form.value.products.forEach(p => {
+    if (useInventoryParts.value) {
+      if (!p.productId && !p.productName?.trim()) {
+        p.useInventory = true;
+      }
+    } else {
+      if (!p.productId) {
+        p.useInventory = false;
+      }
+    }
+  });
+  if (!form.value.products.length) {
+    addProductRow();
+  }
+}
+
+function toggleRowInventoryMode(idx) {
+  const row = form.value.products[idx];
+  if (!row) return;
+  row.useInventory = row.useInventory === false;
+  if (!row.useInventory) {
+    row.productId = null;
+  }
+}
+
 function addProductRow() {
-  const firstProd = inventoryStore.products[0];
+  const useInv = useInventoryParts.value;
   form.value.products.push({
-    productId: firstProd?.id || null,
-    productName: firstProd?.name || "",
+    useInventory: useInv,
+    productId: null,
+    productName: "",
+    unit: "قطعة",
     quantity: 1,
-    unitPrice: Number(firstProd?.sellingPrice ?? firstProd?.unitPrice) || 0,
+    unitPrice: 0,
+    serialsText: "",
     notes: ""
   });
 }
@@ -1449,6 +2365,7 @@ function onProductCatalogSelected(idx, selected) {
   }
   form.value.products[idx].productId = selected.id;
   form.value.products[idx].productName = selected.name;
+  form.value.products[idx].unit = selected.unit || "قطعة";
   form.value.products[idx].unitPrice = Number(selected.sellingPrice ?? selected.unitPrice) || 0;
 }
 
@@ -1473,18 +2390,26 @@ async function saveJobCard() {
       odometer: form.value.odometer,
       discount: form.value.discount || 0,
       tax: form.value.isCompany ? computedTax.value : (Number(form.value.tax) || 0),
+      revisionReason: form.value.revisionReason?.trim() || null,
       notes: form.value.notes?.trim() || null,
       services: form.value.services.filter(s => s.serviceName?.trim()),
-      products: form.value.products.filter(p => p.productId && p.quantity > 0).map(p => ({
-        productId: p.productId,
-        productName: p.productName,
-        quantity: p.quantity,
-        unitPrice: p.unitPrice,
-        serialNumbers: p.serialsText
-          ? p.serialsText.split(/[,،;\n]+/).map(s => s.trim()).filter(Boolean)
-          : [],
-        notes: p.notes
-      }))
+      products: form.value.products
+        .filter(p => {
+          const qty = Number(p.quantity) || 0;
+          if (qty <= 0) return false;
+          return p.useInventory !== false ? !!(p.productId && p.productId > 0) : !!p.productName?.trim();
+        })
+        .map(p => ({
+          productId: p.useInventory !== false ? p.productId : null,
+          productName: p.productName?.trim() || "قطعة غيار",
+          unit: p.unit || "قطعة",
+          quantity: Number(p.quantity) || 1,
+          unitPrice: Number(p.unitPrice) || 0,
+          serialNumbers: p.useInventory !== false && p.serialsText
+            ? p.serialsText.split(/[,،;\n]+/).map(s => s.trim()).filter(Boolean)
+            : [],
+          notes: p.notes?.trim() || null
+        }))
     };
 
     let res;
@@ -1493,7 +2418,8 @@ async function saveJobCard() {
       res = await jobStore.updateJob(editingJobId.value, payload);
     } else {
       payload.initialPaidAmount = form.value.initialPaidAmount || 0;
-      payload.paymentMethod = form.value.paymentMethod || 1;
+      payload.paymentMethod = form.value.splits?.[0]?.method || form.value.paymentMethod || 1;
+      payload.splits = form.value.splits || [];
       res = await jobStore.createJob(payload);
     }
 
@@ -1512,17 +2438,32 @@ async function saveJobCard() {
 }
 
 // Status Updates
-async function markJobDone(job) {
-  try {
-    const res = await jobStore.updateStatus(job.id, 2); // 2 = Done
-    if (res.success) {
-      toastStore.addSuccessToast("تم تأكيد اكتمال الصيانة وجاهزية السيارة للاستلام، وإرسال إشعار واتساب للعميل.");
-      await inventoryStore.fetchProducts();
-    } else {
-      toastStore.addErrorToast(res.message || "فشل تحديث الحالة");
+async function changeJobStatus(job, event) {
+  const nextStatus = Number(event.target.value);
+  if (nextStatus === job.status) return;
+
+  let reason = null;
+  if ((job.status === 2 || job.status === 3) && nextStatus === 1) {
+    reason = window.prompt("أدخل سبب إعادة فتح الفاتورة (مطلوب):");
+    if (!reason?.trim()) {
+      event.target.value = String(job.status);
+      return;
     }
-  } catch (err) {
-    toastStore.addErrorToast("حدث خطأ أثناء تحديث الحالة");
+  }
+
+  savingStatusJobId.value = job.id;
+  try {
+    const result = await jobStore.updateStatus(job.id, nextStatus, reason?.trim() || null);
+    if (!result.success) {
+      toastStore.addErrorToast(result.message || "فشل تحديث الحالة");
+      event.target.value = String(job.status);
+      return;
+    }
+
+    toastStore.addSuccessToast(result.message || "تم تحديث الحالة");
+    if (nextStatus === 2) await inventoryStore.fetchProducts();
+  } finally {
+    savingStatusJobId.value = null;
   }
 }
 
@@ -1624,48 +2565,120 @@ function printDocument() {
   );
 }
 
-// Delete
-function promptDelete(job) {
-  deletingJob.value = job;
-  showDeleteModal.value = true;
+function applyVehicleToBlankForm(vehicle) {
+  if (!vehicle) return;
+  blankJobForm.value.plateNumber = vehicle.plateNumber || "";
+  blankJobForm.value.brand = vehicle.brandName || vehicle.brand || "";
+  blankJobForm.value.model = vehicle.model || "";
+  blankJobForm.value.year = vehicle.year ? String(vehicle.year) : "";
+  blankJobForm.value.color = vehicle.colorName || vehicle.color || "";
+  if (vehicle.currentMileage && !blankJobForm.value.odometer) {
+    blankJobForm.value.odometer = String(vehicle.currentMileage);
+  }
 }
 
-async function executeDeleteJob() {
-  if (!deletingJob.value) return;
-  isDeleting.value = true;
-  try {
-    const res = await jobStore.deleteJob(deletingJob.value.id);
-    if (res.success) {
-      toastStore.addSuccessToast(res.message || "تم حذف أمر الشغل بنجاح");
-      showDeleteModal.value = false;
-    } else {
-      toastStore.addErrorToast(res.message || "فشل الحذف");
-    }
-  } catch (err) {
-    toastStore.addErrorToast("حدث خطأ أثناء حذف أمر الشغل");
-  } finally {
-    isDeleting.value = false;
+function onBlankOrderClientSelected(client) {
+  if (!client) {
+    blankJobForm.value.selectedVehicleId = null;
+    blankJobForm.value.clientCode = "";
+    blankJobForm.value.clientName = "";
+    return;
   }
+  blankJobForm.value.clientCode = client.id ? String(client.id) : "";
+  blankJobForm.value.clientName = client.name || "";
+  const vehicles = client.vehicles || [];
+  if (vehicles.length > 0) {
+    blankJobForm.value.selectedVehicleId = vehicles[0].id;
+    blankJobForm.value.odometer = vehicles[0].currentMileage ? String(vehicles[0].currentMileage) : "";
+    applyVehicleToBlankForm(vehicles[0]);
+  } else {
+    blankJobForm.value.selectedVehicleId = null;
+    blankJobForm.value.plateNumber = client.carPlate || "";
+    blankJobForm.value.model = client.carModel || "";
+    blankJobForm.value.brand = "";
+    blankJobForm.value.year = "";
+    blankJobForm.value.color = "";
+    blankJobForm.value.odometer = "";
+  }
+}
+
+function onBlankOrderVehicleSelected() {
+  const v = selectedBlankClientVehicles.value.find(x => x.id === blankJobForm.value.selectedVehicleId);
+  if (v) {
+    blankJobForm.value.odometer = v.currentMileage ? String(v.currentMileage) : "";
+    applyVehicleToBlankForm(v);
+  }
+}
+
+async function openBlankJobOrderModal(job = null) {
+  if (!clientStore.clients || clientStore.clients.length === 0) {
+    await clientStore.fetchClients();
+  }
+
+  if (job) {
+    const matchedClient = (clientStore.clients || []).find(
+      c => (job.clientId && c.id === job.clientId) || (job.customerPhone && c.phone === job.customerPhone)
+    );
+    const matchedVehicle = matchedClient?.vehicles?.find(
+      v => (job.vehicleId && v.id === job.vehicleId) || (job.carPlate && v.plateNumber === job.carPlate)
+    ) || matchedClient?.vehicles?.[0];
+
+    blankJobForm.value = {
+      selectedClientId: matchedClient?.id || job.clientId || null,
+      selectedVehicleId: matchedVehicle?.id || job.vehicleId || null,
+      jobNumber: job.jobNumber || "",
+      invNumber: "",
+      clientCode: matchedClient?.id ? String(matchedClient.id) : (job.clientId ? String(job.clientId) : ""),
+      clientName: job.customerName || matchedClient?.name || "",
+      brand: matchedVehicle?.brandName || matchedVehicle?.brand || "",
+      model: matchedVehicle?.model || job.carModel || "",
+      year: matchedVehicle?.year ? String(matchedVehicle.year) : "",
+      plateNumber: job.carPlate || matchedVehicle?.plateNumber || "",
+      odometer: job.odometer ? String(job.odometer) : (matchedVehicle?.currentMileage ? String(matchedVehicle.currentMileage) : ""),
+      color: matchedVehicle?.colorName || matchedVehicle?.color || "",
+      complaint: job.notes || "",
+      initialDiagnosis: "",
+      rowCount: 16
+    };
+  } else {
+    blankJobForm.value = {
+      selectedClientId: null,
+      selectedVehicleId: null,
+      jobNumber: "",
+      invNumber: "",
+      clientCode: "",
+      clientName: "",
+      brand: "",
+      model: "",
+      year: "",
+      plateNumber: "",
+      odometer: "",
+      color: "",
+      complaint: "",
+      initialDiagnosis: "",
+      rowCount: 16
+    };
+  }
+
+  showBlankJobOrderModal.value = true;
+}
+
+function getBlankJobOrderHtml() {
+  return buildBlankJobOrderHtml({
+    branchName: authStore.branchName || "Car Clinic",
+    ...blankJobForm.value
+  });
+}
+
+function printBlankJobOrder() {
+  const html = getBlankJobOrderHtml();
+  printHtmlDocument(html, `Job_Order_${blankJobForm.value.jobNumber || blankJobForm.value.clientName || "Blank"}`);
+}
+
+function downloadBlankJobOrderExcel() {
+  const html = getBlankJobOrderHtml();
+  const nameSuffix = blankJobForm.value.jobNumber || blankJobForm.value.plateNumber || blankJobForm.value.clientName || "Workshop";
+  downloadExcelHtml(`Job_Order_${nameSuffix}.xls`, html);
+  toastStore.addSuccessToast("تم تنزيل نموذج أمر الشغل بصيغة Excel بنجاح.");
 }
 </script>
-
-<style>
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #printableInvoiceArea, #printableInvoiceArea * {
-    visibility: visible;
-  }
-  #printableInvoiceArea {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 15px;
-    border: none !important;
-    box-shadow: none !important;
-  }
-}
-</style>

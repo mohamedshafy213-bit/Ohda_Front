@@ -732,9 +732,14 @@
               <!-- Vehicle Plate & Model info -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
-                  <label class="block font-semibold mb-1 text-[11px]">رقم اللوحة</label>
+                  <label class="block font-semibold mb-1 text-[11px] flex items-center justify-between">
+                    <span>رقم اللوحة</span>
+                    <span v-if="isLookingUpPlate" class="text-[10px] text-brand-accent animate-pulse">جاري البحث...</span>
+                  </label>
                   <input
                     v-model="bookingForm.newVehiclePlate"
+                    @blur="lookupPlate(bookingForm.newVehiclePlate, 'booking')"
+                    @change="lookupPlate(bookingForm.newVehiclePlate, 'booking')"
                     type="text"
                     placeholder="س ص ع 123"
                     class="w-full px-2.5 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono font-bold text-xs"
@@ -806,9 +811,14 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block font-semibold mb-1">رقم اللوحة</label>
+                <label class="block font-semibold mb-1 flex items-center justify-between">
+                  <span>رقم اللوحة</span>
+                  <span v-if="isLookingUpPlate" class="text-[10px] text-brand-accent animate-pulse">جاري البحث...</span>
+                </label>
                 <input
                   v-model="bookingForm.newVehiclePlate"
+                  @blur="lookupPlate(bookingForm.newVehiclePlate, 'booking')"
+                  @change="lookupPlate(bookingForm.newVehiclePlate, 'booking')"
                   type="text"
                   placeholder="س ص ع 1 2 3"
                   class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono font-bold"
@@ -835,6 +845,109 @@
                   placeholder="اكتب نوع وموديل السيارة..."
                   class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white"
                 />
+              </div>
+            </div>
+          </div>
+
+          <!-- Odometer & Car History Timeline Section for Booking -->
+          <div v-if="bookingForm.vehicleId || bookingForm.newVehiclePlate || vehicleRecentVisits.length > 0" class="pt-3 border-t border-brand-gray/10 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <div>
+                <label class="block font-semibold mb-1 text-xs flex items-center justify-between">
+                  <span class="flex items-center gap-1.5">
+                    <Gauge class="w-3.5 h-3.5 text-brand-accent" />
+                    <span>عداد الكيلومترات الحالي (كم)</span>
+                  </span>
+                  <span v-if="vehicleLastMileage" class="text-[11px] text-brand-gray font-mono font-bold">
+                    آخر قراءة: {{ vehicleLastMileage.toLocaleString() }} كم
+                  </span>
+                </label>
+                <input
+                  v-model.number="bookingForm.odometer"
+                  type="number"
+                  min="0"
+                  placeholder="مثال: 125000"
+                  class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono font-bold text-xs"
+                />
+              </div>
+
+              <div>
+                <button
+                  v-if="vehicleRecentVisits.length > 0"
+                  type="button"
+                  @click="showVisitsHistory = !showVisitsHistory"
+                  class="w-full py-2 px-3 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center justify-between cursor-pointer transition-all"
+                >
+                  <span class="flex items-center gap-1.5">
+                    <History class="w-4 h-4 text-purple-600" />
+                    <span>سجل آخر 5 زيارات للمركبة ({{ vehicleRecentVisits.length }})</span>
+                  </span>
+                  <ChevronDown class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': showVisitsHistory }" />
+                </button>
+              </div>
+            </div>
+
+            <!-- Lower Mileage Warning Banner -->
+            <div
+              v-if="bookingForm.odometer && vehicleLastMileage && bookingForm.odometer < vehicleLastMileage"
+              class="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs space-y-2"
+            >
+              <div class="flex items-start gap-2">
+                <AlertTriangle class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <span class="font-bold">تنبيه اختلاف العداد:</span>
+                  قراءة العداد المدخلة ({{ bookingForm.odometer.toLocaleString() }} كم) أقل من آخر قراءة مسجلة للسيارة ({{ vehicleLastMileage.toLocaleString() }} كم).
+                </div>
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer pt-1.5 border-t border-amber-500/20 text-[11px] font-bold">
+                <input type="checkbox" v-model="bookingForm.confirmLowerMileage" class="rounded text-amber-600 focus:ring-amber-500" />
+                <span>أؤكد صحة قراءة العداد بالرغم من أنها أقل من المسجل سابقاً للمتابعة</span>
+              </label>
+            </div>
+
+            <!-- Collapsible Recent 5 Visits Table -->
+            <div v-if="showVisitsHistory && vehicleRecentVisits.length > 0" class="p-3 rounded-xl border border-purple-500/20 bg-purple-50/50 dark:bg-purple-950/20 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-purple-900 dark:text-purple-200">
+                <span class="flex items-center gap-1.5">
+                  <History class="w-3.5 h-3.5 text-purple-600" />
+                  <span>تاريخ زيارات وصيانة المركبة بالورشة</span>
+                </span>
+                <span class="text-[10px] text-purple-700 dark:text-purple-300 font-mono">آخر 5 زيارات</span>
+              </div>
+              <div class="overflow-x-auto max-h-48 overflow-y-auto rounded-lg border border-purple-500/15">
+                <table class="w-full text-right text-[11px]">
+                  <thead class="bg-purple-100/70 dark:bg-purple-900/40 text-purple-900 dark:text-purple-200 sticky top-0">
+                    <tr>
+                      <th class="p-1.5 font-bold">التاريخ</th>
+                      <th class="p-1.5 font-bold">أمر الشغل</th>
+                      <th class="p-1.5 font-bold">العداد</th>
+                      <th class="p-1.5 font-bold">الأعمال / الخدمات</th>
+                      <th class="p-1.5 font-bold">القيمة</th>
+                      <th class="p-1.5 font-bold text-center">النوع</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-purple-200/50 dark:divide-purple-900/30">
+                    <tr v-for="visit in vehicleRecentVisits" :key="visit.id" class="hover:bg-purple-100/40 dark:hover:bg-purple-900/20">
+                      <td class="p-1.5 font-mono">{{ toLocalYMD(visit.date) }}</td>
+                      <td class="p-1.5 font-mono font-bold">{{ visit.jobNumber }}</td>
+                      <td class="p-1.5 font-mono font-bold text-brand-dark dark:text-white">
+                        {{ visit.odometer ? visit.odometer.toLocaleString() + ' كم' : '—' }}
+                      </td>
+                      <td class="p-1.5 truncate max-w-[150px]" :title="(visit.services || []).join('، ')">
+                        {{ (visit.services && visit.services.length) ? visit.services.join('، ') : (visit.notes || 'صيانة عامة') }}
+                      </td>
+                      <td class="p-1.5 font-mono font-bold text-emerald-600">{{ (visit.amount || 0).toLocaleString() }} ج.م</td>
+                      <td class="p-1.5 text-center">
+                        <span v-if="visit.isHistorical" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                          أرشيف تاريخي
+                        </span>
+                        <span v-else class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500/20 text-blue-700 dark:text-blue-300">
+                          نظامي
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -1099,11 +1212,19 @@
             </div>
           </div>
 
-          <div class="text-left">
+          <div class="text-left space-y-1">
             <span class="inline-block px-2.5 py-1 rounded-lg bg-black/10 dark:bg-white/10 font-mono font-bold text-xs text-brand-dark dark:text-white">
               {{ selectedBooking.plateNumber || 'بدون لوحة' }}
             </span>
             <div class="text-[11px] text-brand-gray mt-0.5">{{ selectedBooking.vehicleModel || 'موديل غير محدد' }}</div>
+            <button
+              type="button"
+              @click="openBookingHistoryModal(selectedBooking)"
+              class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-700 dark:text-purple-300 border border-purple-500/30 text-[10px] font-bold cursor-pointer transition"
+            >
+              <History class="w-3 h-3" />
+              <span>سجل السيارة والعميل</span>
+            </button>
           </div>
         </div>
 
@@ -1203,6 +1324,14 @@
               <span>إلغاء الحجز</span>
             </button>
           </div>
+          <button
+            type="button"
+            @click="deleteBooking(selectedBooking)"
+            class="w-full px-3 py-2 rounded-xl border border-rose-500/30 text-rose-600 hover:bg-rose-500/10 font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Trash2 class="w-3.5 h-3.5" />
+            <span>حذف الحجز من التقويم</span>
+          </button>
         </div>
       </div>
 
@@ -1399,10 +1528,15 @@
           </div>
 
           <div>
-            <label class="block font-semibold mb-1">رقم اللوحة <span class="text-red-500">*</span></label>
+            <label class="block font-semibold mb-1 flex items-center justify-between">
+              <span>رقم اللوحة <span class="text-red-500">*</span></span>
+              <span v-if="isLookingUpWalkInPlate" class="text-[10px] text-brand-accent animate-pulse">جاري البحث...</span>
+            </label>
             <input
               type="text"
               v-model="walkInForm.carPlate"
+              @blur="lookupPlate(walkInForm.carPlate, 'walkin')"
+              @change="lookupPlate(walkInForm.carPlate, 'walkin')"
               required
               placeholder="مثال: س ق ر 1 2 3"
               class="w-full p-2.5 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono font-bold"
@@ -1434,6 +1568,102 @@
           </div>
         </div>
 
+        <!-- Odometer & Visits for WalkIn -->
+        <div class="p-3 rounded-xl bg-brand-light/50 dark:bg-white/5 border border-brand-gray/15 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
+            <div>
+              <label class="block font-semibold mb-1 text-[11px] flex items-center justify-between">
+                <span class="flex items-center gap-1.5">
+                  <Gauge class="w-3.5 h-3.5 text-brand-accent" />
+                  <span>عداد الكيلومترات (كم)</span>
+                </span>
+                <span v-if="walkInLastMileage" class="text-[10px] text-brand-gray font-mono font-bold">
+                  آخر قراءة: {{ walkInLastMileage.toLocaleString() }} كم
+                </span>
+              </label>
+              <input
+                v-model.number="walkInForm.odometer"
+                type="number"
+                min="0"
+                placeholder="مثال: 95000"
+                class="w-full p-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono font-bold text-xs"
+              />
+            </div>
+
+            <div>
+              <button
+                v-if="walkInRecentVisits.length > 0"
+                type="button"
+                @click="showWalkInVisits = !showWalkInVisits"
+                class="w-full py-2 px-3 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center justify-between cursor-pointer transition-all"
+              >
+                <span class="flex items-center gap-1.5">
+                  <History class="w-4 h-4 text-purple-600" />
+                  <span>سجل الزيارات ({{ walkInRecentVisits.length }})</span>
+                </span>
+                <ChevronDown class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': showWalkInVisits }" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Lower Mileage Warning Banner -->
+          <div
+            v-if="walkInForm.odometer && walkInLastMileage && walkInForm.odometer < walkInLastMileage"
+            class="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs space-y-1.5"
+          >
+            <div class="flex items-start gap-1.5">
+              <AlertTriangle class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <span class="font-bold">تنبيه اختلاف العداد:</span>
+                القراءة المدخلة ({{ walkInForm.odometer.toLocaleString() }} كم) أقل من المسجل سابقاً ({{ walkInLastMileage.toLocaleString() }} كم).
+              </div>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer pt-1 border-t border-amber-500/20 text-[11px] font-bold">
+              <input type="checkbox" v-model="walkInForm.confirmLowerMileage" class="rounded text-amber-600" />
+              <span>أؤكد صحة قراءة العداد بالرغم من أنها أقل من المسجل</span>
+            </label>
+          </div>
+
+          <!-- Collapsible Recent 5 Visits Table -->
+          <div v-if="showWalkInVisits && walkInRecentVisits.length > 0" class="p-2.5 rounded-lg border border-purple-500/20 bg-purple-50/50 dark:bg-purple-950/20 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-purple-900 dark:text-purple-200">
+              <span class="flex items-center gap-1.5">
+                <History class="w-3.5 h-3.5 text-purple-600" />
+                <span>آخر 5 زيارات مسجلة للمركبة</span>
+              </span>
+            </div>
+            <div class="overflow-x-auto max-h-36 overflow-y-auto rounded border border-purple-500/15">
+              <table class="w-full text-right text-[10px]">
+                <thead class="bg-purple-100/70 dark:bg-purple-900/40 text-purple-900 dark:text-purple-200 sticky top-0">
+                  <tr>
+                    <th class="p-1">التاريخ</th>
+                    <th class="p-1">أمر الشغل</th>
+                    <th class="p-1">العداد</th>
+                    <th class="p-1">القيمة</th>
+                    <th class="p-1 text-center">النوع</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-purple-200/50 dark:divide-purple-900/30">
+                  <tr v-for="visit in walkInRecentVisits" :key="visit.id" class="hover:bg-purple-100/40 dark:hover:bg-purple-900/20">
+                    <td class="p-1 font-mono">{{ toLocalYMD(visit.date) }}</td>
+                    <td class="p-1 font-mono font-bold">{{ visit.jobNumber }}</td>
+                    <td class="p-1 font-mono font-bold">{{ visit.odometer ? visit.odometer.toLocaleString() + ' كم' : '—' }}</td>
+                    <td class="p-1 font-mono font-bold text-emerald-600">{{ (visit.amount || 0).toLocaleString() }} ج.م</td>
+                    <td class="p-1 text-center">
+                      <span v-if="visit.isHistorical" class="px-1 py-0.2 rounded text-[8px] font-bold bg-purple-500/20 text-purple-700 dark:text-purple-300">
+                        أرشيف
+                      </span>
+                      <span v-else class="px-1 py-0.2 rounded text-[8px] font-bold bg-blue-500/20 text-blue-700 dark:text-blue-300">
+                        نظامي
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <div>
           <label class="block font-semibold mb-1">شكوى العميل / سبب الدخول</label>
           <textarea
@@ -1457,19 +1687,31 @@
         </button>
       </template>
     </OhdaModal>
+
+    <!-- Vehicle & Client History Modal -->
+    <VehicleHistoryModal
+      v-model:visible="showBookingVehicleHistory"
+      :vehicle-id="bookingHistoryVehicleId"
+      :vehicle-data="bookingHistoryVehicleData"
+      @close="showBookingVehicleHistory = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from "vue";
-import { useRouter } from "vue-router";
+import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
 import { useToast } from "primevue/usetoast";
 import { useOhdaBookingStore } from "../stores/useOhdaBookingStore";
 import { useOhdaServiceStore } from "../stores/useOhdaServiceStore";
 import { useOhdaClientStore } from "../stores/useOhdaClientStore";
 import { useOhdaLookupStore } from "../stores/useOhdaLookupStore";
+import { useOhdaConfirmStore } from "../stores/useOhdaConfirmStore";
 import apiClient from "@/utilities/apiClient";
 import OhdaModal from "../components/OhdaModal.vue";
+import VehicleHistoryModal from "../components/VehicleHistoryModal.vue";
+import { buildBlankJobOrderHtml, printHtmlDocument } from "../utils/printHelper";
+import { getBranchSettings } from "../utilities/themeManager";
 import { exportToExcelCsv } from "../utils/excelHelper";
 import { filterPhone, isValidPhone, allowOnlyNumbers } from "@/utilities/validations";
 import {
@@ -1498,15 +1740,20 @@ import {
   Check,
   Download,
   MessageCircle,
-  X
+  Gauge,
+  History,
+  X,
+  Trash2
 } from "lucide-vue-next";
 
 const router = useRouter();
+const route = useRoute();
 const toast = useToast();
 const bookingStore = useOhdaBookingStore();
 const serviceStore = useOhdaServiceStore();
 const clientStore = useOhdaClientStore();
 const lookupStore = useOhdaLookupStore();
+const confirmStore = useOhdaConfirmStore();
 
 // Timezone-safe local YYYY-MM-DD formatter (avoids 1-day UTC shift)
 function toLocalYMD(d) {
@@ -1619,10 +1866,129 @@ const selectedStatusFilter = ref(null);
 // Instant Walk-In Modal State
 const showWalkInModal = ref(false);
 const submittingWalkIn = ref(false);
-const walkInForm = ref({ customerName: "", customerPhone: "", carPlate: "", selectedCarType: "", carModel: "", notes: "" });
+const walkInForm = ref({
+  customerName: "",
+  customerPhone: "",
+  carPlate: "",
+  selectedCarType: "",
+  carModel: "",
+  odometer: null,
+  confirmLowerMileage: false,
+  vehicleId: null,
+  notes: ""
+});
+
+// Plate Lookup & Odometer History State
+const isLookingUpPlate = ref(false);
+const vehicleLookupData = ref(null);
+const vehicleRecentVisits = ref([]);
+const vehicleLastMileage = ref(null);
+const showVisitsHistory = ref(false);
+
+const isLookingUpWalkInPlate = ref(false);
+const walkInLookupData = ref(null);
+const walkInRecentVisits = ref([]);
+const walkInLastMileage = ref(null);
+const showWalkInVisits = ref(false);
+
+async function lookupPlate(plateRaw, mode = "booking") {
+  if (!plateRaw || !plateRaw.trim()) return;
+  const plate = plateRaw.trim();
+
+  if (mode === "booking") {
+    isLookingUpPlate.value = true;
+  } else {
+    isLookingUpWalkInPlate.value = true;
+  }
+
+  try {
+    const res = await apiClient.get(`/api/Clients/vehicles/by-plate/${encodeURIComponent(plate)}/lookup`);
+    const data = res.data?.singleObject || res.data;
+    if (data && data.found) {
+      if (mode === "booking") {
+        vehicleLookupData.value = data;
+        vehicleRecentVisits.value = data.lastVisits || [];
+        vehicleLastMileage.value = data.lastOdometer || data.vehicle?.currentMileage || null;
+        showVisitsHistory.value = true;
+
+        if (data.client) {
+          if (isWalkInClient.value) {
+            bookingForm.value.newClientName = data.client.name || bookingForm.value.newClientName;
+            bookingForm.value.newClientPhone = data.client.phone || bookingForm.value.newClientPhone;
+          } else if (!bookingForm.value.clientId) {
+            bookingForm.value.clientId = data.client.id;
+            clientSearchQuery.value = data.client.name;
+            await loadClientVehicles(data.client.id);
+          }
+        }
+        if (data.vehicle) {
+          bookingForm.value.vehicleId = data.vehicle.id;
+          bookingForm.value.newVehiclePlate = data.vehicle.plateNumber || plate;
+          if (data.vehicle.brand) {
+            bookingForm.value.selectedCarType = data.vehicle.brand;
+          }
+          if (data.vehicle.model) {
+            bookingForm.value.newVehicleModel = data.vehicle.model;
+          }
+        }
+        toast.add({
+          severity: "info",
+          summary: "تم التعرف على المركبة",
+          detail: `تم استرجاع بيانات ${data.vehicle?.model || 'السيارة'} وسجل الزيارات السابقة (${(data.lastVisits || []).length} زيارة)`,
+          life: 3000
+        });
+      } else {
+        walkInLookupData.value = data;
+        walkInRecentVisits.value = data.lastVisits || [];
+        walkInLastMileage.value = data.lastOdometer || data.vehicle?.currentMileage || null;
+        showWalkInVisits.value = true;
+
+        if (data.client) {
+          walkInForm.value.customerName = data.client.name || walkInForm.value.customerName;
+          walkInForm.value.customerPhone = data.client.phone || walkInForm.value.customerPhone;
+        }
+        if (data.vehicle) {
+          walkInForm.value.vehicleId = data.vehicle.id;
+          walkInForm.value.carPlate = data.vehicle.plateNumber || plate;
+          if (data.vehicle.brand) {
+            walkInForm.value.selectedCarType = data.vehicle.brand;
+          }
+          if (data.vehicle.model) {
+            walkInForm.value.carModel = data.vehicle.model;
+          }
+        }
+        toast.add({
+          severity: "info",
+          summary: "تم التعرف على المركبة",
+          detail: `تم استرجاع بيانات العميل والسيارة وسجل الزيارات (${(data.lastVisits || []).length} زيارة)`,
+          life: 3000
+        });
+      }
+    }
+  } catch (err) {
+    console.error("Plate lookup error:", err);
+  } finally {
+    isLookingUpPlate.value = false;
+    isLookingUpWalkInPlate.value = false;
+  }
+}
 
 function openWalkInModal() {
-  walkInForm.value = { customerName: "", customerPhone: "", carPlate: "", selectedCarType: "", carModel: "", notes: "" };
+  walkInForm.value = {
+    customerName: "",
+    customerPhone: "",
+    carPlate: "",
+    selectedCarType: "",
+    carModel: "",
+    odometer: null,
+    confirmLowerMileage: false,
+    vehicleId: null,
+    notes: ""
+  };
+  walkInLookupData.value = null;
+  walkInRecentVisits.value = [];
+  walkInLastMileage.value = null;
+  showWalkInVisits.value = false;
   showWalkInModal.value = true;
 }
 
@@ -1699,6 +2065,8 @@ const bookingForm = ref({
   newVehiclePlate: "",
   selectedCarType: "",
   newVehicleModel: "",
+  odometer: null,
+  confirmLowerMileage: false,
   bayId: null,
   technicianEmployeeId: null,
   bookingDate: toLocalYMD(new Date()),
@@ -1910,10 +2278,32 @@ const filteredSidebarBookings = computed(() => {
   return list;
 });
 
+function applyBookingRouteFilter() {
+  const q = typeof route.query.search === "string" ? route.query.search.trim() : "";
+  const idParam = route.query.id ? Number(route.query.id) : null;
+  if (q) {
+    sidebarSearch.value = q;
+  }
+  if (idParam && (bookingStore.bookings || []).length) {
+    const match = (bookingStore.bookings || []).find(b => b.id === idParam);
+    if (match) {
+      openBookingDetails(match);
+    }
+  }
+}
+
+watch(
+  () => [route.query.search, route.query.id],
+  () => applyBookingRouteFilter()
+);
+
 // Lifecycle
 onMounted(async () => {
   updateLiveClock();
   clockTimer = setInterval(updateLiveClock, 1000);
+  if (typeof route.query.search === "string" && route.query.search.trim()) {
+    sidebarSearch.value = route.query.search.trim();
+  }
 
   try {
     await Promise.all([
@@ -1925,6 +2315,7 @@ onMounted(async () => {
     ]);
     availableServices.value = serviceStore.services || [];
     await loadCalendar();
+    applyBookingRouteFilter();
     await bookingStore.fetchCapacityIndicator();
   } catch (e) {
     console.error("Calendar init error:", e);
@@ -1977,11 +2368,20 @@ async function onSelectExistingClient(client) {
     bookingForm.value.vehicleId = firstV.id || null;
     bookingForm.value.newVehiclePlate = firstV.plateNumber;
     bookingForm.value.newVehicleModel = [firstV.brandName || firstV.brand, firstV.model].filter(Boolean).join(" ") || firstV.model || "";
+    if (firstV.plateNumber) {
+      lookupPlate(firstV.plateNumber, "booking");
+    }
   } else {
     selectedVehicleOption.value = "__NEW_VEHICLE__";
     bookingForm.value.vehicleId = null;
     bookingForm.value.newVehiclePlate = client.carPlate || "";
     bookingForm.value.newVehicleModel = client.carModel || "";
+    vehicleRecentVisits.value = [];
+    vehicleLastMileage.value = null;
+    showVisitsHistory.value = false;
+    if (client.carPlate) {
+      lookupPlate(client.carPlate, "booking");
+    }
   }
 }
 
@@ -1990,6 +2390,9 @@ function onVehicleOptionChanged() {
     bookingForm.value.vehicleId = null;
     bookingForm.value.newVehiclePlate = "";
     bookingForm.value.newVehicleModel = "";
+    vehicleRecentVisits.value = [];
+    vehicleLastMileage.value = null;
+    showVisitsHistory.value = false;
     return;
   }
   const found = clientVehicles.value.find(v => (v.id === selectedVehicleOption.value || v.plateNumber === selectedVehicleOption.value));
@@ -1997,6 +2400,9 @@ function onVehicleOptionChanged() {
     bookingForm.value.vehicleId = found.id || null;
     bookingForm.value.newVehiclePlate = found.plateNumber;
     bookingForm.value.newVehicleModel = [found.brandName || found.brand, found.model].filter(Boolean).join(" ") || found.model || "";
+    if (found.plateNumber) {
+      lookupPlate(found.plateNumber, "booking");
+    }
   }
 }
 
@@ -2235,6 +2641,8 @@ function onSlotClick(bay, hour) {
     newVehiclePlate: "",
     selectedCarType: "",
     newVehicleModel: "",
+    odometer: null,
+    confirmLowerMileage: false,
     bayId: bay.id,
     technicianEmployeeId: null,
     bookingDate: selectedDate.value,
@@ -2244,6 +2652,10 @@ function onSlotClick(bay, hour) {
     notes: "",
     services: []
   };
+  vehicleLookupData.value = null;
+  vehicleRecentVisits.value = [];
+  vehicleLastMileage.value = null;
+  showVisitsHistory.value = false;
   selectedServiceIds.value = [];
   availabilityCheck.value = null;
   showNewBookingModal.value = true;
@@ -2272,6 +2684,8 @@ function openNewBookingForDay(dateStr) {
     newVehiclePlate: "",
     selectedCarType: "",
     newVehicleModel: "",
+    odometer: null,
+    confirmLowerMileage: false,
     bayId: bookingStore.bays[0]?.id || null,
     technicianEmployeeId: null,
     bookingDate: dateStr,
@@ -2281,6 +2695,10 @@ function openNewBookingForDay(dateStr) {
     notes: "",
     services: []
   };
+  vehicleLookupData.value = null;
+  vehicleRecentVisits.value = [];
+  vehicleLastMileage.value = null;
+  showVisitsHistory.value = false;
   selectedServiceIds.value = [];
   availabilityCheck.value = null;
   showNewBookingModal.value = true;
@@ -2426,19 +2844,100 @@ async function changeStatus(id, newStatus) {
   }
 }
 
-async function convertBookingToJob(id) {
+async function deleteBooking(booking) {
+  const confirmed = await confirmStore.showConfirm({
+    title: "حذف الحجز",
+    message: `سيتم إخفاء الحجز ${booking.bookingNumber || ""} من التقويم. ستظل بيانات أمر الشغل والفاتورة المرتبطين محفوظة. هل تريد المتابعة؟`,
+    confirmText: "نعم، حذف من التقويم",
+    isDestructive: true
+  });
+  if (!confirmed) return;
+
   try {
-    const res = await bookingStore.convertToJob(id);
+    const result = await bookingStore.deleteBooking(booking.id);
     toast.add({
       severity: "success",
-      summary: "تم التحويل بنجاح",
-      detail: res.returnMessage || "تم تحويل الحجز لأمر شغل",
+      summary: "تم حذف الحجز",
+      detail: result?.returnMessage || "تم إخفاء الحجز من التقويم.",
+      life: 3000
+    });
+    showDetailsModal.value = false;
+    selectedBooking.value = null;
+    await loadCalendar();
+    await bookingStore.fetchCapacityIndicator();
+  } catch (err) {
+    toast.add({
+      severity: "error",
+      summary: "تعذر حذف الحجز",
+      detail: err.response?.data?.returnMessage || err.response?.data?.message || err.message,
+      life: 4000
+    });
+  }
+}
+
+const showBookingVehicleHistory = ref(false);
+const bookingHistoryVehicleId = ref(null);
+const bookingHistoryVehicleData = ref(null);
+
+function openBookingHistoryModal(bk) {
+  if (!bk) return;
+  bookingHistoryVehicleId.value = bk.vehicleId || null;
+  bookingHistoryVehicleData.value = {
+    plateNumber: bk.plateNumber || "",
+    model: bk.vehicleModel || "",
+    clientName: bk.clientName || "",
+    clientPhone: bk.clientPhone || ""
+  };
+  showBookingVehicleHistory.value = true;
+}
+
+async function convertBookingToJob(id) {
+  try {
+    const bkSnapshot = selectedBooking.value?.id === id
+      ? { ...selectedBooking.value }
+      : (bookingStore.bookings || []).find(b => b.id === id);
+
+    const res = await bookingStore.convertToJob(id);
+    const jobObj = res.singleObject || {};
+    const jobNum = jobObj.jobNumber || "";
+
+    // Print empty workshop Job Order for this client & car by default when starting job card
+    const branchSettings = getBranchSettings();
+    const serviceSummary = (bkSnapshot?.services || []).map(s => s.serviceName).filter(Boolean).join(" + ");
+    const complaintText = [jobObj.notes || bkSnapshot?.notes, serviceSummary].filter(Boolean).join(" — ");
+    const blankOrderHtml = buildBlankJobOrderHtml({
+      branchName: branchSettings?.branchName || "Car Clinic",
+      jobNumber: jobNum,
+      invNumber: "",
+      clientCode: jobObj.clientId ? String(jobObj.clientId) : (bkSnapshot?.clientId ? String(bkSnapshot.clientId) : ""),
+      clientName: jobObj.customerName || bkSnapshot?.clientName || "",
+      brand: jobObj.brand || bkSnapshot?.vehicleBrand || "",
+      model: jobObj.model || bkSnapshot?.vehicleModel || "",
+      year: jobObj.year || bkSnapshot?.vehicleYear || "",
+      plateNumber: jobObj.plateNumber || bkSnapshot?.plateNumber || "",
+      odometer: jobObj.odometer ?? bkSnapshot?.odometer ?? "",
+      color: jobObj.color || bkSnapshot?.vehicleColor || "",
+      complaint: complaintText,
+      initialDiagnosis: "",
+      rowCount: 16
+    });
+    printHtmlDocument(blankOrderHtml, `أمر شغل ورشة - ${jobNum || bkSnapshot?.clientName || "جديد"}`);
+
+    toast.add({
+      severity: "success",
+      summary: "تم التحويل وفتح الطباعة",
+      detail: res.returnMessage || "تم تحويل الحجز لأمر شغل وطباعة نموذج الفحص الفارغ",
       life: 4000
     });
     showDetailsModal.value = false;
     await loadCalendar();
-    if (res.singleObject?.jobId) {
-      router.push("/ohda/jobs");
+    if (jobObj.jobId) {
+      setTimeout(() => {
+        router.push({
+          path: "/ohda/jobs",
+          query: jobNum ? { search: jobNum } : undefined
+        });
+      }, 350);
     }
   } catch (err) {
     toast.add({

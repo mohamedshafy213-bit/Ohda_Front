@@ -7,6 +7,7 @@
         :ptOptions="{
             mergeProps: ptViewMerge
         }"
+        style="isolation: isolate;"
     >
         <template #paginatorcontainer="{ page, pageCount, pageLinks, changePageCallback, firstPageCallback, lastPageCallback, prevPageCallback, nextPageCallback, totalRecords }">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-brand-gray/10 text-xs">
@@ -105,10 +106,10 @@ const theme = ref<DataTablePassThroughOptions>({
     tableContainer: `w-full overflow-x-auto p-scrollable:relative p-flex-scrollable:flex p-flex-scrollable:flex-col p-flex-scrollable:flex-1 p-flex-scrollable:h-full !rounded-2xl`,
     header: `py-3 px-4 border-b border-brand-gray/10 bg-transparent text-brand-dark`,
     table: `border-spacing-0 w-full min-w-full border-separate table-auto`,
-    thead: `p-scrollable:bg-brand-light p-scrollable:top-0 p-scrollable:z-10 backdrop-blur`,
+    thead: `sticky top-0 z-20 bg-brand-light`,
     tbody: `p-hoverable:*:hover:bg-brand-light transition-colors p-frozen:sticky p-frozen:z-10`,
     bodyRow: `bg-transparent text-brand-dark p-selectable:cursor-pointer p-selected:bg-brand-soft!`,
-    tfoot: `p-scrollable:bg-brand-light p-scrollable:bottom-0 p-scrollable:z-10 backdrop-blur`,
+    tfoot: `p-scrollable:bg-brand-light p-scrollable:bottom-0 p-scrollable:z-10`,
     footer: `py-3 px-4 border-b border-brand-gray/10 bg-transparent text-brand-dark`,
     mask: `bg-brand-dark/20 text-brand-dark absolute z-10 flex items-center justify-center w-full h-full backdrop-blur-sm`,
     column: {

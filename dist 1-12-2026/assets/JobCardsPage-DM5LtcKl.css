@@ -1,0 +1,1 @@
+@media print{body *{visibility:hidden}#printableInvoiceArea,#printableInvoiceArea *{visibility:visible}#printableInvoiceArea{position:absolute;left:0;top:0;width:100%;margin:0;padding:15px;border:none!important;box-shadow:none!important}}

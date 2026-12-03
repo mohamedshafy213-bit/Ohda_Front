@@ -197,9 +197,13 @@ function selectActiveResult() {
 
 function goToResult(item) {
   close();
-  if (item.route) {
-    router.push(item.route);
-  }
+  if (!item.route) return;
+  const [basePath, rawQuery] = item.route.split("?");
+  const query = Object.fromEntries(new URLSearchParams(rawQuery || ""));
+  if (!query.search && item.title) query.search = item.title.trim();
+  if (!query.id && item.referenceId) query.id = String(item.referenceId);
+  if (!query.type && item.type) query.type = item.type;
+  router.push({ path: basePath, query });
 }
 
 function close() {

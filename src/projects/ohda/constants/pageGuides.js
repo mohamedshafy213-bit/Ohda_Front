@@ -231,13 +231,6 @@ export const pageGuides = {
         descriptionEn: "Filter by barcode, SKU, category, or stock condition (low vs healthy)."
       },
       {
-        nameAr: "تسوية الرصيد (الجرد الفعلي)",
-        nameEn: "Stock Adjustment",
-        icon: "Sliders",
-        descriptionAr: "تعديل الكمية المسجلة بعد الجرد الميداني مع إلزامية تسجيل سبب التسوية (عجز، زيادة، تالف).",
-        descriptionEn: "Adjust recorded quantity after physical count with mandatory reason documentation."
-      },
-      {
         nameAr: "تصدير كشف الجرد",
         nameEn: "Export Inventory Sheet",
         icon: "FileSpreadsheet",
@@ -253,20 +246,13 @@ export const pageGuides = {
         detailAr: "الأصناف ذات الرصيد المنخفض تظهر بشارة حمراء تحذيرية تستوجب طلب التوريد.",
         detailEn: "Items below reorder thresholds display red warning badges indicating urgency."
       },
-      {
-        stepNumber: 2,
-        titleAr: "التسوية بعد الجرد",
-        titleEn: "Reconciliation",
-        detailAr: "في حال وجود فرق بين الجرد الفعلي والمسجل، استخدم زر التسوية لتحديث الرصيد وتوثيق الملاحظات.",
-        detailEn: "If physical count differs from system balance, use adjustment action with audit note."
-      }
     ],
     rules: [
       {
         titleAr: "قاعدة سلامة المخزون",
         titleEn: "Stock Integrity",
-        tipAr: "جميع التغييرات الطبيعية في الرصيد يجب أن تتم عبر طلبات التوريد أو الصرف الرسمية لضمان التسجيل في البوصلة.",
-        tipEn: "Standard balance modifications must go through formal entry/exit requests for audit tracking."
+        tipAr: "لا يتغير رصيد المخزون إلا عبر مستندات شراء أو بيع أو مرتجع أو تلف معتمدة.",
+        tipEn: "Stock changes are recorded only through approved purchase, sale, return, or damage documents."
       }
     ]
   },

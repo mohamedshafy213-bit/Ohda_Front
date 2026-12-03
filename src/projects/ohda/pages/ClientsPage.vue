@@ -231,9 +231,11 @@
             <span
               v-for="v in (row || data)?.vehicles"
               :key="v.id"
-              class="px-2 py-0.5 rounded-lg bg-brand-light/60 dark:bg-white/5 border border-brand-gray/20 font-mono text-[11px] font-bold text-brand-dark dark:text-white flex items-center gap-1"
+              @click.stop="openVehicleHistory(v)"
+              class="px-2 py-0.5 rounded-lg bg-brand-light/60 dark:bg-white/5 border border-brand-gray/20 font-mono text-[11px] font-bold text-brand-dark dark:text-white flex items-center gap-1 hover:border-purple-500 hover:bg-purple-500/10 cursor-pointer transition shadow-2xs"
+              title="انقر لعرض سجل صيانة وتاريخ السيارة"
             >
-              <Car class="w-3 h-3 text-brand-gray shrink-0" />
+              <Car class="w-3 h-3 text-purple-600 shrink-0" />
               <span>{{ v.plateNumber }}</span>
               <span v-if="v.model" class="text-[9px] text-brand-gray font-sans">({{ v.brandName || v.brand || '' }} {{ v.model }})</span>
             </span>
@@ -501,6 +503,15 @@
                 <div class="flex items-center gap-1">
                   <button
                     type="button"
+                    @click="openVehicleHistory(v)"
+                    class="px-2 py-1 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 font-bold text-[11px] flex items-center gap-1 cursor-pointer transition"
+                    title="عرض سجل صيانة وكيلومترات وتاريخ السيارة"
+                  >
+                    <History class="w-3.5 h-3.5" />
+                    <span>تاريخ السيارة</span>
+                  </button>
+                  <button
+                    type="button"
                     @click="openEditVehicleModal(v)"
                     class="p-1.5 rounded-lg text-brand-gray hover:text-brand-dark hover:bg-black/5 cursor-pointer"
                     title="تعديل بيانات المركبة"
@@ -603,21 +614,81 @@
         <!-- Tab 3: Service History & Job Cards         -->
         <!-- ========================================== -->
         <div v-if="crmTab === 'history'" class="space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-xs font-bold text-brand-dark dark:text-white flex items-center gap-2">
               <Wrench class="w-4 h-4 text-emerald-600" />
               <span>فواتير وأوامر الشغل السابقة</span>
+              <span class="text-xs text-brand-gray font-mono">({{ filteredClientJobCards.length }} من {{ clientJobCards.length }})</span>
             </h3>
-            <span class="text-xs text-brand-gray font-mono">{{ clientJobCards.length }} أمر شغل</span>
+
+            <button
+              type="button"
+              @click="printClientHistory"
+              :disabled="!filteredClientJobCards.length"
+              class="px-3 py-1.5 rounded-xl bg-brand-accent hover:bg-brand-accent/90 text-brand-dark font-bold text-xs flex items-center gap-1.5 cursor-pointer transition disabled:opacity-40"
+            >
+              <Printer class="w-3.5 h-3.5" />
+              <span>طباعة سجل العميل</span>
+            </button>
           </div>
 
-          <div v-if="!clientJobCards.length" class="p-8 text-center bg-black/5 dark:bg-white/5 rounded-2xl text-xs text-brand-gray">
-            لا توجد أوامر شغل منشأة لهذا العميل حتى الآن.
+          <!-- Specialty + Last N Visits Filter Bar -->
+          <div class="p-2.5 rounded-xl bg-brand-light/40 dark:bg-white/5 border border-brand-gray/15 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  v-for="spec in historySpecialtyFilters"
+                  :key="spec.key"
+                  type="button"
+                  @click="clientHistorySpecialty = spec.key"
+                  class="px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border"
+                  :class="clientHistorySpecialty === spec.key
+                    ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                    : 'bg-white dark:bg-brand-dark text-brand-gray border-brand-gray/20 hover:text-brand-dark'"
+                >
+                  {{ spec.label }}
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 bg-white dark:bg-brand-dark border border-brand-gray/20 rounded-lg px-2 py-1">
+                  <span class="text-[11px] font-bold text-brand-gray">آخر:</span>
+                  <select
+                    v-model.number="clientHistoryLastN"
+                    class="bg-transparent text-xs font-bold focus:outline-none cursor-pointer"
+                  >
+                    <option :value="0">الكل</option>
+                    <option :value="1">1 زيارة</option>
+                    <option :value="3">3 زيارات</option>
+                    <option :value="5">5 زيارات</option>
+                    <option :value="10">10 زيارات</option>
+                  </select>
+                  <input
+                    type="number"
+                    min="0"
+                    max="200"
+                    v-model.number="clientHistoryLastN"
+                    class="w-11 text-center font-mono text-xs border-r border-brand-gray/20 pr-1 bg-transparent focus:outline-none"
+                    title="أدخل عدد الزيارات N (0 = الكل)"
+                  />
+                </div>
+                <input
+                  type="text"
+                  v-model="clientHistorySearch"
+                  placeholder="بحث في الأعمال..."
+                  class="w-40 px-2.5 py-1 rounded-lg border border-brand-gray/20 bg-white dark:bg-brand-dark text-xs focus:border-brand-accent focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div v-if="!filteredClientJobCards.length" class="p-8 text-center bg-black/5 dark:bg-white/5 rounded-2xl text-xs text-brand-gray">
+            لا توجد أوامر شغل تطابق شروط التصفية لهذا العميل.
           </div>
 
           <div v-else class="space-y-2.5">
             <div
-              v-for="job in clientJobCards"
+              v-for="job in filteredClientJobCards"
               :key="job.id"
               class="p-3.5 rounded-2xl border border-brand-gray/15 bg-brand-white dark:bg-brand-dark flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
             >
@@ -635,7 +706,15 @@
                   </span>
                 </div>
                 <div class="text-[11px] text-brand-gray mt-1">
-                  تاريخ الصيانة: {{ formatDate(job.insertDate) }} &bull; العداد: {{ job.odometer ? `${job.odometer.toLocaleString()} كم` : '—' }}
+                  تاريخ الصيانة: {{ formatDate(job.closedDate || job.insertDate) }} &bull; العداد: {{ job.odometer ? `${job.odometer.toLocaleString()} كم` : '—' }}
+                </div>
+                <div v-if="job.services?.length || job.products?.length" class="flex flex-wrap gap-1 mt-1.5">
+                  <span v-for="s in job.services" :key="'s-'+s.id" class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px]">
+                    {{ s.serviceName }}
+                  </span>
+                  <span v-for="p in job.products" :key="'p-'+p.id" class="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300 text-[10px]">
+                    {{ p.productName }}
+                  </span>
                 </div>
               </div>
 
@@ -1208,23 +1287,40 @@
       entity-label="العملاء السابقين والمركبات والأرصدة"
       @imported="clientStore.fetchClients()"
     />
+
+    <!-- Vehicle History Modal -->
+    <VehicleHistoryModal
+      v-model:visible="showVehicleHistoryModal"
+      :vehicle-id="selectedHistoryVehicleId"
+      :vehicle-data="selectedHistoryVehicle"
+      @close="showVehicleHistoryModal = false"
+      @owner-changed="onVehicleOwnerChanged"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
-import { useRouter } from "vue-router";
+import { ref, computed, onMounted, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
 import { useToast } from "primevue/usetoast";
 import { useOhdaClientStore } from "../stores/useOhdaClientStore";
 import { useOhdaLookupStore } from "../stores/useOhdaLookupStore";
 import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
 import { useOhdaJobCardStore } from "../stores/useOhdaJobCardStore";
 import { useOhdaConfirmStore } from "../stores/useOhdaConfirmStore";
+import { useOhdaAuthStore } from "../stores/useOhdaAuthStore";
 import OhdaModal from "../components/OhdaModal.vue";
 import MultiPaymentMethodSelector from "../components/MultiPaymentMethodSelector.vue";
 import OhdaDataTable from "../components/OhdaDataTable.vue";
 import ExcelImportModal from "../components/ExcelImportModal.vue";
+import VehicleHistoryModal from "../components/VehicleHistoryModal.vue";
 import { exportToExcelCsv } from "../utils/excelHelper";
+import {
+  HISTORY_SPECIALTY_FILTERS,
+  filterVisitsHistory,
+  buildHistoryPrintHtml,
+  printHtmlDocument
+} from "../utils/printHelper";
 import { filterPhone, filterNationalId, isValidPhone, isValidNationalIdNumber, allowOnlyNumbers } from "@/utilities/validations";
 import {
   Users,
@@ -1243,7 +1339,9 @@ import {
   RefreshCw,
   FileSpreadsheet,
   Upload,
-  CheckCircle
+  CheckCircle,
+  History,
+  Printer
 } from "lucide-vue-next";
 
 const clientStore = useOhdaClientStore();
@@ -1251,7 +1349,9 @@ const lookupStore = useOhdaLookupStore();
 const financeStore = useOhdaFinanceStore();
 const jobCardStore = useOhdaJobCardStore();
 const confirmStore = useOhdaConfirmStore();
+const authStore = useOhdaAuthStore();
 const router = useRouter();
+const route = useRoute();
 const toast = useToast();
 
 const showImportModal = ref(false);
@@ -1298,9 +1398,31 @@ const activeClient = ref(null);
 const crmTab = ref("vehicles");
 const loadingStatement = ref(false);
 const statementItems = ref([]);
+const clientHistorySpecialty = ref("all");
+const clientHistoryLastN = ref(0);
+const clientHistorySearch = ref("");
+const historySpecialtyFilters = HISTORY_SPECIALTY_FILTERS;
 
 const showVehicleModal = ref(false);
 const editingVehicleId = ref(null);
+
+const showVehicleHistoryModal = ref(false);
+const selectedHistoryVehicleId = ref(null);
+const selectedHistoryVehicle = ref(null);
+
+function openVehicleHistory(vehicle) {
+  selectedHistoryVehicleId.value = vehicle.id;
+  selectedHistoryVehicle.value = vehicle;
+  showVehicleHistoryModal.value = true;
+}
+
+async function onVehicleOwnerChanged() {
+  await clientStore.fetchClients();
+  if (activeClient.value) {
+    const updated = clientStore.clients.find(c => c.id === activeClient.value.id);
+    if (updated) activeClient.value = updated;
+  }
+}
 
 const showPaymentModal = ref(false);
 const payingClient = ref(null);
@@ -1389,6 +1511,33 @@ const clientJobCards = computed(() => {
   if (!activeClient.value?.id) return [];
   return (jobCardStore.jobs || []).filter((j) => j && j.clientId === activeClient.value.id);
 });
+
+const filteredClientJobCards = computed(() => {
+  return filterVisitsHistory(clientJobCards.value, {
+    specialtyKey: clientHistorySpecialty.value,
+    searchTerm: clientHistorySearch.value,
+    lastNVisits: clientHistoryLastN.value
+  });
+});
+
+function printClientHistory() {
+  if (!activeClient.value) return;
+  const specLabel = historySpecialtyFilters.find(f => f.key === clientHistorySpecialty.value)?.label || "كل التخصصات";
+  const parts = [];
+  if (clientHistorySpecialty.value !== "all") parts.push(`التخصص: ${specLabel}`);
+  if (clientHistorySearch.value.trim()) parts.push(`بحث: "${clientHistorySearch.value.trim()}"`);
+  if (Number(clientHistoryLastN.value) > 0) parts.push(`عدد الزيارات: آخر ${clientHistoryLastN.value} زيارات`);
+
+  const title = `سجل صيانة العميل: ${activeClient.value.name}`;
+  const html = buildHistoryPrintHtml({
+    branchName: authStore.branchName || "Car Clinic",
+    title,
+    client: activeClient.value,
+    visits: filteredClientJobCards.value,
+    filterSummary: parts.join(" | ")
+  });
+  printHtmlDocument(html, title);
+}
 
 function handleSearchInput() {
   clientStore.fetchClients({
@@ -1546,6 +1695,9 @@ async function submitClientForm() {
 async function openCustomer360Modal(client) {
   activeClient.value = client;
   crmTab.value = "vehicles";
+  clientHistorySpecialty.value = "all";
+  clientHistoryLastN.value = 0;
+  clientHistorySearch.value = "";
   showCustomer360.value = true;
 
   // Load fresh details, vehicles, and statement
@@ -1849,9 +2001,38 @@ function getClientBalanceLabel(bal) {
   return "الحساب خالص";
 }
 
+async function applyRouteSearchFilter() {
+  const q = typeof route.query.search === "string" ? route.query.search.trim() : "";
+  if (q) {
+    typeFilter.value = null;
+    tagFilter.value = null;
+    hasBalanceFilter.value = false;
+    searchQuery.value = q;
+    await clientStore.fetchClients({ search: q });
+    return true;
+  }
+  return false;
+}
+
+watch(
+  () => [route.query.search, route.query.id],
+  async ([newSearch]) => {
+    if (typeof newSearch === "string" && newSearch.trim()) {
+      await applyRouteSearchFilter();
+    }
+  }
+);
+
 onMounted(async () => {
+  const hasSearch = typeof route.query.search === "string" && route.query.search.trim().length > 0;
+  if (hasSearch) {
+    typeFilter.value = null;
+    tagFilter.value = null;
+    hasBalanceFilter.value = false;
+    searchQuery.value = route.query.search.trim();
+  }
   await Promise.allSettled([
-    clientStore.fetchClients(),
+    clientStore.fetchClients(hasSearch ? { search: searchQuery.value } : undefined),
     lookupStore.fetchAllActive(),
     financeStore.fetchAccounts(),
     jobCardStore.fetchJobs()

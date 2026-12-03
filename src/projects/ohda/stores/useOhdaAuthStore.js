@@ -103,11 +103,8 @@ export const useOhdaAuthStore = defineStore("ohdaAuth", {
         if (norm.length > 5 && norm.endsWith("/")) {
           norm = norm.slice(0, -1);
         }
-        if (norm === "/ohda/orders" || norm === "/ohda/order" || norm === "/ohda/entry-requests") {
+        if (norm === "/ohda/orders" || norm === "/ohda/order") {
           norm = "/ohda/purchases";
-        }
-        if (norm === "/ohda/exit-requests") {
-          norm = "/ohda/jobs";
         }
         return norm;
       }).filter(Boolean);

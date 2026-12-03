@@ -158,6 +158,81 @@
       </router-link>
     </div>
 
+    <!-- Today vs Exact Month Payments & Financials Breakdown -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-brand-white dark:bg-white/5 p-4 rounded-2xl border border-emerald-500/20 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+            <Banknote class="w-4 h-4" />
+            <span>مدفوعات وتحصيلات اليوم ({{ todayLocalDateLabel }})</span>
+          </span>
+          <span class="font-mono font-black text-sm text-emerald-600 dark:text-emerald-400">{{ formatCurrency(todaySales) }}</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+          <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/15">
+            <div class="text-brand-gray text-[10px]">كاش</div>
+            <div class="font-mono font-bold text-brand-dark dark:text-white">{{ formatCurrency(paymentBreakdown.todayCash) }}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-blue-500/10 border border-blue-500/15">
+            <div class="text-brand-gray text-[10px]">فيزا / بنك</div>
+            <div class="font-mono font-bold text-brand-dark dark:text-white">{{ formatCurrency(paymentBreakdown.todayCard) }}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-purple-500/10 border border-purple-500/15">
+            <div class="text-brand-gray text-[10px]">إنستاباي</div>
+            <div class="font-mono font-bold text-brand-dark dark:text-white">{{ formatCurrency(paymentBreakdown.todayInstaPay) }}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/15">
+            <div class="text-brand-gray text-[10px]">سدادات العملاء</div>
+            <div class="font-mono font-bold text-brand-dark dark:text-white">{{ formatCurrency(paymentBreakdown.todayClientPayments) }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-brand-white dark:bg-white/5 p-4 rounded-2xl border border-blue-500/20 shadow-xs space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
+            <TrendingUp class="w-4 h-4" />
+            <span>مدفوعات ومبيعات الشهر ({{ selectedFinMonth }} / {{ selectedFinYear }})</span>
+          </span>
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <select
+              v-model.number="selectedFinMonth"
+              @change="loadFinancialSummary"
+              class="px-2 py-1 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-bold cursor-pointer"
+            >
+              <option v-for="m in 12" :key="m" :value="m">شهر {{ m }}</option>
+            </select>
+            <select
+              v-model.number="selectedFinYear"
+              @change="loadFinancialSummary"
+              class="px-2 py-1 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono font-bold cursor-pointer"
+            >
+              <option v-for="y in finYearOptions" :key="y" :value="y">{{ y }}</option>
+            </select>
+            <span class="font-mono font-black text-sm text-blue-600 dark:text-blue-400 mr-1">{{ formatCurrency(monthSales) }}</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+          <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/15">
+            <div class="text-brand-gray text-[10px]">كاش الشهر</div>
+            <div class="font-mono font-bold text-brand-dark dark:text-white">{{ formatCurrency(paymentBreakdown.monthCash) }}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-blue-500/10 border border-blue-500/15">
+            <div class="text-brand-gray text-[10px]">فيزا / بنك الشهر</div>
+            <div class="font-mono font-bold text-brand-dark dark:text-white">{{ formatCurrency(paymentBreakdown.monthCard) }}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-purple-500/10 border border-purple-500/15">
+            <div class="text-brand-gray text-[10px]">إنستاباي الشهر</div>
+            <div class="font-mono font-bold text-brand-dark dark:text-white">{{ formatCurrency(paymentBreakdown.monthInstaPay) }}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/15">
+            <div class="text-brand-gray text-[10px]">تحصيل ديون الشهر</div>
+            <div class="font-mono font-bold text-brand-dark dark:text-white">{{ formatCurrency(paymentBreakdown.monthClientPayments) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Chart: Daily Income vs Expenses (User Explicit Requirement) -->
     <div class="bg-brand-white dark:bg-white/5 p-6 rounded-2xl border border-brand-gray/10 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-gray/10 pb-4">
@@ -352,6 +427,64 @@ const financeStore = useOhdaFinanceStore();
 const posStore = useOhdaPosStore();
 const cashDrawerWidgetRef = ref(null);
 const expiringAlerts = ref([]);
+const financialSummary = ref(null);
+
+const nowLocal = new Date();
+const selectedFinMonth = ref(nowLocal.getMonth() + 1);
+const selectedFinYear = ref(nowLocal.getFullYear());
+const finYearOptions = computed(() => {
+  const cur = new Date().getFullYear();
+  return [cur - 1, cur, cur + 1];
+});
+
+function toLocalDateKey(val) {
+  if (!val) return "";
+  const d = val instanceof Date ? val : new Date(val);
+  if (Number.isNaN(d.getTime())) return "";
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+const todayLocalDateLabel = computed(() => toLocalDateKey(new Date()));
+
+function isSameLocalMonthYear(val, targetMonth, targetYear) {
+  if (!val) return false;
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return false;
+  return (d.getMonth() + 1) === targetMonth && d.getFullYear() === targetYear;
+}
+
+function getLiveJobPaymentEntries(job) {
+  if (!job || job.isHistorical || job.status === 4) return [];
+  if (Array.isArray(job.payments) && job.payments.length > 0) {
+    return job.payments.map(p => ({
+      amount: Number(p.amount) || 0,
+      method: p.paymentMethod || 1,
+      date: p.paymentDate || job.insertDate
+    }));
+  }
+  if (Number(job.paidAmount) > 0 && job.insertDate) {
+    return [{
+      amount: Number(job.paidAmount) || 0,
+      method: job.paymentMethod || 1,
+      date: job.insertDate
+    }];
+  }
+  return [];
+}
+
+async function loadFinancialSummary() {
+  try {
+    const r = await apiGet(`/api/Dashboard/financial-summary?month=${selectedFinMonth.value}&year=${selectedFinYear.value}`);
+    if (r?.data?.isDone && r.data.singleObject) {
+      financialSummary.value = r.data.singleObject;
+    }
+  } catch {
+    // fallback gracefully to client-side calculations
+  }
+}
 
 const workshopSettings = ref(getBranchSettings());
 
@@ -370,6 +503,7 @@ function handleCashDrawerClick() {
 onMounted(async () => {
   workshopSettings.value = getBranchSettings();
   await Promise.all([
+    loadFinancialSummary(),
     jobStore.fetchJobs(),
     expenseStore.fetchExpenses(),
     inventoryStore.fetchProducts(),
@@ -384,56 +518,86 @@ function formatCurrency(amount) {
   return formatBranchCurrency(amount);
 }
 
-// 1. Today's Sales (Jobs + POS)
+// 1. Today's Sales & Collections (Strictly excludes Historical imports, uses Payment Date in local timezone)
 const todaySales = computed(() => {
-  const todayStr = new Date().toISOString().split("T")[0];
-  const jobsSum = jobStore.jobs
-    .filter(j => j.status !== 4 && j.insertDate && j.insertDate.startsWith(todayStr))
-    .reduce((sum, j) => sum + (Number(j.paidAmount) || 0), 0);
+  if (financialSummary.value) {
+    return Number(financialSummary.value.todaySales) || 0;
+  }
+  const todayStr = toLocalDateKey(new Date());
+  const jobsSum = (jobStore.jobs || [])
+    .flatMap(getLiveJobPaymentEntries)
+    .filter(p => toLocalDateKey(p.date) === todayStr)
+    .reduce((sum, p) => sum + p.amount, 0);
   const posSum = (posStore.invoices || [])
-    .filter(i => i.insertDate && i.insertDate.startsWith(todayStr))
+    .filter(i => toLocalDateKey(i.insertDate) === todayStr)
     .reduce((sum, i) => sum + (Number(i.paidAmount) || 0), 0);
   return jobsSum + posSum;
 });
 
-// 2. This Month's Sales (Jobs + POS)
+// 2. Selected Month's Sales & Collections (Exact calendar month, excludes Historical imports)
 const monthSales = computed(() => {
-  const now = new Date();
-  const m = now.getMonth() + 1;
-  const y = now.getFullYear();
+  if (financialSummary.value) {
+    return Number(financialSummary.value.monthSales) || 0;
+  }
+  const m = selectedFinMonth.value;
+  const y = selectedFinYear.value;
 
-  const jobsSum = jobStore.jobs
-    .filter(j => {
-      if (j.status === 4 || !j.insertDate) return false;
-      const d = new Date(j.insertDate);
-      return (d.getMonth() + 1) === m && d.getFullYear() === y;
-    })
-    .reduce((sum, j) => sum + (Number(j.paidAmount) || 0), 0);
+  const jobsSum = (jobStore.jobs || [])
+    .flatMap(getLiveJobPaymentEntries)
+    .filter(p => isSameLocalMonthYear(p.date, m, y))
+    .reduce((sum, p) => sum + p.amount, 0);
 
   const posSum = (posStore.invoices || [])
-    .filter(i => {
-      if (!i.insertDate) return false;
-      const d = new Date(i.insertDate);
-      return (d.getMonth() + 1) === m && d.getFullYear() === y;
-    })
+    .filter(i => isSameLocalMonthYear(i.insertDate, m, y))
     .reduce((sum, i) => sum + (Number(i.paidAmount) || 0), 0);
 
   return jobsSum + posSum;
 });
 
-// 3. This Month's Expenses
+// 3. Selected Month's Expenses
 const monthExpenses = computed(() => {
-  const now = new Date();
-  const m = now.getMonth() + 1;
-  const y = now.getFullYear();
+  if (financialSummary.value) {
+    return Number(financialSummary.value.monthExpenses) || 0;
+  }
+  const m = selectedFinMonth.value;
+  const y = selectedFinYear.value;
 
-  return expenseStore.expenses
-    .filter(e => {
-      if (!e.expenseDate) return false;
-      const d = new Date(e.expenseDate);
-      return (d.getMonth() + 1) === m && d.getFullYear() === y;
-    })
+  return (expenseStore.expenses || [])
+    .filter(e => isSameLocalMonthYear(e.expenseDate, m, y))
     .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+});
+
+const paymentBreakdown = computed(() => {
+  if (financialSummary.value) {
+    return {
+      todayCash: Number(financialSummary.value.todayCashPayments) || 0,
+      todayCard: Number(financialSummary.value.todayCardPayments) || 0,
+      todayInstaPay: Number(financialSummary.value.todayInstaPayPayments) || 0,
+      todayClientPayments: Number(financialSummary.value.todayClientPayments) || 0,
+      monthCash: Number(financialSummary.value.monthCashPayments) || 0,
+      monthCard: Number(financialSummary.value.monthCardPayments) || 0,
+      monthInstaPay: Number(financialSummary.value.monthInstaPayPayments) || 0,
+      monthClientPayments: Number(financialSummary.value.monthClientPayments) || 0
+    };
+  }
+  const todayStr = toLocalDateKey(new Date());
+  const entries = [
+    ...(jobStore.jobs || []).flatMap(getLiveJobPaymentEntries),
+    ...(posStore.invoices || []).map(i => ({ amount: Number(i.paidAmount) || 0, method: i.paymentMethod || 1, date: i.insertDate }))
+  ];
+  const m = selectedFinMonth.value;
+  const y = selectedFinYear.value;
+  const isCard = (method) => method === 2 || method === 4;
+  return {
+    todayCash: entries.filter(e => toLocalDateKey(e.date) === todayStr && e.method === 1).reduce((s, e) => s + e.amount, 0),
+    todayCard: entries.filter(e => toLocalDateKey(e.date) === todayStr && isCard(e.method)).reduce((s, e) => s + e.amount, 0),
+    todayInstaPay: entries.filter(e => toLocalDateKey(e.date) === todayStr && e.method === 3).reduce((s, e) => s + e.amount, 0),
+    todayClientPayments: 0,
+    monthCash: entries.filter(e => isSameLocalMonthYear(e.date, m, y) && e.method === 1).reduce((s, e) => s + e.amount, 0),
+    monthCard: entries.filter(e => isSameLocalMonthYear(e.date, m, y) && isCard(e.method)).reduce((s, e) => s + e.amount, 0),
+    monthInstaPay: entries.filter(e => isSameLocalMonthYear(e.date, m, y) && e.method === 3).reduce((s, e) => s + e.amount, 0),
+    monthClientPayments: 0
+  };
 });
 
 // 4. Net Profit
@@ -443,6 +607,9 @@ const netProfit = computed(() => {
 
 // 5. Unpaid Balances
 const unpaidBalances = computed(() => {
+  if (financialSummary.value) {
+    return Number(financialSummary.value.unpaidBalances) || 0;
+  }
   return jobStore.totalUnpaidReceivables;
 });
 
@@ -453,33 +620,43 @@ const lowStockCount = computed(() => {
 
 // 7. Open Jobs
 const openJobsCount = computed(() => {
-  return jobStore.openJobsCount;
+  return openJobsList.value.length;
 });
 
 const openJobsList = computed(() => {
-  return jobStore.jobs.filter(j => j.status === 1 || j.status === 2);
+  return (jobStore.jobs || []).filter(j => !j.isHistorical && (j.status === 1 || j.status === 2));
 });
 
-// Daily Income vs Expense Chart (Past 7 Days)
+// Daily Income vs Expense Chart (Past 7 Days, Local Dates, Excludes Historical)
 const dailyChartData = computed(() => {
+  const backendChart = financialSummary.value?.dailyChart;
   const days = [];
   const now = new Date();
+  const jobEntries = (jobStore.jobs || []).flatMap(getLiveJobPaymentEntries);
 
   for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(now.getDate() - i);
-    const dateStr = d.toISOString().split("T")[0];
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const dateStr = toLocalDateKey(d);
     const dayLabel = d.toLocaleDateString("ar-EG", { weekday: "short", day: "numeric" });
 
-    // Income on that date
-    const dayIncome = jobStore.jobs
-      .filter(j => j.status !== 4 && j.insertDate && j.insertDate.startsWith(dateStr))
-      .reduce((sum, j) => sum + (Number(j.paidAmount) || 0), 0);
+    const backendMatch = Array.isArray(backendChart) ? backendChart.find(x => x.date === dateStr) : null;
 
-    // Expense on that date
-    const dayExpense = expenseStore.expenses
-      .filter(e => e.expenseDate && e.expenseDate.startsWith(dateStr))
-      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const dayIncome = backendMatch
+      ? (Number(backendMatch.income) || 0)
+      : (
+          jobEntries
+            .filter(p => toLocalDateKey(p.date) === dateStr)
+            .reduce((sum, p) => sum + p.amount, 0) +
+          (posStore.invoices || [])
+            .filter(inv => toLocalDateKey(inv.insertDate) === dateStr)
+            .reduce((sum, inv) => sum + (Number(inv.paidAmount) || 0), 0)
+        );
+
+    const dayExpense = backendMatch
+      ? (Number(backendMatch.expense) || 0)
+      : (expenseStore.expenses || [])
+          .filter(e => toLocalDateKey(e.expenseDate) === dateStr)
+          .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
     days.push({
       date: dateStr,

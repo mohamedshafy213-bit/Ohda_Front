@@ -5,8 +5,6 @@ const SYSTEM_PAGES = [
   { id: 1, name: "لوحة التحكم", path: "/ohda/dashboard" },
   { id: 2, name: "المنتجات والأصناف", path: "/ohda/products" },
   { id: 3, name: "رصيد المخزون", path: "/ohda/inventory" },
-  { id: 4, name: "طلبات صرف العهدة", path: "/ohda/exit-requests" },
-  { id: 5, name: "طلبات إدخال المخزون", path: "/ohda/entry-requests" },
   { id: 6, name: "ماسح الباركود", path: "/ohda/scan" },
   { id: 7, name: "الفئات", path: "/ohda/categories" },
   { id: 8, name: "الموردين", path: "/ohda/suppliers" },

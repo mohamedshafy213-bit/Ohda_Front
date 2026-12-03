@@ -23,6 +23,14 @@
         </Button> -->
 
         <Button
+          @click="openDepositModal()"
+          class="!bg-emerald-600/15 hover:!bg-emerald-600/25 !text-emerald-700 dark:!text-emerald-300 !border !border-emerald-500/30 !font-bold !rounded-xl !px-3.5 !py-2.5 !text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+        >
+          <Plus class="w-4 h-4" />
+          <span>إيداع / تغذية رصيد</span>
+        </Button>
+
+        <Button
           @click="openTransferModal"
           class="!bg-blue-600/10 hover:!bg-blue-600/20 !text-blue-600 dark:!text-blue-400 !border !border-blue-500/30 !font-bold !rounded-xl !px-3.5 !py-2.5 !text-xs flex items-center gap-1.5 transition-all cursor-pointer"
         >
@@ -158,6 +166,15 @@
                 {{ acc.accountTypeName }}
               </span>
               <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  @click.stop="openDepositModal(acc)"
+                  title="إيداع / إضافة رصيد إلى الحساب"
+                  class="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 transition-colors cursor-pointer flex items-center gap-0.5"
+                >
+                  <Plus class="w-3 h-3" />
+                  <span>إيداع</span>
+                </button>
                 <button
                   type="button"
                   @click.stop="openEditAccountModal(acc)"
@@ -855,6 +872,83 @@
         </button>
       </template>
     </OhdaModal>
+
+    <!-- Deposit / Add Money to Account Modal -->
+    <OhdaModal
+      :visible="showDepositModal"
+      @close="showDepositModal = false"
+      title="إيداع / إضافة رصيد لحساب مالي"
+      description="زيادة رصيد الخزينة أو الحساب البنكي أو محفظة إنستاباي وتسجيل حركة إيداع مالي"
+      :icon="Banknote"
+      max-width="max-w-md"
+    >
+      <form @submit.prevent="submitDeposit" id="depositAccountForm" class="space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">الحساب المستهدف *</label>
+          <select
+            v-model="depositForm.accountId"
+            required
+            class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white focus:border-brand-accent transition-all"
+          >
+            <option value="" disabled class="bg-white dark:bg-slate-800">اختر الحساب أو المحفظة...</option>
+            <option v-for="a in financeStore.accounts" :key="a.id" :value="a.id" class="bg-white dark:bg-slate-800">
+              {{ a.name }} (الرصيد الحالي: {{ formatCurrency(a.currentBalance) }})
+            </option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">المبلغ المضاف (ج.م) *</label>
+          <input
+            type="number"
+            v-model.number="depositForm.amount"
+            min="0.01"
+            step="any"
+            required
+            placeholder="0.00"
+            class="w-full text-sm p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white font-mono font-bold focus:border-brand-accent transition-all"
+          />
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">المرجع / السبب</label>
+          <input
+            type="text"
+            v-model="depositForm.reference"
+            placeholder="مثال: تغذية خزينة، إيداع رأس مال..."
+            class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white focus:border-brand-accent transition-all"
+          />
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">ملاحظات</label>
+          <input
+            type="text"
+            v-model="depositForm.notes"
+            placeholder="تفاصيل إضافية (اختياري)..."
+            class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white focus:border-brand-accent transition-all"
+          />
+        </div>
+      </form>
+
+      <template #footer="{ close }">
+        <button
+          type="button"
+          @click="close"
+          class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+        >
+          إلغاء
+        </button>
+        <button
+          type="submit"
+          form="depositAccountForm"
+          :disabled="financeStore.loading"
+          class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-sm disabled:opacity-50"
+        >
+          تأكيد الإيداع
+        </button>
+      </template>
+    </OhdaModal>
   </div>
 </template>
 
@@ -918,6 +1012,7 @@ const closingNotes = ref("");
 
 // Modals
 const showTransferModal = ref(false);
+const showDepositModal = ref(false);
 const showAddAccountModal = ref(false);
 const showEditAccountModal = ref(false);
 const showDeleteAccountModal = ref(false);
@@ -926,6 +1021,13 @@ const showOpeningBalanceModal = ref(false);
 const submittingOpening = ref(false);
 const openingStatus = ref({ clients: [], suppliers: [], accounts: [] });
 const openingForm = ref({ entityType: "account", entityId: "", amount: 0, notes: "" });
+
+const depositForm = ref({
+  accountId: "",
+  amount: null,
+  reference: "",
+  notes: ""
+});
 
 const openingEntityList = computed(() => {
   if (openingForm.value.entityType === "client") return openingStatus.value.clients || [];
@@ -1145,10 +1247,39 @@ function openAddAccountModal() {
   showAddAccountModal.value = true;
 }
 
+function openDepositModal(acc = null) {
+  depositForm.value = {
+    accountId: acc?.id || (financeStore.accounts.length > 0 ? financeStore.accounts[0].id : ""),
+    amount: null,
+    reference: "",
+    notes: ""
+  };
+  showDepositModal.value = true;
+}
+
+async function submitDeposit() {
+  if (!depositForm.value.accountId || !depositForm.value.amount || depositForm.value.amount <= 0) {
+    alert("يرجى اختيار الحساب وإدخال مبلغ أكبر من صفر.");
+    return;
+  }
+  const res = await financeStore.depositToAccount(depositForm.value.accountId, {
+    amount: Number(depositForm.value.amount),
+    reference: depositForm.value.reference,
+    notes: depositForm.value.notes
+  });
+  if (res.success) {
+    showDepositModal.value = false;
+    await fetchClosingCalc();
+  } else {
+    alert(res.message);
+  }
+}
+
 async function submitAddAccount() {
   const res = await financeStore.createAccount(accountForm.value);
   if (res.success) {
     showAddAccountModal.value = false;
+    await financeStore.fetchTransactions();
   } else {
     alert(res.message);
   }

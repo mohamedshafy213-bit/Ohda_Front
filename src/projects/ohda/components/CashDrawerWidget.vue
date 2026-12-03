@@ -255,6 +255,18 @@
             class="w-full px-3.5 py-2 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-white/5 text-brand-dark dark:text-white focus:border-brand-accent transition-all text-xs"
           ></textarea>
         </div>
+        <div v-if="openingNeedsReason">
+          <label class="block font-semibold text-amber-700 dark:text-amber-300 mb-1.5">
+            سبب اختلاف رصيد الافتتاح عن إغلاق اليوم السابق <span class="text-red-500">*</span>
+          </label>
+          <textarea
+            v-model="openForm.openingDifferenceReason"
+            rows="2"
+            required
+            placeholder="اكتب سبب الفرق قبل فتح الخزينة"
+            class="w-full rounded-xl border border-amber-500/40 bg-white px-3.5 py-2 text-xs text-brand-dark dark:bg-white/5 dark:text-white"
+          ></textarea>
+        </div>
       </form>
 
       <template #footer>
@@ -750,6 +762,7 @@
 import { ref, computed, watch, onMounted } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
+import { useBranchOperationsStore } from "../stores/useBranchOperationsStore";
 import OhdaModal from "./OhdaModal.vue";
 import {
   Wallet,
@@ -769,6 +782,7 @@ import {
 import { downloadServerPdf, printServerPdf } from "../utils/pdfHelper";
 
 const financeStore = useOhdaFinanceStore();
+const operations = useBranchOperationsStore();
 const toast = useToast();
 
 const showOpenModal = ref(false);
@@ -783,6 +797,7 @@ const openForm = ref({
   openingCash: 0,
   openingVisa: 0,
   openingInstaPay: 0,
+  openingDifferenceReason: "",
   notes: ""
 });
 
@@ -799,6 +814,11 @@ const calculatedTotalOpening = computed(() => {
   return (Number(openForm.value.openingCash) || 0) +
          (Number(openForm.value.openingVisa) || 0) +
          (Number(openForm.value.openingInstaPay) || 0);
+});
+const openingNeedsReason = computed(() => {
+  const status = operations.status;
+  return !!status?.hasPreviousClosedDrawer
+    && Number(status?.suggestedOpeningCash) !== Number(openForm.value.openingCash);
 });
 
 // Real-time Variance for Closing Form
@@ -914,6 +934,7 @@ function getVarianceTextColor(diff) {
 }
 
 async function openStartDayModal() {
+  await operations.fetchStatus();
   if (!financeStore.accounts || financeStore.accounts.length === 0) {
     try {
       await financeStore.fetchAccounts();
@@ -923,9 +944,12 @@ async function openStartDayModal() {
   }
 
   // Pre-fill opening values from current account balances or sensible defaults
-  openForm.value.openingCash = Number(financeStore.cashBoxBalance) || 0;
+  openForm.value.openingCash = operations.status?.suggestedOpeningCash > 0
+    ? Number(operations.status.suggestedOpeningCash)
+    : Number(financeStore.cashBoxBalance) || 0;
   openForm.value.openingVisa = Number(financeStore.bankBalance) || 0;
   openForm.value.openingInstaPay = Number(financeStore.instaPayBalance) || 0;
+  openForm.value.openingDifferenceReason = "";
   openForm.value.notes = "";
   showOpenModal.value = true;
 }
@@ -947,6 +971,7 @@ async function submitOpenDrawer() {
       openingVisa: Number(openForm.value.openingVisa) || 0,
       openingInstaPay: Number(openForm.value.openingInstaPay) || 0,
       openingBalance: calculatedTotalOpening.value,
+      openingDifferenceReason: openForm.value.openingDifferenceReason,
       notes: openForm.value.notes
     });
 

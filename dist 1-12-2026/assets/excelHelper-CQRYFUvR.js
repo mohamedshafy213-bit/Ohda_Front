@@ -1,0 +1,3 @@
+function b(o,a,c){if(!c||!Array.isArray(c))return;let s="\uFEFF";const l=a.map(t=>`"${(t.label||t.header||t.key).replace(/"/g,'""')}"`);s+=l.join(",")+`\r
+`,c.forEach(t=>{const f=a.map(n=>{let e=t[n.key||n.field];return typeof n.formatter=="function"&&(e=n.formatter(e,t)),e==null&&(e=""),e=String(e).replace(/"/g,'""'),`"${e}"`});s+=f.join(",")+`\r
+`});const d=new Blob([s],{type:"text/csv;charset=utf-8;"}),i=URL.createObjectURL(d),r=document.createElement("a");r.setAttribute("href",i);const u=o.endsWith(".csv")?o:`${o}.csv`;r.setAttribute("download",u),document.body.appendChild(r),r.click(),document.body.removeChild(r),URL.revokeObjectURL(i)}export{b as e};

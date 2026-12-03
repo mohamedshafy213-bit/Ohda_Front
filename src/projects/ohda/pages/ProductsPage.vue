@@ -186,8 +186,8 @@
         <searchField v-model="searchQuery" placeholder="ابحث باسم الصنف، الكود SKU، أو الباركود..." class="flex-1 min-w-[220px]" />
 
         <!-- Category Dropdown Filter with Search -->
-        <div class="w-full sm:w-56">
-          <Select
+        <div class="w-full sm:w-56 ">
+          <Select 
             v-model="selectedCategory"
             :options="categoryFilterOptions"
             optionLabel="label"
@@ -1501,6 +1501,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
+import { useRoute } from "vue-router";
 import { useOhdaInventoryStore } from "../stores/useOhdaInventoryStore";
 import { useOhdaWarehouseBinStore } from "../stores/useOhdaWarehouseBinStore";
 import { useToastStore } from "@/stores/toastStore";
@@ -1545,6 +1546,7 @@ function setViewMode(mode) {
   localStorage.setItem("ohda_products_view_mode", mode);
 }
 
+const route = useRoute();
 const searchQuery = ref("");
 const selectedCategory = ref(null);
 const filterOnlyLowStock = ref(false);
@@ -1827,7 +1829,24 @@ const showImportModal = ref(false);
 const selectedFile = ref(null);
 const isImporting = ref(false);
 
+function applyProductRouteFilter() {
+  const q = typeof route.query.search === "string" ? route.query.search.trim() : "";
+  if (q) {
+    selectedCategory.value = null;
+    filterOnlyLowStock.value = false;
+    filterOnlyMissingSerials.value = false;
+    searchQuery.value = q;
+  }
+}
+
+watch(
+  () => [route.query.search, route.query.id],
+  () => applyProductRouteFilter(),
+  { immediate: true }
+);
+
 onMounted(async () => {
+  applyProductRouteFilter();
   await Promise.all([
     inventoryStore.fetchProducts(),
     inventoryStore.fetchCategories(),

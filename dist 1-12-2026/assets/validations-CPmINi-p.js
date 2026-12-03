@@ -1,0 +1,1 @@
+import"./vendor-utils-Chk7JheW.js";const n=r=>r?String(r).replace(/\D/g,"").slice(0,15):"",i=r=>r?String(r).replace(/\D/g,"").slice(0,14):"",s=r=>{r&&(/\d/.test(r.key)||r.preventDefault())},a=r=>{if(!r)return!1;const t=String(r).replace(/\D/g,"");return t.length>=7&&t.length<=15},l=r=>r?/^\d{14}$/.test(String(r).trim()):!1;export{s as a,i as b,l as c,n as f,a as i};

@@ -119,7 +119,7 @@
       </div>
 
       <!-- Branches Table -->
-      <div class="bg-brand-white border border-brand-gray/10 rounded-2xl overflow-hidden shadow-sm">
+      <div class="bg-brand-white border border-brand-gray/10 rounded-2xl overflow-hidden shadow-sm" style="isolation: isolate; position: relative; z-index: 0;">
         <div v-if="branchStore.loading" class="p-8 text-center text-xs text-brand-gray">
           <div class="animate-spin w-8 h-8 border-2 border-brand-accent border-t-transparent rounded-full mx-auto mb-2"></div>
           {{ $t('ohda.common.loading') }}
@@ -281,6 +281,7 @@
       <Dialog
         v-model:visible="showCreateModal"
         modal
+        appendTo="body"
         :header="$t('ohda.branches.createBranch')"
         class="!bg-brand-white !border-brand-gray/15 max-w-2xl w-full !text-brand-dark"
       >
@@ -462,6 +463,7 @@
       <Dialog
         v-model:visible="showEditModal"
         modal
+        appendTo="body"
         :header="$t('ohda.branches.editBranch')"
         class="!bg-brand-white !border-brand-gray/15 max-w-xl w-full !text-brand-dark"
       >
@@ -560,6 +562,7 @@
       <Dialog
         v-model:visible="showDeleteBlockModal"
         modal
+        appendTo="body"
         header="تعذر حذف الفرع"
         class="!bg-brand-white !border-brand-gray/15 max-w-md w-full !text-brand-dark"
       >
@@ -606,6 +609,7 @@
       <Dialog
         v-model:visible="showDeleteConfirmModal"
         modal
+        appendTo="body"
         header="تأكيد حذف الفرع"
         class="!bg-brand-white !border-brand-gray/15 max-w-md w-full !text-brand-dark"
       >
@@ -649,6 +653,31 @@ import { useOhdaBranchStore } from "../stores/useOhdaBranchStore";
 import { useOhdaConfirmStore } from "../stores/useOhdaConfirmStore";
 import { useToast } from "primevue/usetoast";
 
+// Lucide Icons
+import {
+  Building2,
+  Plus,
+  Search,
+  CheckCircle,
+  AlertCircle,
+  Users,
+  Mail,
+  Phone,
+  BarChart2,
+  Pencil,
+  CircleOff,
+  Trash2,
+  ShieldCheck,
+  UserCheck,
+  AlertOctagon,
+  AlertTriangle,
+  Activity,
+} from "lucide-vue-next";
+
+// Volt UI / PrimeVue Components
+import SecondaryButton from "@/volt/SecondaryButton.vue";
+import ToggleSwitch from "@/volt/ToggleSwitch.vue";
+
 const authStore = useOhdaAuthStore();
 const branchStore = useOhdaBranchStore();
 const confirmStore = useOhdaConfirmStore();
@@ -675,7 +704,7 @@ const createForm = reactive({
   name: "",
   industryTemplate: "General",
   currency: "SAR",
-  timezone: "Asia/Riyadh",
+  timezone: "Africa/Cairo",
   contactName: "",
   contactEmail: "",
   contactPhone: "",
@@ -754,7 +783,7 @@ function openCreateModal() {
     name: "",
     industryTemplate: "General",
     currency: "SAR",
-    timezone: "Asia/Riyadh",
+    timezone: "Africa/Cairo",
     contactName: "",
     contactEmail: "",
     contactPhone: "",
