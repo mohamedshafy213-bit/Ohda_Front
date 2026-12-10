@@ -1,5 +1,12 @@
 <template>
   <div class="min-h-screen bg-brand-light dark:bg-brand-dark text-brand-dark dark:text-brand-light flex flex-col font-sans">
+    <div v-if="businessDateStore.businessDate" class="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3 bg-orange-500 px-4 py-2 text-xs font-bold text-white shadow-md" dir="rtl">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span>أنت تعمل على يوم {{ businessDateStore.businessDate }} (إدخال بتاريخ سابق)</span>
+        <span v-if="businessFinance.activeDrawerSession">الافتتاحي: {{ businessFinance.activeDrawerSession.openingBalance }} · المقبوضات: {{ businessCollected }} · المصروفات: {{ businessOutflow }} · المتوقع: {{ businessExpected }}</span>
+      </div>
+      <button type="button" class="rounded-lg border border-white/50 px-3 py-1 hover:bg-orange-600" @click="exitBackdatedMode">إنهاء وضع التاريخ السابق</button>
+    </div>
     <!-- Topbar Navigation -->
     <header class="bg-brand-dark border-b border-white/10 sticky top-0 z-40 backdrop-blur-md px-4 py-3 flex items-center justify-between text-white">
       <!-- Brand & Sidebar Toggle (Mobile + Desktop) -->
@@ -310,6 +317,8 @@ import { useOhdaAuthStore } from "../stores/useOhdaAuthStore";
 import { useOhdaNotificationStore } from "../stores/useOhdaNotificationStore";
 import { useOhdaConfirmStore } from "../stores/useOhdaConfirmStore";
 import { useBranchOperationsStore } from "../stores/useBranchOperationsStore";
+import { useOhdaBusinessDateStore } from "../stores/useOhdaBusinessDateStore";
+import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
 import { useI18n } from "vue-i18n";
 import PageHelpDrawer from "../components/PageHelpDrawer.vue";
 import ForceChangePasswordDialog from "../components/ForceChangePasswordDialog.vue";
@@ -343,10 +352,24 @@ function getIconComponent(iconName) {
 const router = useRouter();
 const route = useRoute();
 const authStore = useOhdaAuthStore();
+const businessDateStore = useOhdaBusinessDateStore();
+const businessFinance = useOhdaFinanceStore();
 const notifStore = useOhdaNotificationStore();
 const confirmStore = useOhdaConfirmStore();
 const operations = useBranchOperationsStore();
 const { t } = useI18n();
+const businessCollected = computed(() => {
+  const s = businessFinance.activeDrawerSession;
+  return (Number(s?.totalCashIn) || 0) + (Number(s?.totalVisaIn) || 0) + (Number(s?.totalInstaPayIn) || 0);
+});
+const businessOutflow = computed(() => {
+  const s = businessFinance.activeDrawerSession;
+  return (Number(s?.totalCashOut) || 0) + (Number(s?.totalVisaOut) || 0) + (Number(s?.totalInstaPayOut) || 0);
+});
+const businessExpected = computed(() => {
+  const s = businessFinance.activeDrawerSession;
+  return (Number(s?.expectedCash) || 0) + (Number(s?.expectedVisa) || 0) + (Number(s?.expectedInstaPay) || 0);
+});
 
 const operationsMessage = computed(() => {
   switch (operations.status?.nextRequired) {
@@ -470,6 +493,7 @@ const pageMeta = {
   "/ohda/finance": { labelKey: "ohda.nav.finance", icon: "Wallet" },
   "/ohda/expenses": { labelKey: "ohda.nav.expenses", icon: "Receipt" },
   "/ohda/month-closing": { labelKey: "ohda.nav.monthClosing", icon: "Calculator" },
+  "/ohda/audit-log": { labelKey: "ohda.nav.users", customLabelAr: "سجل المستخدمين", icon: "ClipboardList" },
   "/ohda/lookups": { labelKey: "ohda.nav.lookups", icon: "Database" },
   "/ohda/employees": { labelKey: "ohda.nav.employees", icon: "UserCheck" },
   "/ohda/users": { labelKey: "ohda.nav.users", icon: "Shield" },
@@ -622,7 +646,8 @@ const groupDefinitions = computed(() => {
       icon: "UserCheck",
       paths: [
         "/ohda/employees",
-        "/ohda/users"
+        "/ohda/users",
+        "/ohda/audit-log"
       ]
     },
     {
@@ -708,9 +733,15 @@ onMounted(async () => {
   applyTheme(getStoredThemeColor(), false);
   branchSettings.value = getBranchSettings();
   await refreshOperationalStatus(true).catch((error) => console.error("Could not load branch operations status", error));
+  if (businessDateStore.businessDate) await businessFinance.fetchCurrentDrawerSession().catch(() => {});
   Promise.allSettled([
     authStore.fetchMyPages(),
     notifStore.fetchMyNotifications()
   ]).catch(() => {});
 });
+
+function exitBackdatedMode() {
+  businessDateStore.exit();
+  window.location.reload();
+}
 </script>

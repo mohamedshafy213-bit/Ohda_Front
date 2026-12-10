@@ -141,11 +141,19 @@
             <button
               v-if="data.isDraft"
               type="button"
-              @click="deleteExistingDraft(data)"
-              class="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 cursor-pointer"
-              title="حذف المسودة"
+              @click="editExistingDraft(data)"
+              class="inline-flex items-center gap-1 rounded-lg border border-amber-500/50 bg-amber-100 px-2 py-1 text-[10px] font-extrabold text-amber-900 hover:bg-amber-200 dark:bg-amber-500/20 dark:text-amber-200 dark:hover:bg-amber-500/30"
+              :title="$t('ohda.uiEnhancements.purchases.editDraft')"
             >
-              <Trash2 class="w-3.5 h-3.5" />
+              <Edit class="h-3 w-3" />{{ $t('ohda.common.edit') }}
+            </button>
+            <button
+              type="button"
+              @click="requestDeleteDraft(data)"
+              class="inline-flex items-center gap-1 rounded-lg border border-red-500/50 bg-red-100 px-2 py-1 text-[10px] font-extrabold text-red-800 hover:bg-red-200 dark:bg-red-500/20 dark:text-red-200 dark:hover:bg-red-500/30"
+              :title="data.isDraft ? $t('ohda.uiEnhancements.purchases.deleteDraft') : $t('ohda.uiEnhancements.purchases.cancelPosted')"
+            >
+              <Trash2 class="h-3 w-3" />{{ data.isDraft ? $t('ohda.common.delete') : $t('ohda.uiEnhancements.purchases.cancelPostedShort') }}
             </button>
           </div>
         </template>
@@ -166,8 +174,8 @@
             <ArrowRight class="w-4 h-4" />
           </button>
           <div>
-            <h1 class="text-lg font-bold text-brand-dark dark:text-white">تسجيل فاتورة شراء وتوريد بضاعة</h1>
-            <p class="text-xs text-brand-gray">شاشة إدخال كاملة بدون تداخل نوافذ — ترحّل الدفعات والسيريالات والخزينة في خطوة واحدة</p>
+            <h1 class="text-lg font-bold text-brand-dark dark:text-white">{{ editingDraftId ? $t('ohda.uiEnhancements.purchases.editDraftTitle', { number: editingDraftNumber }) : 'تسجيل فاتورة شراء وتوريد بضاعة' }}</h1>
+            <p class="text-xs text-brand-gray">{{ editingDraftId ? $t('ohda.uiEnhancements.purchases.editDraftDescription') : 'شاشة إدخال كاملة بدون تداخل نوافذ — ترحّل الدفعات والسيريالات والخزينة في خطوة واحدة' }}</p>
           </div>
         </div>
 
@@ -187,6 +195,10 @@
 
       <!-- Header Details Card -->
       <div class="bg-brand-white dark:bg-brand-dark p-5 rounded-3xl border border-brand-gray/15 shadow-xs space-y-4">
+        <div v-if="editingDraftId" class="rounded-xl border border-amber-400/50 bg-amber-50 p-3 dark:bg-amber-950/20">
+          <label for="purchase-edit-reason" class="mb-1 block text-xs font-bold text-amber-900 dark:text-amber-200">{{ $t('ohda.uiEnhancements.purchases.reason') }} <span class="text-red-500">*</span></label>
+          <textarea id="purchase-edit-reason" v-model="editingDraftReason" rows="2" maxlength="500" class="w-full rounded-lg border border-amber-400/40 bg-white p-2 text-xs dark:bg-slate-900" :placeholder="$t('ohda.uiEnhancements.purchases.reasonPlaceholder')"></textarea>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           <!-- Supplier + Balance -->
           <div class="lg:col-span-2">
@@ -875,6 +887,23 @@
       </template>
     </OhdaModal>
 
+    <OhdaModal
+      v-model:visible="showDeleteReasonModal"
+      :title="selectedPurchaseToDelete?.isDraft ? $t('ohda.uiEnhancements.purchases.deleteTitle') : $t('ohda.uiEnhancements.purchases.cancelTitle')"
+      :description="selectedPurchaseToDelete?.isDraft ? $t('ohda.uiEnhancements.purchases.deleteDescription') : $t('ohda.uiEnhancements.purchases.cancelDescription')"
+      :icon="Trash2"
+      maxWidth="max-w-md"
+    >
+      <div class="space-y-2" dir="rtl">
+        <label for="purchase-delete-reason" class="text-xs font-bold">{{ $t('ohda.uiEnhancements.purchases.reason') }} <span class="text-red-500">*</span></label>
+        <textarea id="purchase-delete-reason" v-model="purchaseDeleteReason" rows="3" maxlength="500" required class="w-full rounded-xl border border-brand-gray/20 bg-white p-3 text-sm dark:bg-slate-800" :placeholder="$t('ohda.uiEnhancements.purchases.reasonPlaceholder')"></textarea>
+      </div>
+      <template #footer="{ close }">
+        <button type="button" @click="close" class="rounded-xl border px-4 py-2 text-xs">{{ $t('ohda.common.cancel') }}</button>
+        <button type="button" :disabled="!purchaseDeleteReason.trim() || deletingPurchase" @click="confirmDeleteDraft" class="rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{{ deletingPurchase ? $t('ohda.uiEnhancements.purchases.processing') : selectedPurchaseToDelete?.isDraft ? $t('ohda.uiEnhancements.purchases.confirmDelete') : $t('ohda.uiEnhancements.purchases.confirmCancel') }}</button>
+      </template>
+    </OhdaModal>
+
     <!-- Post-Save Success Modal -->
     <OhdaModal
       v-model:visible="showPostSuccessModal"
@@ -945,7 +974,8 @@ import {
   AlertTriangle,
   QrCode,
   CheckCircle2,
-  Printer
+  Printer,
+  Edit
 } from "lucide-vue-next";
 
 const toast = useToast();
@@ -960,6 +990,13 @@ const viewMode = ref("list"); // "list" | "create"
 const searchQuery = ref("");
 const showDetailsModal = ref(false);
 const showPostSuccessModal = ref(false);
+const showDeleteReasonModal = ref(false);
+const selectedPurchaseToDelete = ref(null);
+const purchaseDeleteReason = ref("");
+const deletingPurchase = ref(false);
+const editingDraftId = ref(null);
+const editingDraftNumber = ref("");
+const editingDraftReason = ref("");
 const showImportModal = ref(false);
 const selectedPurchase = ref(null);
 const lastPostedResult = ref(null);
@@ -982,10 +1019,18 @@ const tableColumns = [
   { field: "paidAmount", header: "المدفوع", width: "110px", align: "center" },
   { field: "remainingBalance", header: "المتبقي", width: "120px", align: "center" },
   { field: "paymentType", header: "الحالة / السداد", width: "130px", align: "center" },
-  { field: "actions", header: "الإجراءات", width: "120px", align: "center" }
+  { field: "actions", header: "الإجراءات", width: "220px", align: "center" }
 ];
 
-const todayDateStr = () => new Date().toISOString().split("T")[0];
+const localDateKey = (date = new Date()) => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+};
+const dateInputToLocalDateTime = value => value ? `${value}T00:00:00` : null;
+const todayDateStr = () => localDateKey();
 
 function createEmptyLine() {
   return {
@@ -1125,6 +1170,9 @@ async function checkDuplicateSupplierInvoice() {
 
 function openCreatePage() {
   duplicateWarning.value = "";
+  editingDraftId.value = null;
+  editingDraftNumber.value = "";
+  editingDraftReason.value = "";
   createForm.value = {
     supplierId: localStorage.getItem("ohda_last_supplier") || "",
     supplierInvoiceNumber: "",
@@ -1140,6 +1188,73 @@ function openCreatePage() {
     notes: "",
     items: [createEmptyLine()]
   };
+  viewMode.value = "create";
+}
+
+function editExistingDraft(purchase) {
+  let payload;
+  try {
+    payload = JSON.parse(purchase.draftPayloadJson || "null");
+  } catch {
+    payload = null;
+  }
+  if (!payload) {
+    toast.add({ severity: "error", summary: "تعذر فتح المسودة", detail: "بيانات هذه المسودة غير متاحة للتعديل. احذفها وسجلها من جديد.", life: 4500 });
+    return;
+  }
+  const pick = (obj, camel, pascal) => obj?.[camel] ?? obj?.[pascal];
+  const dateInput = value => value ? localDateKey(new Date(value)) : "";
+  const items = (pick(payload, "items", "Items") || []).map(item => {
+    const productId = pick(item, "productId", "ProductId");
+    const product = (inventoryStore.products || []).find(p => p.id === productId);
+    const multiplier = Number(pick(item, "packageMultiplier", "PackageMultiplier")) || 1;
+    const line = {
+      ...createEmptyLine(),
+      isNewProduct: !productId,
+      productId: productId ? String(productId) : "",
+      searchText: product?.name || pick(item, "newProductName", "NewProductName") || "",
+      selectedCategoryId: product?.categoryId || "",
+      newProductName: pick(item, "newProductName", "NewProductName") || "",
+      newProductCategoryId: pick(item, "newProductCategoryId", "NewProductCategoryId") || inventoryStore.categories[0]?.id || null,
+      newProductBaseUnit: pick(item, "newProductBaseUnit", "NewProductBaseUnit") || "قطعة",
+      newProductBarcode: pick(item, "newProductBarcode", "NewProductBarcode") || "",
+      newProductTrackSerials: !!pick(item, "newProductTrackSerials", "NewProductTrackSerials"),
+      newProductHasExpiry: !!pick(item, "newProductHasExpiry", "NewProductHasExpiry"),
+      purchaseUnitMode: multiplier > 1 ? "pack" : "piece",
+      purchaseUnitName: pick(item, "purchaseUnitName", "PurchaseUnitName") || product?.unit || "قطعة",
+      packageMultiplier: multiplier,
+      quantity: Number(pick(item, "quantity", "Quantity")) || 1,
+      unitCost: Number(pick(item, "unitCost", "UnitCost")) || 0,
+      sellingPrice: Number(pick(item, "newSellingPrice", "NewSellingPrice")) || 0,
+      updateSellingPrice: !!pick(item, "updateSellingPrice", "UpdateSellingPrice"),
+      expiryDate: dateInput(pick(item, "expiryDate", "ExpiryDate")),
+      shelfLocation: pick(item, "shelfLocation", "ShelfLocation") || product?.defaultShelfLocation || "الرف الرئيسي",
+      serialNumbers: pick(item, "serialNumbers", "SerialNumbers") || [],
+      completeSerialsLater: !!pick(item, "completeSerialsLater", "CompleteSerialsLater")
+    };
+    return line;
+  });
+
+  editingDraftId.value = purchase.id;
+  editingDraftNumber.value = purchase.invoiceNumber;
+  editingDraftReason.value = "";
+  createForm.value = {
+    supplierId: String(pick(payload, "supplierId", "SupplierId") || purchase.supplierId),
+    supplierInvoiceNumber: pick(payload, "supplierInvoiceNumber", "SupplierInvoiceNumber") || "",
+    invoiceNumber: purchase.invoiceNumber,
+    purchaseDate: dateInput(pick(payload, "purchaseDate", "PurchaseDate") || purchase.purchaseDate),
+    receivedDate: dateInput(pick(payload, "receivedDate", "ReceivedDate") || purchase.receivedDate),
+    dueDate: dateInput(pick(payload, "dueDate", "DueDate") || purchase.dueDate),
+    discountAmount: Number(pick(payload, "discountAmount", "DiscountAmount")) || 0,
+    paymentType: Number(pick(payload, "paymentType", "PaymentType")) || 1,
+    paidAmount: Number(pick(payload, "paidAmount", "PaidAmount")) || 0,
+    splits: pick(payload, "splits", "Splits") || [],
+    financialAccountId: String(pick(payload, "financialAccountId", "FinancialAccountId") || ""),
+    invoiceImageUrl: pick(payload, "invoiceImageUrl", "InvoiceImageUrl") || "",
+    notes: pick(payload, "notes", "Notes") || "",
+    items: items.length ? items : [createEmptyLine()]
+  };
+  duplicateWarning.value = "";
   viewMode.value = "create";
 }
 
@@ -1420,6 +1535,11 @@ async function handleFileUpload(e) {
 }
 
 async function submitCreatePurchase(isDraft = false) {
+  if (submitting.value) return;
+  if (editingDraftId.value && !editingDraftReason.value.trim()) {
+    toast.add({ severity: "warn", summary: "سبب التعديل مطلوب", detail: "اكتب سبب التعديل ليظهر في سجل النشاطات.", life: 3500 });
+    return;
+  }
   if (!createForm.value.supplierId) {
     toast.add({ severity: "warn", summary: "تنبيه", detail: "يرجى اختيار المورد أولاً.", life: 3000 });
     return;
@@ -1448,13 +1568,17 @@ async function submitCreatePurchase(isDraft = false) {
   if (!isDraft) {
     const hasWarn = createForm.value.items.some(i => isCostDiffWarning(i) || getMargin(i) <= 0);
     if (hasWarn) {
+      submitting.value = true;
       const ok = await confirmStore.showConfirm({
         title: "تنبيه هامش الربح وتكلفة الشراء",
         message: "توجد تنبيهات حول تغير تكلفة الشراء بأكثر من 30% أو هامش ربح منخفض/سالب. هل تريد المتابعة والاعتماد؟",
         confirmText: "نعم، استمرار واعتماد",
         isDestructive: false
       });
-      if (!ok) return;
+      if (!ok) {
+        submitting.value = false;
+        return;
+      }
     }
   }
 
@@ -1466,9 +1590,9 @@ async function submitCreatePurchase(isDraft = false) {
     supplierId: parseInt(createForm.value.supplierId),
     supplierInvoiceNumber: createForm.value.supplierInvoiceNumber || null,
     invoiceNumber: createForm.value.invoiceNumber || null,
-    purchaseDate: new Date(createForm.value.purchaseDate).toISOString(),
-    receivedDate: createForm.value.receivedDate ? new Date(createForm.value.receivedDate).toISOString() : null,
-    dueDate: createForm.value.dueDate ? new Date(createForm.value.dueDate).toISOString() : null,
+    purchaseDate: dateInputToLocalDateTime(createForm.value.purchaseDate),
+    receivedDate: dateInputToLocalDateTime(createForm.value.receivedDate),
+    dueDate: dateInputToLocalDateTime(createForm.value.dueDate),
     discountAmount: Number(createForm.value.discountAmount) || 0,
     paymentType: createForm.value.paymentType,
     paidAmount: Number(createForm.value.paidAmount) || 0,
@@ -1491,7 +1615,7 @@ async function submitCreatePurchase(isDraft = false) {
       unitCost: Number(i.unitCost),
       newSellingPrice: i.sellingPrice > 0 ? Number(i.sellingPrice) : null,
       updateSellingPrice: !!i.updateSellingPrice,
-      expiryDate: i.expiryDate ? new Date(i.expiryDate).toISOString() : null,
+      expiryDate: dateInputToLocalDateTime(i.expiryDate),
       shelfLocation: i.shelfLocation || "الرف الرئيسي",
       serialNumbers: i.serialNumbers || [],
       completeSerialsLater: !!i.completeSerialsLater
@@ -1499,10 +1623,23 @@ async function submitCreatePurchase(isDraft = false) {
   };
 
   submitting.value = true;
-  const res = await purchaseStore.createPurchase(payload);
-  submitting.value = false;
+  let res;
+  try {
+    if (editingDraftId.value) {
+      const draftId = editingDraftId.value;
+      res = await purchaseStore.updateDraft(draftId, payload, editingDraftReason.value.trim());
+      if (res.success && !isDraft) res = await purchaseStore.postDraft(draftId, payload);
+    } else {
+      res = await purchaseStore.createPurchase(payload);
+    }
+  } finally {
+    submitting.value = false;
+  }
 
   if (res.success) {
+    editingDraftId.value = null;
+    editingDraftNumber.value = "";
+    editingDraftReason.value = "";
     localStorage.setItem("ohda_last_supplier", createForm.value.supplierId.toString());
     localStorage.setItem("ohda_last_payment_type", createForm.value.paymentType.toString());
     if (createForm.value.financialAccountId) {
@@ -1511,12 +1648,10 @@ async function submitCreatePurchase(isDraft = false) {
 
     toast.add({ severity: "success", summary: "تم بنجاح", detail: res.message, life: 4000 });
     await inventoryStore.fetchSuppliers();
-    if (isDraft) {
-      viewMode.value = "list";
-    } else {
-      lastPostedResult.value = res.data;
-      showPostSuccessModal.value = true;
-    }
+    lastPostedResult.value = res.data;
+    showPostSuccessModal.value = false;
+    viewMode.value = "list";
+    await purchaseStore.fetchPurchases({ search: searchQuery.value });
   } else {
     toast.add({ severity: "error", summary: "فشل الحفظ", detail: res.message, life: 5000 });
   }
@@ -1538,16 +1673,22 @@ async function postExistingDraft(p) {
   }
 }
 
-async function deleteExistingDraft(p) {
-  const ok = await confirmStore.showConfirm({
-    title: "حذف مسودة الشراء",
-    message: `هل أنت متأكد من رغبتك في حذف المسودة #${p.invoiceNumber} نهائياً؟`,
-    confirmText: "نعم، حذف",
-    isDestructive: true
-  });
-  if (!ok) return;
-  const res = await purchaseStore.deleteDraft(p.id);
+function requestDeleteDraft(p) {
+  selectedPurchaseToDelete.value = p;
+  purchaseDeleteReason.value = "";
+  showDeleteReasonModal.value = true;
+}
+
+async function confirmDeleteDraft() {
+  if (deletingPurchase.value || !selectedPurchaseToDelete.value || !purchaseDeleteReason.value.trim()) return;
+  deletingPurchase.value = true;
+  const target = selectedPurchaseToDelete.value;
+  const res = target.isDraft
+    ? await purchaseStore.deleteDraft(target.id, purchaseDeleteReason.value.trim())
+    : await purchaseStore.cancelPurchase(target.id, purchaseDeleteReason.value.trim());
+  deletingPurchase.value = false;
   if (res.success) {
+    showDeleteReasonModal.value = false;
     toast.add({ severity: "success", summary: "تم الحذف", detail: res.message, life: 3000 });
   } else {
     toast.add({ severity: "error", summary: "خطأ", detail: res.message, life: 3000 });
@@ -1572,7 +1713,7 @@ function formatCurrency(val) {
 
 function formatDate(val) {
   if (!val) return "—";
-  return new Date(val).toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" });
+  return new Date(val).toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric", timeZone: "Africa/Cairo" });
 }
 
 function getPaymentTypeText(type) {

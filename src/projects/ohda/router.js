@@ -47,6 +47,11 @@ export default [
         name: "OhdaPos",
         component: () => import("./pages/PosPage.vue")
       },
+      {
+        path: "audit-log",
+        name: "OhdaAuditLog",
+        component: () => import("./pages/AuditLogPage.vue")
+      },
       // Sales & Jobs
       {
         path: "jobs",

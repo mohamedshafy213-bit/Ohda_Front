@@ -44,6 +44,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h4 class="font-bold text-sm text-brand-dark dark:text-white">درج النقدية مفتوح — يوم العمل جاري</h4>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">{{ formatDate(activeSession?.closingDate) }}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> وردية نشطة
               </span>
@@ -151,12 +152,34 @@
     <OhdaModal
       :visible="showOpenModal"
       @close="showOpenModal = false"
-      title="فتح درج النقدية وبدء يوم العمل (Multi-Channel Shift)"
-      description="أدخل أرصدة بداية اليوم لكافة الحسابات النقدية والبنكية لمطابقتها في نهاية اليوم بدقة"
+      :title="isReopeningDay ? 'إعادة فتح اليومية المحددة' : isPastBusinessDate ? 'فتح يومية سابقة' : 'فتح درج النقدية وبدء يوم العمل'"
+      description="اختر تاريخ يوم العمل أولاً، ثم أدخل أرصدة البداية للقنوات المالية"
       :icon="KeyRound"
       max-width="max-w-lg"
     >
       <form @submit.prevent="submitOpenDrawer" id="openDrawerForm" class="space-y-4 text-xs">
+        <div class="space-y-2 rounded-2xl border border-brand-accent/30 bg-brand-accent/10 p-3.5">
+          <label for="cash-drawer-business-date" class="flex items-center gap-2 font-bold text-brand-dark dark:text-white">
+            <CalendarDays class="h-4 w-4 text-brand-accent" />
+            <span>تاريخ يوم العمل</span>
+          </label>
+          <input
+            id="cash-drawer-business-date"
+            v-model="openForm.businessDate"
+            type="date"
+            :max="branchToday"
+            required
+            class="w-full rounded-xl border border-brand-gray/25 bg-white px-3 py-2 font-mono text-sm text-brand-dark dark:bg-slate-800 dark:text-white"
+            @change="syncOpeningBalancesForSelectedDate"
+          >
+          <p v-if="selectedDaySession" class="text-[11px] leading-5 text-emerald-700 dark:text-emerald-300">
+            توجد يومية محفوظة لهذا التاريخ. سيتم إعادة فتح نفس اليومية والاحتفاظ بأرصدة افتتاحها.
+          </p>
+          <p v-else-if="isPastBusinessDate" class="text-[11px] leading-5 text-amber-700 dark:text-amber-300">
+            سيتم إنشاء يومية تاريخية جديدة. ستُسجل الفواتير والمدفوعات أثناء فتحها على هذا التاريخ.
+          </p>
+        </div>
+
         <!-- 3 Account Opening Balance Inputs -->
         <div class="space-y-3 p-3.5 rounded-2xl bg-brand-light/50 dark:bg-white/5 border border-brand-gray/15">
           <!-- 1. Cash Opening -->
@@ -177,9 +200,10 @@
                 step="0.01"
                 min="0"
                 required
+                :disabled="isReopeningDay"
                 placeholder="0.00"
                 class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-slate-800 text-brand-dark dark:text-white font-mono text-sm font-bold focus:border-brand-accent transition-all"
-              />
+              >
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-brand-gray">ج.م</span>
             </div>
           </div>
@@ -201,9 +225,10 @@
                 type="number"
                 step="0.01"
                 min="0"
+                :disabled="isReopeningDay"
                 placeholder="0.00"
                 class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-slate-800 text-brand-dark dark:text-white font-mono text-sm font-bold focus:border-brand-accent transition-all"
-              />
+              >
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-brand-gray">ج.م</span>
             </div>
           </div>
@@ -225,9 +250,10 @@
                 type="number"
                 step="0.01"
                 min="0"
+                :disabled="isReopeningDay"
                 placeholder="0.00"
                 class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-slate-800 text-brand-dark dark:text-white font-mono text-sm font-bold focus:border-brand-accent transition-all"
-              />
+              >
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-brand-gray">ج.م</span>
             </div>
           </div>
@@ -284,7 +310,7 @@
           class="px-5 py-2 rounded-xl bg-brand-accent hover:bg-brand-accent/90 text-brand-dark font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 flex items-center gap-2"
         >
           <KeyRound class="w-4 h-4" />
-          <span>{{ submitting ? 'جاري الفتح...' : 'تأكيد فتح الدرج وبدء العمل' }}</span>
+          <span>{{ submitting ? 'جاري الفتح...' : (isReopeningDay ? 'إعادة فتح اليومية' : isPastBusinessDate ? 'فتح اليومية المحددة' : 'تأكيد فتح الدرج وبدء العمل') }}</span>
         </button>
       </template>
     </OhdaModal>
@@ -763,6 +789,7 @@ import { ref, computed, watch, onMounted } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
 import { useBranchOperationsStore } from "../stores/useBranchOperationsStore";
+import { useOhdaBusinessDateStore } from "../stores/useOhdaBusinessDateStore";
 import OhdaModal from "./OhdaModal.vue";
 import {
   Wallet,
@@ -777,12 +804,14 @@ import {
   Printer,
   FileText,
   Receipt,
-  Download
+  Download,
+  CalendarDays
 } from "lucide-vue-next";
 import { downloadServerPdf, printServerPdf } from "../utils/pdfHelper";
 
 const financeStore = useOhdaFinanceStore();
 const operations = useBranchOperationsStore();
+const businessDateStore = useOhdaBusinessDateStore();
 const toast = useToast();
 
 const showOpenModal = ref(false);
@@ -793,6 +822,7 @@ const selectedChannelView = ref("all");
 const activeReport = ref(null);
 
 const openForm = ref({
+  businessDate: "",
   accountId: null,
   openingCash: 0,
   openingVisa: 0,
@@ -809,6 +839,16 @@ const closeForm = ref({
 });
 
 const activeSession = computed(() => financeStore.activeDrawerSession);
+const branchToday = computed(() => financeStore.realLocalToday || localDateKey(new Date()));
+const isPastBusinessDate = computed(() =>
+  !!openForm.value.businessDate && openForm.value.businessDate < branchToday.value
+);
+const selectedDaySession = computed(() => financeStore.drawerHistory.find(session =>
+  localDateKey(session.closingDate) === openForm.value.businessDate
+));
+const isReopeningDay = computed(() =>
+  Number(selectedDaySession.value?.status) === 2
+);
 
 const calculatedTotalOpening = computed(() => {
   return (Number(openForm.value.openingCash) || 0) +
@@ -817,7 +857,8 @@ const calculatedTotalOpening = computed(() => {
 });
 const openingNeedsReason = computed(() => {
   const status = operations.status;
-  return !!status?.hasPreviousClosedDrawer
+  return !isPastBusinessDate.value
+    && !!status?.hasPreviousClosedDrawer
     && Number(status?.suggestedOpeningCash) !== Number(openForm.value.openingCash);
 });
 
@@ -934,24 +975,70 @@ function getVarianceTextColor(diff) {
 }
 
 async function openStartDayModal() {
-  await operations.fetchStatus();
-  if (!financeStore.accounts || financeStore.accounts.length === 0) {
-    try {
-      await financeStore.fetchAccounts();
-    } catch (e) {
-      console.warn("fetchAccounts error:", e);
-    }
-  }
-
-  // Pre-fill opening values from current account balances or sensible defaults
-  openForm.value.openingCash = operations.status?.suggestedOpeningCash > 0
-    ? Number(operations.status.suggestedOpeningCash)
-    : Number(financeStore.cashBoxBalance) || 0;
-  openForm.value.openingVisa = Number(financeStore.bankBalance) || 0;
-  openForm.value.openingInstaPay = Number(financeStore.instaPayBalance) || 0;
+  await Promise.all([
+    operations.fetchStatus(),
+    financeStore.fetchCurrentDrawerSession(),
+    financeStore.fetchAccounts(),
+    financeStore.fetchDrawerHistory()
+  ]);
+  openForm.value.businessDate = branchToday.value;
   openForm.value.openingDifferenceReason = "";
   openForm.value.notes = "";
+  syncOpeningBalancesForSelectedDate();
   showOpenModal.value = true;
+}
+
+async function openDayModal(date) {
+  await Promise.all([
+    operations.fetchStatus(),
+    financeStore.fetchCurrentDrawerSession(),
+    financeStore.fetchAccounts(),
+    financeStore.fetchDrawerHistory()
+  ]);
+  openForm.value.businessDate = localDateKey(date);
+  openForm.value.openingDifferenceReason = "";
+  openForm.value.notes = "";
+  syncOpeningBalancesForSelectedDate();
+  showOpenModal.value = true;
+}
+
+function localDateKey(value) {
+  if (!value) return "";
+  if (typeof value === "string") return value.slice(0, 10);
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function syncOpeningBalancesForSelectedDate() {
+  const selectedSession = selectedDaySession.value;
+  if (selectedSession) {
+    openForm.value.openingCash = Number(selectedSession.openingCash) || Number(selectedSession.openingBalance) || 0;
+    openForm.value.openingVisa = Number(selectedSession.openingVisa) || 0;
+    openForm.value.openingInstaPay = Number(selectedSession.openingInstaPay) || 0;
+    return;
+  }
+
+  const previousSession = isPastBusinessDate.value
+    ? financeStore.drawerHistory
+      .filter(session => Number(session.status) === 2 && localDateKey(session.closingDate) < openForm.value.businessDate)
+      .sort((left, right) => localDateKey(right.closingDate).localeCompare(localDateKey(left.closingDate)))[0]
+    : null;
+
+  openForm.value.openingCash = previousSession
+    ? Number(previousSession.actualCash) || 0
+    : Number(operations.status?.suggestedOpeningCash) > 0
+      ? Number(operations.status.suggestedOpeningCash)
+      : Number(financeStore.cashBoxBalance) || 0;
+  openForm.value.openingVisa = previousSession
+    ? Number(previousSession.actualVisa) || 0
+    : Number(financeStore.bankBalance) || 0;
+  openForm.value.openingInstaPay = previousSession
+    ? Number(previousSession.actualInstaPay) || 0
+    : Number(financeStore.instaPayBalance) || 0;
 }
 
 function openCloseDayModal() {
@@ -964,9 +1051,26 @@ function openCloseDayModal() {
 }
 
 async function submitOpenDrawer() {
+  if (!openForm.value.businessDate || openForm.value.businessDate > branchToday.value) {
+    toast.add({
+      severity: "error",
+      summary: "تاريخ غير صالح",
+      detail: "اختر اليوم أو تاريخاً سابقاً لفتح اليومية.",
+      life: 4000
+    });
+    return;
+  }
+
+  if (isReopeningDay.value && !openForm.value.notes?.trim()) {
+    toast.add({ severity: "error", summary: "سبب إعادة الفتح مطلوب", detail: "اكتب سبباً قبل إعادة فتح اليومية المغلقة.", life: 4000 });
+    return;
+  }
+
   submitting.value = true;
   try {
     const res = await financeStore.openCashDrawer({
+      businessDate: openForm.value.businessDate,
+      reopenIfClosed: true,
       openingCash: Number(openForm.value.openingCash) || 0,
       openingVisa: Number(openForm.value.openingVisa) || 0,
       openingInstaPay: Number(openForm.value.openingInstaPay) || 0,
@@ -976,6 +1080,8 @@ async function submitOpenDrawer() {
     });
 
     if (res.success) {
+      if (openForm.value.businessDate < branchToday.value) businessDateStore.enter(openForm.value.businessDate);
+      else businessDateStore.exit();
       toast.add({
         severity: "success",
         summary: "تم بدء يوم العمل",
@@ -983,6 +1089,11 @@ async function submitOpenDrawer() {
         life: 4000
       });
       showOpenModal.value = false;
+      operations.invalidate();
+      await Promise.all([
+        operations.fetchStatus(true),
+        financeStore.fetchDrawerHistory()
+      ]);
     } else {
       toast.add({
         severity: "error",
@@ -1008,6 +1119,7 @@ async function submitCloseDrawer() {
     });
 
     if (res.success) {
+      businessDateStore.exit();
       toast.add({
         severity: "success",
         summary: "تم تقفيل اليومية والوردية",
@@ -1181,6 +1293,7 @@ onMounted(async () => {
 
 defineExpose({
   openStartDayModal,
+  openDayModal,
   openCloseDayModal,
   openReportById
 });

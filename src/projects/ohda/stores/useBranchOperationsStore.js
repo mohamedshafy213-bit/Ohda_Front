@@ -41,7 +41,14 @@ export const useBranchOperationsStore = defineStore("branchOperations", {
     async openMonth(payload) {
       const response = await apiPost("/api/branch-operations/periods/open", payload);
       this.loadedAt = 0;
-      await this.fetchStatus(true);
+      // The period is already committed if this refresh fails; do not turn a
+      // successful open into a visible failure because the follow-up GET
+      // briefly failed.
+      try {
+        await this.fetchStatus(true);
+      } catch {
+        // A later navigation will retry the status fetch.
+      }
       return response.data;
     },
 

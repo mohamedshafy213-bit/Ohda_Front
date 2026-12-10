@@ -143,6 +143,13 @@ export const useOhdaAuthStore = defineStore("ohdaAuth", {
           return (this.user?.branchId === bId);
         }
 
+        // Match the backend OpenPeriod role policy so authorized month
+        // operators can reach the page even if this operational route is not
+        // part of their legacy page-permission list.
+        if (path === "/ohda/open-month") {
+          return this.isAdmin || this.isManager;
+        }
+
         // Filter strictly based on the pages assigned to this user!
         const allowed = this.allowedPaths || [];
         return allowed.includes(path);

@@ -1,5 +1,15 @@
 <template>
   <div class="space-y-6">
+    <div v-if="drawerChecked && !financeStore.isDrawerOpen" class="fixed inset-0 z-[1200] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-sm" role="alertdialog" aria-modal="true">
+      <section class="w-full max-w-md rounded-3xl border border-amber-400/40 bg-white p-7 text-center shadow-2xl dark:bg-slate-900">
+        <span class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"><AlertCircle class="h-8 w-8" /></span>
+        <h2 class="text-xl font-extrabold">{{ t('ohda.uiEnhancements.cashDrawerGate.title') }}</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ t('ohda.uiEnhancements.cashDrawerGate.message') }}</p>
+        <router-link to="/ohda/finance" class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-400">
+          <AlertCircle class="h-4 w-4" />{{ t('ohda.uiEnhancements.cashDrawerGate.action') }}
+        </router-link>
+      </section>
+    </div>
     <!-- Header Title & Action Toolbar -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-brand-white dark:bg-white/5 p-6 rounded-2xl border border-brand-gray/10 shadow-sm print:hidden">
       <div>
@@ -146,6 +156,14 @@
           :class="statusFilter === 4 ? 'bg-red-600 text-white border-red-600 font-bold shadow-xs' : 'bg-brand-white dark:bg-white/5 border-brand-gray/15 text-brand-gray hover:text-brand-dark dark:hover:text-white'"
         >
           ملغي
+        </button>
+        <button
+          type="button"
+          @click="unpaidOnly = !unpaidOnly"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border"
+          :class="unpaidOnly ? 'bg-red-600 text-white border-red-600 shadow-xs' : 'bg-brand-white dark:bg-white/5 border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-500/10'"
+        >
+          {{ t('ohda.uiEnhancements.jobs.unpaidCount', { count: unpaidJobCount }) }}
         </button>
       </div>
 
@@ -314,7 +332,8 @@
         <select
           :value="data.status"
           @change="changeJobStatus(data, $event)"
-          class="max-w-40 rounded-lg border px-2 py-1.5 text-[10px] font-bold cursor-pointer"
+          :disabled="data.status === 4 || savingStatusJobId === data.id"
+          class="max-w-30 rounded-lg border-2 border-amber-400 px-2 py-1.5 text-[9px] font-extrabold shadow-sm cursor-pointer disabled:cursor-not-allowed "
           :class="getStatusBadgeClass(data.status)"
           :title="data.status === 4 ? 'الفاتورة الملغاة لا يمكن تغيير حالتها.' : 'يمكن إعادة فتح الفاتورة المكتملة من هنا بعد إدخال سبب التعديل.'"
         >
@@ -381,19 +400,32 @@
             <Edit class="w-3.5 h-3.5" />
           </button>
 
-          <button
-            v-if="data.status !== 4"
-            type="button"
-            @click="openCustomerDetailsModal(data)"
-            class="p-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 transition cursor-pointer border border-amber-500/20"
-            title="تعديل بيانات العميل والسيارة الظاهرة في الفاتورة"
-          >
-            <User class="w-3.5 h-3.5" />
-          </button>
-
         </div>
       </template>
     </OhdaDataTable>
+
+    <OhdaModal
+      :visible="showReopenStatusModal"
+      @close="closeReopenStatusModal"
+      :title="t('ohda.uiEnhancements.jobs.reopenReasonTitle')"
+      :description="t('ohda.uiEnhancements.jobs.reopenReasonPlaceholder')"
+      :icon="RefreshCw"
+      max-width="max-w-lg"
+    >
+      <div v-if="pendingStatusChange" class="space-y-4" dir="rtl">
+        <div class="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          {{ pendingStatusChange.job.jobNumber }} — {{ pendingStatusChange.job.customerName }} — {{ pendingStatusChange.job.carPlate }}
+        </div>
+        <label for="job-reopen-reason" class="block space-y-1 text-xs font-bold">
+          <span>{{ t('ohda.uiEnhancements.jobs.reopenReasonTitle') }} <span class="text-red-500">*</span></span>
+          <textarea id="job-reopen-reason" v-model="reopenStatusReason" rows="3" maxlength="500" class="w-full rounded-xl border border-brand-gray/20 bg-white p-3 text-sm dark:bg-slate-800" :placeholder="t('ohda.uiEnhancements.jobs.reopenReasonPlaceholder')"></textarea>
+        </label>
+      </div>
+      <template #footer>
+        <button type="button" class="rounded-xl border px-4 py-2 text-xs" @click="closeReopenStatusModal">{{ t('ohda.common.cancel') }}</button>
+        <button type="button" :disabled="!reopenStatusReason.trim() || savingStatusJobId !== null" class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 disabled:opacity-50" @click="confirmReopenStatus">{{ t('ohda.uiEnhancements.jobs.reopen') }}</button>
+      </template>
+    </OhdaModal>
 
     <!-- 1. Create / Edit Job Card Modal using OhdaModal -->
     <OhdaModal
@@ -1510,11 +1542,13 @@
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { useOhdaJobCardStore } from "../stores/useOhdaJobCardStore";
 import { useOhdaServiceStore } from "../stores/useOhdaServiceStore";
 import { useOhdaInventoryStore } from "../stores/useOhdaInventoryStore";
 import { useOhdaClientStore } from "../stores/useOhdaClientStore";
 import { useOhdaAuthStore } from "../stores/useOhdaAuthStore";
+import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
 import { useToastStore } from "@/stores/toastStore";
 import apiClient from "@/utilities/apiClient";
 import OhdaDataTable from "../components/OhdaDataTable.vue";
@@ -1588,6 +1622,8 @@ const inventoryStore = useOhdaInventoryStore();
 const clientStore = useOhdaClientStore();
 const authStore = useOhdaAuthStore();
 const toastStore = useToastStore();
+const financeStore = useOhdaFinanceStore();
+const drawerChecked = ref(false);
 
 // Blank Workshop Job Order Sheet State
 const showBlankJobOrderModal = ref(false);
@@ -1639,12 +1675,17 @@ const selectedBlankClientVehicles = computed(() => {
 });
 
 const route = useRoute();
+const { t } = useI18n();
 const searchQuery = ref("");
 const statusFilter = ref(null);
+const unpaidOnly = ref(false);
 const invoiceYearFilter = ref("");
 const invoiceMonthFilter = ref("");
 const invoiceDayFilter = ref("");
 const savingStatusJobId = ref(null);
+const showReopenStatusModal = ref(false);
+const pendingStatusChange = ref(null);
+const reopenStatusReason = ref("");
 
 const paymentMethodOptions = [
   { value: 1, label: "نقدي (كاش)" },
@@ -1907,15 +1948,22 @@ onMounted(async () => {
     jobStore.fetchJobs(),
     serviceStore.fetchServices(),
     inventoryStore.fetchProducts(),
-    clientStore.fetchClients()
+    clientStore.fetchClients(),
+    financeStore.fetchCurrentDrawerSession()
   ]);
+  drawerChecked.value = true;
 });
+
+const unpaidJobCount = computed(() => (jobStore.jobs || []).filter(j => Number(j.remainingBalance) > 0 && j.status !== 4).length);
 
 const filteredJobs = computed(() => {
   let list = jobStore.jobs || [];
 
   if (statusFilter.value !== null) {
     list = list.filter(j => j.status === statusFilter.value);
+  }
+  if (unpaidOnly.value) {
+    list = list.filter(j => Number(j.remainingBalance) > 0 && j.status !== 4);
   }
 
   if (searchQuery.value && searchQuery.value.trim()) {
@@ -2442,26 +2490,47 @@ async function changeJobStatus(job, event) {
   const nextStatus = Number(event.target.value);
   if (nextStatus === job.status) return;
 
-  let reason = null;
   if ((job.status === 2 || job.status === 3) && nextStatus === 1) {
-    reason = window.prompt("أدخل سبب إعادة فتح الفاتورة (مطلوب):");
-    if (!reason?.trim()) {
-      event.target.value = String(job.status);
-      return;
-    }
+    event.target.value = String(job.status);
+    pendingStatusChange.value = { job, nextStatus };
+    reopenStatusReason.value = "";
+    showReopenStatusModal.value = true;
+    return;
   }
 
+  await submitJobStatusChange(job, nextStatus, null, event);
+}
+
+function closeReopenStatusModal() {
+  if (savingStatusJobId.value !== null) return;
+  showReopenStatusModal.value = false;
+  pendingStatusChange.value = null;
+  reopenStatusReason.value = "";
+}
+
+async function confirmReopenStatus() {
+  if (!pendingStatusChange.value || !reopenStatusReason.value.trim()) return;
+  const { job, nextStatus } = pendingStatusChange.value;
+  await submitJobStatusChange(job, nextStatus, reopenStatusReason.value.trim(), null);
+}
+
+async function submitJobStatusChange(job, nextStatus, reason, event) {
   savingStatusJobId.value = job.id;
   try {
-    const result = await jobStore.updateStatus(job.id, nextStatus, reason?.trim() || null);
+    const result = await jobStore.updateStatus(job.id, nextStatus, reason);
     if (!result.success) {
       toastStore.addErrorToast(result.message || "فشل تحديث الحالة");
-      event.target.value = String(job.status);
+      if (event?.target) event.target.value = String(job.status);
       return;
     }
 
     toastStore.addSuccessToast(result.message || "تم تحديث الحالة");
     if (nextStatus === 2) await inventoryStore.fetchProducts();
+    if (nextStatus === 1) {
+      showReopenStatusModal.value = false;
+      pendingStatusChange.value = null;
+      reopenStatusReason.value = "";
+    }
   } finally {
     savingStatusJobId.value = null;
   }

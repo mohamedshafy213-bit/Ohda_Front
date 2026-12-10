@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
-import { apiGet, apiPost, apiDelete } from "@/utilities/fetchApi";
+import { apiGet, apiPost } from "@/utilities/fetchApi";
+import apiClient from "@/utilities/apiClient";
 import { useOhdaInventoryStore } from "./useOhdaInventoryStore";
 import { useOhdaPosStore } from "./useOhdaPosStore";
 
@@ -56,16 +57,16 @@ export const useOhdaPurchaseStore = defineStore("ohdaPurchase", {
         }
         return { success: false, message: res?.data?.returnMessage || "فشل تسجيل فاتورة الشراء" };
       } catch (err) {
-        return { success: false, message: err?.response?.data?.returnMessage || err.message };
+        return { success: false, message: err?.response?.data?.returnMessage || err?.response?.data?.message || err.message };
       } finally {
         this.loading = false;
       }
     },
 
-    async postDraft(id) {
+    async postDraft(id, purchase = null) {
       this.loading = true;
       try {
-        const res = await apiPost(`/api/Purchases/${id}/post`, null);
+        const res = await apiPost(`/api/Purchases/${id}/post`, purchase);
         if (res?.data?.isDone) {
           await this.fetchPurchases();
           try { await useOhdaInventoryStore().fetchProducts(); } catch {}
@@ -80,14 +81,42 @@ export const useOhdaPurchaseStore = defineStore("ohdaPurchase", {
       }
     },
 
-    async deleteDraft(id) {
+    async deleteDraft(id, reason) {
       try {
-        const res = await apiDelete(`/api/Purchases/${id}`);
+        const res = await apiClient.delete(`/api/Purchases/${id}`, { data: { reason } });
         if (res?.data?.isDone) {
           this.purchases = this.purchases.filter(p => p.id !== id);
           return { success: true, message: res.data.returnMessage };
         }
         return { success: false, message: res?.data?.returnMessage || "فشل حذف المسودة" };
+      } catch (err) {
+        return { success: false, message: err?.response?.data?.returnMessage || err.message };
+      }
+    },
+
+    async updateDraft(id, purchase, reason) {
+      try {
+        const res = await apiClient.put(`/api/Purchases/${id}/draft`, { purchase, reason });
+        if (res?.data?.isDone) {
+          await this.fetchPurchases();
+          return { success: true, message: res.data.returnMessage };
+        }
+        return { success: false, message: res?.data?.returnMessage || "فشل تحديث مسودة فاتورة الشراء" };
+      } catch (err) {
+        return { success: false, message: err?.response?.data?.returnMessage || err.message };
+      }
+    },
+
+    async cancelPurchase(id, reason) {
+      try {
+        const res = await apiClient.post(`/api/Purchases/${id}/cancel`, { reason });
+        if (res?.data?.isDone) {
+          this.purchases = this.purchases.filter(p => p.id !== id);
+          try { await useOhdaInventoryStore().fetchProducts(); } catch {}
+          try { await useOhdaPosStore().fetchCatalog(); } catch {}
+          return { success: true, message: res.data.returnMessage };
+        }
+        return { success: false, message: res?.data?.returnMessage || "تعذر إلغاء الفاتورة" };
       } catch (err) {
         return { success: false, message: err?.response?.data?.returnMessage || err.message };
       }

@@ -28,6 +28,12 @@ apiClient.interceptors.request.use(
         config.headers["X-Branch-Id"] = activeBranchId;
       }
     }
+    const businessDate = localStorage.getItem("ohda-business-date");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(businessDate || "")) {
+      config.headers["X-Business-Date"] = businessDate;
+    } else {
+      delete config.headers["X-Business-Date"];
+    }
     config.headers["Accept-Language"] = localStorage.getItem("selectedLocale") || "ar";
 
     // When sending FormData, remove Content-Type so browser sets multipart/form-data with proper boundary

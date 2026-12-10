@@ -1,5 +1,15 @@
 <template>
   <div class="space-y-4">
+    <div v-if="drawerChecked && !financeStore.isDrawerOpen" class="fixed inset-0 z-[1200] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-sm" role="alertdialog" aria-modal="true">
+      <section class="w-full max-w-md rounded-3xl border border-amber-400/40 bg-white p-7 text-center shadow-2xl dark:bg-slate-900">
+        <span class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"><AlertCircle class="h-8 w-8" /></span>
+        <h2 class="text-xl font-extrabold">{{ t('ohda.uiEnhancements.cashDrawerGate.title') }}</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ t('ohda.uiEnhancements.cashDrawerGate.message') }}</p>
+        <router-link to="/ohda/finance" class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-400">
+          <AlertCircle class="h-4 w-4" />{{ t('ohda.uiEnhancements.cashDrawerGate.action') }}
+        </router-link>
+      </section>
+    </div>
     <!-- ==================== TOP CASHIER HEADER ==================== -->
     <div class="bg-brand-white dark:bg-brand-dark p-4 rounded-2xl border border-brand-gray/15 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden">
       <div class="flex items-center gap-3">
@@ -777,6 +787,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { useToast } from "primevue/usetoast";
 import { useOhdaPosStore } from "../stores/useOhdaPosStore";
 import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
@@ -794,10 +805,12 @@ import {
 } from "lucide-vue-next";
 
 const route = useRoute();
+const { t } = useI18n();
 const toast = useToast();
 const posStore = useOhdaPosStore();
 const financeStore = useOhdaFinanceStore();
 const authStore = useOhdaAuthStore();
+const drawerChecked = ref(false);
 
 const activeView = ref("pos");
 const searchInputRef = ref(null);
@@ -874,6 +887,7 @@ onMounted(async () => {
     loadClients(),
     posStore.fetchInvoices(hasRouteSearch ? invoiceSearchQuery.value : undefined)
   ]);
+  drawerChecked.value = true;
 
   window.addEventListener("keydown", handleGlobalKeyDown);
   window.addEventListener("focus", refreshCatalog);

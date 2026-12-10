@@ -23,14 +23,14 @@
           <Download class="w-4 h-4 text-brand-accent" />
           <span>تصدير Excel</span>
         </button>
-
+<!-- 
         <router-link
           to="/ohda/purchases"
           class="bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold rounded-xl px-3.5 py-2.5 text-xs flex items-center gap-1.5 transition-all cursor-pointer"
         >
           <PackagePlus class="w-4 h-4" />
           <span>شراء وتوريد بضاعة للمخزن</span>
-        </router-link>
+        </router-link> -->
 
         <button
           v-if="pageMode === 'fixed'"

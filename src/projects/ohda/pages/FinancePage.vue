@@ -460,6 +460,12 @@
           <History class="w-4 h-4 text-brand-accent" />
           <span>سجل تقفيلات الوردية واليومية السابقة</span>
         </h3>
+        <div class="flex flex-wrap items-center gap-2 rounded-xl bg-orange-50 p-3 dark:bg-orange-500/10" dir="rtl">
+          <label for="past-work-date" class="text-xs font-bold">إضافة عمل ليوم سابق</label>
+          <input id="past-work-date" v-model="pastWorkDate" type="date" :max="financeStore.realLocalToday || undefined" class="rounded-lg border border-brand-gray/20 bg-white px-2 py-1.5 text-xs dark:bg-slate-800">
+          <button type="button" :disabled="!pastWorkDate" class="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50" @click="drawerWidgetRef?.openDayModal(pastWorkDate)">فتح اليوم</button>
+          <button type="button" :disabled="!pastWorkDate" class="rounded-lg border border-orange-500 px-3 py-1.5 text-xs font-bold text-orange-700 disabled:opacity-50 dark:text-orange-200" @click="loadDayDetails(pastWorkDate)">مراجعة تفاصيل اليوم</button>
+        </div>
 
         <div v-if="financeStore.closingHistory.length === 0" class="text-xs text-slate-400 py-4 text-center">
           لا يوجد تقفيلات سابقة مسجلة
@@ -477,6 +483,7 @@
                 <th class="p-3 text-start">الفرق (عجز / زيادة)</th>
                 <th class="p-3 text-start">المسؤول</th>
                 <th class="p-3 text-center">التقرير والطباعة</th>
+                <th class="p-3 text-center">إجراء</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-brand-gray/10 dark:divide-white/5 font-mono">
@@ -500,12 +507,48 @@
                     <span>عرض التقرير</span>
                   </button>
                 </td>
+                <td class="p-3 text-center">
+                  <button type="button" @click="drawerWidgetRef?.openDayModal(c.closingDate)" class="rounded-lg bg-orange-100 px-2.5 py-1 text-[11px] font-bold text-orange-800 hover:bg-orange-200 dark:bg-orange-500/20 dark:text-orange-200">تعديل / فتح اليوم</button>
+                  <button type="button" @click="loadDayDetails(c.closingDate)" class="ms-1 rounded-lg bg-sky-100 px-2.5 py-1 text-[11px] font-bold text-sky-800 hover:bg-sky-200 dark:bg-sky-500/20 dark:text-sky-200">تفاصيل اليوم</button>
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
+
+    <OhdaModal
+      :visible="showDayDetails"
+      @close="showDayDetails = false"
+      :title="dayDetails ? `مراجعة تفاصيل يوم ${formatDate(dayDetails.date)}` : 'مراجعة تفاصيل اليوم'"
+      description="الفواتير والحركات المسجلة في يوم العمل المحدد"
+      :icon="History"
+      max-width="max-w-6xl"
+    >
+      <div v-if="loadingDayDetails" class="py-12 text-center text-sm text-slate-500">جاري تحميل تفاصيل اليوم...</div>
+      <div v-else-if="dayDetails" class="max-h-[65vh] space-y-5 overflow-y-auto p-1" dir="rtl">
+        <section v-for="group in dayDetailsGroups" :key="group.key" class="overflow-hidden rounded-xl border border-brand-gray/15">
+          <h4 class="bg-slate-50 px-4 py-2.5 text-sm font-extrabold dark:bg-white/5">{{ group.title }} <span class="text-xs font-medium text-slate-400">({{ group.items.length }})</span></h4>
+          <div v-if="group.items.length" class="overflow-x-auto">
+            <table class="w-full min-w-[760px] text-xs">
+              <thead><tr class="border-b text-slate-500"><th class="p-2 text-start">المستند / الطرف</th><th class="p-2 text-start">التفاصيل</th><th class="p-2 text-start">الإجمالي</th><th class="p-2 text-start">المدفوع</th><th class="p-2 text-start">المتبقي</th><th class="p-2 text-start">التاريخ</th></tr></thead>
+              <tbody class="divide-y divide-brand-gray/10">
+                <tr v-for="item in group.items" :key="item.id">
+                  <td class="p-2 font-bold">{{ item.documentNumber || item.customer || item.supplier || item.product || '—' }}</td>
+                  <td class="p-2">{{ item.customer || item.description || item.type || item.carPlate || item.paymentMethod || '—' }}</td>
+                  <td class="p-2 font-mono">{{ formatCurrency(item.totalAmount ?? item.netAmount ?? item.amount ?? item.totalCostValue) }}</td>
+                  <td class="p-2 font-mono">{{ formatCurrency(item.paidAmount) }}</td>
+                  <td class="p-2 font-mono">{{ formatCurrency(item.remainingBalance) }}</td>
+                  <td class="p-2">{{ formatBusinessDate(item.date) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p v-else class="px-4 py-3 text-xs text-slate-400">لا توجد سجلات في هذا القسم لهذا اليوم.</p>
+        </section>
+      </div>
+    </OhdaModal>
 
     <!-- 1. Modal: Transfer Funds using OhdaModal -->
     <OhdaModal
@@ -989,6 +1032,40 @@ import {
 
 const financeStore = useOhdaFinanceStore();
 const drawerWidgetRef = ref(null);
+const pastWorkDate = ref("");
+const showDayDetails = ref(false);
+const loadingDayDetails = ref(false);
+const dayDetails = ref(null);
+const dayDetailsGroups = computed(() => {
+  const data = dayDetails.value;
+  if (!data) return [];
+  return [
+    { key: "jobs", title: "فواتير وأوامر الشغل", items: data.jobs || [] },
+    { key: "pos", title: "مبيعات نقطة البيع", items: data.pos || [] },
+    { key: "purchases", title: "فواتير المشتريات", items: data.purchases || [] },
+    { key: "clientPayments", title: "تحصيلات العملاء", items: data.clientPayments || [] },
+    { key: "supplierPayments", title: "مدفوعات الموردين", items: data.supplierPayments || [] },
+    { key: "expenses", title: "المصروفات", items: data.expenses || [] },
+    { key: "returns", title: "المرتجعات", items: data.returns || [] },
+    { key: "damages", title: "التالف والضرر", items: data.damages || [] }
+  ];
+});
+
+async function loadDayDetails(date) {
+  if (!date) return;
+  loadingDayDetails.value = true;
+  dayDetails.value = null;
+  showDayDetails.value = true;
+  try {
+    const response = await apiClient.get(`/api/Finance/daily-detail?date=${encodeURIComponent(date)}`);
+    dayDetails.value = response?.data?.singleObject || null;
+  } catch (error) {
+    showDayDetails.value = false;
+    console.error("Could not load daily details", error);
+  } finally {
+    loadingDayDetails.value = false;
+  }
+}
 
 const totalSessionIncome = computed(() => {
   const s = financeStore.activeDrawerSession;
@@ -1102,6 +1179,18 @@ function formatDate(dateStr) {
   if (!dateStr) return "-";
   const d = new Date(dateStr);
   return d.toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" });
+}
+
+// SQL Server datetime2 values are UTC but serialize without a timezone suffix.
+// Parse those as UTC so the browser converts them to Cairo before displaying the day.
+function formatBusinessDate(dateStr) {
+  if (!dateStr) return "-";
+  const raw = String(dateStr);
+  const hasTime = /^\d{4}-\d{2}-\d{2}T/.test(raw);
+  const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+  const parsed = new Date(hasTime && !hasZone ? `${raw}Z` : raw);
+  if (Number.isNaN(parsed.getTime())) return raw;
+  return parsed.toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" });
 }
 
 function formatDateTime(dateStr) {

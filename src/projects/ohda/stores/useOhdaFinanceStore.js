@@ -9,6 +9,7 @@ export const useOhdaFinanceStore = defineStore("ohdaFinance", {
     dailyCalculation: null,
     activeDrawerSession: null,
     hasActiveDrawer: false,
+    realLocalToday: null,
     defaultDrawerAccount: null,
     drawerHistory: [],
     latestReport: null,
@@ -284,6 +285,7 @@ export const useOhdaFinanceStore = defineStore("ohdaFinance", {
         const res = await apiGet("/api/Finance/cash-drawer/current");
         if (res?.data?.isDone && res?.data?.singleObject) {
           const obj = res.data.singleObject;
+          this.realLocalToday = obj.realLocalToday || this.realLocalToday;
           this.hasActiveDrawer = !!obj.hasActiveSession;
           this.activeDrawerSession = obj.hasActiveSession ? obj.session : null;
           this.defaultDrawerAccount = {
