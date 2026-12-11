@@ -785,6 +785,7 @@
 </template>
 
 <script setup>
+import { notifyApp } from "../utilities/appFeedback";
 import { ref, computed, watch, onMounted } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
@@ -1175,7 +1176,7 @@ function printThermalReceipt() {
   if (!printContent) return;
   const win = window.open("", "_blank", "width=380,height=600");
   if (!win) {
-    alert("يرجى السماح بالنوافذ المنبثقة للطباعة");
+    notifyApp("يرجى السماح بالنوافذ المنبثقة للطباعة");
     return;
   }
   win.document.write(`
@@ -1223,7 +1224,7 @@ function printFullA4Report() {
   if (!printContent) return;
   const win = window.open("", "_blank", "width=900,height=800");
   if (!win) {
-    alert("يرجى السماح بالنوافذ المنبثقة للطباعة");
+    notifyApp("يرجى السماح بالنوافذ المنبثقة للطباعة");
     return;
   }
   win.document.write(`

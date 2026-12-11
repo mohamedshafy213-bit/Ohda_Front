@@ -375,6 +375,7 @@ import { useToast } from "primevue/usetoast";
 import { apiGet, apiPost } from "@/utilities/fetchApi";
 import { useOhdaInventoryStore } from "../stores/useOhdaInventoryStore";
 import { useOhdaAuthStore } from "../stores/useOhdaAuthStore";
+import { useOhdaConfirmStore } from "../stores/useOhdaConfirmStore";
 import OhdaModal from "../components/OhdaModal.vue";
 import { AlertTriangle, Plus, Clock, Printer, Download } from "lucide-vue-next";
 import { downloadServerPdf, printServerPdf } from "../utils/pdfHelper";
@@ -382,6 +383,7 @@ import { downloadServerPdf, printServerPdf } from "../utils/pdfHelper";
 const toast = useToast();
 const inventoryStore = useOhdaInventoryStore();
 const authStore = useOhdaAuthStore();
+const confirmStore = useOhdaConfirmStore();
 
 const activeTab = ref("damages");
 const damages = ref([]);
@@ -511,7 +513,7 @@ async function approveDamage(d) {
 }
 
 async function cancelDamage(d) {
-  const reason = prompt(`أدخل سبب إلغاء سند التالف #${d.documentNumber}:`);
+  const reason = await confirmStore.showPrompt({ title: "إلغاء سند تالف", message: `أدخل سبب إلغاء سند التالف #${d.documentNumber}:`, placeholder: "سبب الإلغاء", confirmText: "تأكيد الإلغاء" });
   if (!reason) return;
   const res = await apiPost(`/api/Damage/${d.id}/cancel`, { reason });
   if (res?.data?.isDone) {

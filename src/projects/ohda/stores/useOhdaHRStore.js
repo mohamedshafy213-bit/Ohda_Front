@@ -6,6 +6,7 @@ export const useOhdaHRStore = defineStore("ohdaHR", {
     employees: [],
     attendanceRecords: [],
     payrolls: [],
+    leaveRequests: [],
     loading: false
   }),
 
@@ -159,6 +160,41 @@ export const useOhdaHRStore = defineStore("ohdaHR", {
       } finally {
         this.loading = false;
       }
+    },
+
+    async fetchLeaveRequests() {
+      this.loading = true;
+      try {
+        const res = await apiGet("/api/Employee/leaves");
+        if (res?.data?.isDone) this.leaveRequests = res?.data?.objects || [];
+        return { success: !!res?.data?.isDone };
+      } catch (err) {
+        return { success: false, message: err?.response?.data?.returnMessage || err.message };
+      } finally { this.loading = false; }
+    },
+
+    async createLeaveRequest(employeeId, payload) {
+      try {
+        const res = await apiPost(`/api/Employee/${employeeId}/leaves`, payload);
+        if (res?.data?.isDone) { await this.fetchLeaveRequests(); return { success: true, message: res.data.returnMessage }; }
+        return { success: false, message: res?.data?.returnMessage || "تعذر تسجيل طلب الإجازة" };
+      } catch (err) { return { success: false, message: err?.response?.data?.returnMessage || err.message }; }
+    },
+
+    async decideLeaveRequest(leaveId, approve) {
+      try {
+        const res = await apiPost(`/api/Employee/leaves/${leaveId}/decision`, { approve });
+        if (res?.data?.isDone) { await this.fetchLeaveRequests(); return { success: true, message: res.data.returnMessage }; }
+        return { success: false, message: res?.data?.returnMessage || "تعذر تحديث الطلب" };
+      } catch (err) { return { success: false, message: err?.response?.data?.returnMessage || err.message }; }
+    },
+
+    async returnFromLeave(leaveId, returnDate) {
+      try {
+        const res = await apiPost(`/api/Employee/leaves/${leaveId}/return`, { returnDate });
+        if (res?.data?.isDone) { await this.fetchLeaveRequests(); return { success: true, message: res.data.returnMessage }; }
+        return { success: false, message: res?.data?.returnMessage || "تعذر تسجيل العودة للعمل" };
+      } catch (err) { return { success: false, message: err?.response?.data?.returnMessage || err.message }; }
     },
 
     async saveAttendanceBatch(payload) {

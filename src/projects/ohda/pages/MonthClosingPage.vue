@@ -1188,6 +1188,7 @@
 </template>
 
 <script setup>
+import { notifyApp } from "../utilities/appFeedback";
 import { ref, computed, onMounted } from "vue";
 import { useOhdaClosingStore } from "../stores/useOhdaClosingStore";
 import { useOhdaExpenseStore } from "../stores/useOhdaExpenseStore";
@@ -1373,13 +1374,13 @@ async function handleFixedRowUpload(e, row) {
   if (res.success) {
     row.receiptAttachmentPath = res.url;
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
 async function saveFixedRow(row) {
   if (!row.actualAmount || row.actualAmount <= 0) {
-    alert("يرجى إدخال قيمة أكبر من صفر");
+    notifyApp("يرجى إدخال قيمة أكبر من صفر");
     return;
   }
   row.saving = true;
@@ -1396,7 +1397,7 @@ async function saveFixedRow(row) {
   if (res.success) {
     await loadMonthData();
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1514,7 +1515,7 @@ async function submitCloseMonth() {
   if (res.success) {
     showCloseModal.value = false;
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1533,7 +1534,7 @@ async function submitReopenMonth() {
   if (res.success) {
     showReopenModal.value = false;
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1554,18 +1555,18 @@ function openQuickPayFromClosing(emp) {
 
 async function submitQuickPayFromClosing() {
   if (!quickPayForm.value.amount || quickPayForm.value.amount <= 0) {
-    alert("يرجى إدخال مبلغ الراتب بشكل صحيح.");
+    notifyApp("يرجى إدخال مبلغ الراتب بشكل صحيح.");
     return;
   }
   quickPayLoading.value = true;
   const res = await hrStore.quickPayEmployee(quickPayForm.value);
   quickPayLoading.value = false;
   if (res.success) {
-    alert(res.message);
+    notifyApp(res.message);
     showQuickPayModal.value = false;
     await closingStore.fetchPreview(selectedMonth.value, selectedYear.value);
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 

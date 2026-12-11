@@ -996,6 +996,7 @@
 </template>
 
 <script setup>
+import { notifyApp } from "../utilities/appFeedback";
 import { ref, computed, onMounted } from "vue";
 import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
 import apiClient from "@/utilities/apiClient";
@@ -1126,12 +1127,12 @@ async function submitOpeningBalance() {
   try {
     const res = await apiClient.post("/api/Finance/opening-balance", openingForm.value);
     if (res?.data?.isDone) {
-      alert(res.data.returnMessage);
+      notifyApp(res.data.returnMessage);
       showOpeningBalanceModal.value = false;
       await Promise.all([financeStore.fetchAccounts(), financeStore.fetchTransactions()]);
     }
   } catch (err) {
-    alert(err?.response?.data?.returnMessage || "فشل تسجيل الرصيد الافتتاحي");
+    notifyApp(err?.response?.data?.returnMessage || "فشل تسجيل الرصيد الافتتاحي");
   } finally {
     submittingOpening.value = false;
   }
@@ -1298,10 +1299,10 @@ async function submitClosing() {
   });
 
   if (res.success) {
-    alert(res.message);
+    notifyApp(res.message);
     await fetchClosingCalc();
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1321,7 +1322,7 @@ async function submitTransfer() {
     showTransferModal.value = false;
     await financeStore.fetchTransactions();
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1348,7 +1349,7 @@ function openDepositModal(acc = null) {
 
 async function submitDeposit() {
   if (!depositForm.value.accountId || !depositForm.value.amount || depositForm.value.amount <= 0) {
-    alert("يرجى اختيار الحساب وإدخال مبلغ أكبر من صفر.");
+    notifyApp("يرجى اختيار الحساب وإدخال مبلغ أكبر من صفر.");
     return;
   }
   const res = await financeStore.depositToAccount(depositForm.value.accountId, {
@@ -1360,7 +1361,7 @@ async function submitDeposit() {
     showDepositModal.value = false;
     await fetchClosingCalc();
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1370,7 +1371,7 @@ async function submitAddAccount() {
     showAddAccountModal.value = false;
     await financeStore.fetchTransactions();
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1398,7 +1399,7 @@ async function submitEditAccount() {
   if (res.success) {
     showEditAccountModal.value = false;
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1414,7 +1415,7 @@ async function confirmDeleteAccount() {
     showDeleteAccountModal.value = false;
     accountToDelete.value = null;
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 </script>

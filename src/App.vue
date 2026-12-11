@@ -1,10 +1,18 @@
 <script setup>
-import { ref, onErrorCaptured } from "vue";
+import { ref, onErrorCaptured, onMounted, onUnmounted } from "vue";
 import { useQuizGradesStrikeToastBridge } from "@/stores/quizGradesStrikeToastBridge";
+import { useToast } from "primevue/usetoast";
 
 const { locale } = useI18n();
 const strikeToastBridge = useQuizGradesStrikeToastBridge();
+const appToast = useToast();
 const routeError = ref(null);
+function onAppToast(event) {
+    const payload = event.detail || {};
+    appToast.add(payload);
+}
+onMounted(() => window.addEventListener("ohda:toast", onAppToast));
+onUnmounted(() => window.removeEventListener("ohda:toast", onAppToast));
 
 onErrorCaptured((err, instance, info) => {
     console.error("[App Error Boundary]", err, info);

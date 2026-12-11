@@ -109,6 +109,15 @@
           <Wallet class="w-4 h-4" />
           <span>مسير الرواتب الشهرية</span>
         </button>
+
+        <button
+          @click="activeView = 'leaves'; loadLeaveRequests()"
+          class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2"
+          :class="activeView === 'leaves' ? 'bg-brand-accent text-brand-dark shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'"
+        >
+          <CalendarCheck class="w-4 h-4" />
+          <span>الإجازات</span>
+        </button>
       </div>
 
       <!-- Extra Toolbar for specific view -->
@@ -274,9 +283,9 @@
               <td class="p-3.5 text-center whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1">
                   <button
-                    @click="openQuickPayModal(emp)"
+                    @click="openLoanModal(emp)"
                     class="p-1.5 text-emerald-600 hover:bg-emerald-500/10 rounded-lg transition-colors cursor-pointer"
-                    title="صرف الراتب السريع"
+                    title="صرف سلفة للموظف"
                   >
                     <Banknote class="w-4 h-4" />
                   </button>
@@ -324,6 +333,8 @@
               <th class="p-3.5 text-center">حالة الحضور</th>
               <th class="p-3.5 text-start">وقت الحضور</th>
               <th class="p-3.5 text-start">وقت الانصراف</th>
+              <th class="p-3.5 text-center">التأخير / المغادرة المبكرة</th>
+              <th class="p-3.5 text-center">ساعات العمل / الإضافي</th>
               <th class="p-3.5 text-start">ملاحظات</th>
             </tr>
           </thead>
@@ -381,6 +392,17 @@
                   :disabled="record.status === 2 || record.status === 4"
                   class="p-1 rounded-lg border border-brand-gray/20 dark:border-white/10 bg-transparent text-xs font-mono disabled:opacity-40"
                 />
+              </td>
+
+              <td class="p-3.5 text-center font-mono text-[10px]">
+                <span class="text-amber-600">{{ record.lateMinutes || 0 }} د</span>
+                <span class="mx-1 text-slate-400">/</span>
+                <span class="text-red-500">{{ record.earlyLeaveMinutes || 0 }} د</span>
+              </td>
+
+              <td class="p-3.5 text-center font-mono text-[10px]">
+                {{ Number(record.workedHours || 0).toFixed(2) }} س
+                <span class="text-emerald-600">(+{{ Number(record.overtimeHours || 0).toFixed(2) }})</span>
               </td>
 
               <!-- Notes & Reasons -->
@@ -543,13 +565,16 @@
                     : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'"
                 >
                   <component :is="p.isPaid ? CheckCircle2 : Clock" class="w-3 h-3" />
-                  {{ p.isPaid ? `تم الصرف (${p.paymentMethodName})` : 'قيد الانتظار' }}
+                  {{ p.isPaid ? `مدفوع ${formatCurrency(p.paidAmount || p.netSalary)} (${p.paymentMethodName})` : (p.paidAmount > 0 ? `مدفوع جزئياً ${formatCurrency(p.paidAmount)} — متبقي ${formatCurrency(p.netSalary - p.paidAmount)}` : 'قيد الانتظار') }}
                 </span>
               </td>
 
               <!-- Actions -->
               <td class="p-3.5 text-center whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1.5">
+                  <button @click="openLoanModal({ id: p.employeeId, name: p.employeeName })" class="p-1.5 text-emerald-600 hover:bg-emerald-500/10 rounded-lg" title="صرف سلفة">
+                    <Banknote class="w-4 h-4" />
+                  </button>
                   <button
                     @click="openJobCardsModal({ id: p.employeeId, name: p.employeeName, jobTitle: p.jobTitle, baseSalary: p.baseSalary })"
                     class="p-1.5 text-purple-600 hover:bg-purple-500/10 rounded-lg transition-colors cursor-pointer"
@@ -559,7 +584,6 @@
                   </button>
 
                   <button
-                    v-if="!p.isPaid"
                     @click="openEditPayrollModal(p)"
                     class="p-1.5 text-blue-500 hover:bg-blue-500/10 rounded-lg transition-colors cursor-pointer"
                     title="تعديل الحوافز والخصومات"
@@ -585,6 +609,27 @@
           </tbody>
         </table>
       </div>
+    </div>
+
+    <div v-else-if="activeView === 'leaves'" class="space-y-4 bg-brand-white dark:bg-white/5 p-5 rounded-2xl border border-brand-gray/10 shadow-sm">
+      <h2 class="font-bold text-base">طلبات إجازات الموظفين</h2>
+      <form @submit.prevent="submitLeaveRequest" novalidate class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end p-4 rounded-xl bg-brand-light/60 dark:bg-white/5 border border-brand-gray/10">
+        <label class="text-xs">الموظف
+          <SearchableDropdown v-model="leaveForm.employeeId" :options="hrStore.employees" value-key="id" label-key="name" placeholder="اختر الموظف" search-placeholder="ابحث عن موظف..." :allow-clear="false" />
+        </label>
+        <label class="text-xs">من<input v-model="leaveForm.fromDate" type="date" required class="mt-1 w-full p-2 rounded-lg border bg-transparent" /></label>
+        <label class="text-xs">إلى<input v-model="leaveForm.toDate" type="date" required class="mt-1 w-full p-2 rounded-lg border bg-transparent" /></label>
+        <label class="text-xs">السبب<input v-model="leaveForm.reason" class="mt-1 w-full p-2 rounded-lg border bg-transparent" /></label>
+        <Button type="submit" label="تسجيل الطلب" :disabled="!leaveForm.employeeId || hrStore.loading" class="!bg-emerald-600 !text-white !rounded-lg" />
+      </form>
+      <OhdaDataTable :columns="leaveColumns" :items="hrStore.leaveRequests" :loading="hrStore.loading" empty-title="لا توجد طلبات إجازة" empty-message="ستظهر الطلبات هنا عند تسجيلها.">
+        <template #period="{ data }">{{ formatDate(data.fromDate) }} – {{ formatDate(data.toDate) }}</template>
+        <template #decision="{ data }">
+          <template v-if="data.status === 'Pending'"><button @click="decideLeave(data.id, true)" class="text-emerald-600 font-bold me-3">اعتماد</button><button @click="decideLeave(data.id, false)" class="text-red-600 font-bold">رفض</button></template>
+          <span v-else-if="data.status !== 'Approved'">{{ data.decidedBy || '—' }}</span>
+          <div v-else class="flex items-center justify-center gap-2"><input v-model="leaveReturnDates[data.id]" type="date" :min="data.fromDate.split('T')[0]" :max="data.toDate.split('T')[0]" class="w-32 rounded-lg border border-brand-gray/20 bg-transparent px-2 py-1" /><button @click="returnEarly(data)" class="text-amber-600 font-bold whitespace-nowrap">عودة مبكرة</button></div>
+        </template>
+      </OhdaDataTable>
     </div>
 
     <!-- 1. Modal: Add/Edit Employee using OhdaModal -->
@@ -707,7 +752,7 @@
               type="number"
               v-model.number="employeeForm.baseSalary"
               min="0"
-              step="50"
+              step="0.01"
               required
               class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white font-mono font-bold focus:border-brand-accent transition-all"
             />
@@ -725,6 +770,11 @@
               class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white font-mono focus:border-brand-accent transition-all"
             />
           </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="block font-semibold mb-1">أيام الإجازة المدفوعة سنويًا</label>
+          <input type="number" v-model.number="employeeForm.annualPaidLeaveDays" min="0" max="365" step="1" class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent" />
         </div>
 
         <!-- National ID & Hire Date -->
@@ -831,7 +881,7 @@
               type="number"
               v-model.number="payrollForm.bonusAmount"
               min="0"
-              step="50"
+              step="0.01"
               class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-emerald-600 font-mono font-bold focus:border-brand-accent transition-all"
             />
           </div>
@@ -842,7 +892,7 @@
               type="number"
               v-model.number="payrollForm.commissionAmount"
               min="0"
-              step="50"
+              step="0.01"
               class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-blue-600 font-mono font-bold focus:border-brand-accent transition-all"
             />
           </div>
@@ -855,18 +905,18 @@
               type="number"
               v-model.number="payrollForm.deductionsAmount"
               min="0"
-              step="50"
+              step="0.01"
               class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-red-500 font-mono font-bold focus:border-brand-accent transition-all"
             />
           </div>
 
           <div>
-            <label class="block font-semibold mb-1">سلفيات مستقطعة (-)</label>
+            <label class="block font-semibold mb-1">قسط السلفة المستقطع (-)</label>
             <input
               type="number"
               v-model.number="payrollForm.advancesAmount"
               min="0"
-              step="50"
+              step="0.01"
               class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-red-500 font-mono font-bold focus:border-brand-accent transition-all"
             />
           </div>
@@ -939,8 +989,8 @@
           <input
             type="number"
             v-model.number="payForm.amount"
-            min="1"
-            step="50"
+            min="0"
+            step="0.01"
             required
             class="w-full text-sm p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-emerald-600 dark:text-emerald-400 font-mono font-bold"
           />
@@ -1098,7 +1148,7 @@
             type="number"
             v-model.number="quickPayForm.amount"
             min="1"
-            step="50"
+            step="0.01"
             required
             class="w-full text-sm p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-emerald-600 dark:text-emerald-400 font-mono font-bold"
           />
@@ -1149,6 +1199,38 @@
           <Banknote class="w-4 h-4" />
           <span>{{ quickPayLoading ? 'جاري الصرف...' : 'تأكيد الصرف وتسجيل المصروف' }}</span>
         </button>
+      </template>
+    </OhdaModal>
+
+    <OhdaModal :visible="showLoanModal" @close="showLoanModal = false" title="صرف سلفة موظف" description="تُسجل السلفة كذمة على الموظف وتُخصم من حساب الخزينة أو إنستاباي" :icon="Banknote" max-width="max-w-md">
+      <form id="employeeLoanForm" @submit.prevent="submitEmployeeLoan" novalidate class="space-y-4 text-xs">
+        <p class="rounded-xl bg-emerald-500/10 p-3 font-bold">الموظف: {{ loanEmployee?.name }}</p>
+        <div v-for="loan in employeeLoans" :key="loan.id" class="rounded-xl border border-brand-gray/20 p-3">
+          <div class="flex justify-between font-bold"><span>سلفة {{ formatCurrency(loan.amount) }}</span><span>المتبقي {{ formatCurrency(loan.remainingBalance) }}</span></div>
+          <div class="mt-1 text-[10px] text-slate-500">القسط المقترح {{ formatCurrency(loan.monthlyInstallment) }} · {{ loan.status }}</div>
+          <div v-if="loan.status === 'Active'" class="mt-3 flex gap-2">
+            <input v-model.number="loanRepaymentAmount" type="number" min="0.01" :max="loan.remainingBalance" step="0.01" :placeholder="`مبلغ السداد (حتى ${loan.remainingBalance})`" class="min-w-0 flex-1 rounded-lg border border-brand-gray/20 bg-transparent p-2" />
+            <button type="button" @click="submitLoanRepayment(loan)" class="rounded-lg bg-blue-600 px-3 font-bold text-white">سداد</button>
+          </div>
+          <p v-for="part in loan.installments" :key="`${loan.id}-${part.installmentDate}-${part.type}`" class="mt-2 text-[10px] text-slate-500">{{ part.type }}: {{ formatCurrency(part.amount) }} · {{ formatDate(part.installmentDate) }}</p>
+        </div>
+        <label class="block">مبلغ السلفة
+          <input v-model.number="loanForm.amount" @input="suggestLoanInstallment" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded-xl border border-brand-gray/20 bg-transparent p-2.5" />
+        </label>
+        <label class="block">القسط الشهري المقترح
+          <input v-model.number="loanForm.monthlyInstallment" @input="loanInstallmentEdited = true" type="number" min="0.01" :max="loanForm.amount" step="0.01" required class="mt-1 w-full rounded-xl border border-brand-gray/20 bg-transparent p-2.5" />
+          <small class="mt-1 block text-[10px] text-slate-500">يُقترح القسط على 6 أشهر؛ يمكنك تعديله بما لا يتجاوز مبلغ السلفة.</small>
+        </label>
+        <label class="block">طريقة الصرف
+          <select v-model.number="loanForm.paymentMethod" class="mt-1 w-full rounded-xl border border-brand-gray/20 bg-transparent p-2.5"><option :value="1">نقداً</option><option :value="3">إنستاباي</option></select>
+        </label>
+        <label class="block">سبب السلفة
+          <input v-model="loanForm.reason" class="mt-1 w-full rounded-xl border border-brand-gray/20 bg-transparent p-2.5" />
+        </label>
+      </form>
+      <template #footer>
+        <button type="button" @click="showLoanModal = false" class="px-4 py-2 text-xs">إلغاء</button>
+        <button type="submit" form="employeeLoanForm" :disabled="loanSubmitting" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{{ loanSubmitting ? 'جارٍ التسجيل...' : 'تأكيد صرف السلفة' }}</button>
       </template>
     </OhdaModal>
 
@@ -1274,12 +1356,16 @@
 </template>
 
 <script setup>
+import { notifyApp } from "../utilities/appFeedback";
 import { ref, computed, onMounted } from "vue";
 import { useOhdaHRStore } from "../stores/useOhdaHRStore";
+import { apiGet, apiPost } from "@/utilities/fetchApi";
 import { useOhdaUserPermissionStore } from "../stores/useOhdaUserPermissionStore";
 import { useOhdaLookupStore } from "../stores/useOhdaLookupStore";
 import { filterPhone, filterNationalId, isValidPhone, isValidNationalIdNumber, allowOnlyNumbers } from "@/utilities/validations";
 import OhdaModal from "../components/OhdaModal.vue";
+import OhdaDataTable from "../components/OhdaDataTable.vue";
+import SearchableDropdown from "@/components/SearchableDropdown.vue";
 import MultiPaymentMethodSelector from "../components/MultiPaymentMethodSelector.vue";
 import ExcelImportModal from "../components/ExcelImportModal.vue";
 import LoadingSkeleton from "@/components/LoadingSkeleton.vue";
@@ -1316,6 +1402,14 @@ const employeeSearch = ref("");
 
 const todayStr = new Date().toISOString().split("T")[0];
 const attendanceDate = ref(todayStr);
+const leaveForm = ref({ employeeId: null, fromDate: todayStr, toDate: todayStr, reason: "" });
+const leaveReturnDates = ref({});
+const leaveColumns = [
+  { field: "employeeName", header: "الموظف", width: "20%" },
+  { field: "period", header: "الفترة", width: "25%" },
+  { field: "status", header: "الحالة", width: "15%" },
+  { field: "decision", header: "الإجراء", align: "center", width: "25%" }
+];
 
 const now = new Date();
 const payrollMonth = ref(now.getMonth() + 1);
@@ -1335,6 +1429,14 @@ const isSalarySplitValid = ref(true);
 const isQuickSalarySplitValid = ref(true);
 
 const showQuickPayModal = ref(false);
+const showLoanModal = ref(false);
+const loanEmployee = ref(null);
+const employeeLoans = ref([]);
+const loanRepaymentAmount = ref(0);
+const loanSubmitting = ref(false);
+const loanForm = ref({ amount: 0, monthlyInstallment: 0, paymentMethod: 1, reason: "" });
+const loanInstallmentEdited = ref(false);
+const isLoanFormValid = computed(() => Number(loanForm.value.amount) > 0 && Number(loanForm.value.monthlyInstallment) > 0 && Number(loanForm.value.monthlyInstallment) <= Number(loanForm.value.amount));
 const quickPayEmp = ref(null);
 const quickPayForm = ref({
   employeeId: 0,
@@ -1397,6 +1499,7 @@ const employeeForm = ref({
   salaryType: 1,
   baseSalary: 5000,
   commissionRate: 0,
+  annualPaidLeaveDays: 21,
   nationalId: "",
   hireDate: todayStr,
   isActive: true,
@@ -1422,6 +1525,32 @@ const payForm = ref({
   paymentDate: todayStr,
   notes: ""
 });
+
+async function loadLeaveRequests() {
+  await hrStore.fetchEmployees(true);
+  await hrStore.fetchLeaveRequests();
+}
+
+async function submitLeaveRequest() {
+  const result = await hrStore.createLeaveRequest(leaveForm.value.employeeId, {
+    fromDate: leaveForm.value.fromDate, toDate: leaveForm.value.toDate,
+    reason: leaveForm.value.reason
+  });
+  notifyApp(result.message || (result.success ? "تم تسجيل طلب الإجازة" : "تعذر تسجيل طلب الإجازة"), result.success ? "success" : "error");
+  if (result.success) leaveForm.value.reason = "";
+}
+
+async function decideLeave(id, approve) {
+  const result = await hrStore.decideLeaveRequest(id, approve);
+  notifyApp(result.message || "تعذر تحديث طلب الإجازة", result.success ? "success" : "error");
+}
+
+async function returnEarly(leave) {
+  const returnDate = leaveReturnDates.value[leave.id];
+  if (!returnDate) { notifyApp("اختر تاريخ العودة أولًا.", "warn"); return; }
+  const result = await hrStore.returnFromLeave(leave.id, returnDate);
+  notifyApp(result.message || "تعذر تسجيل العودة للعمل", result.success ? "success" : "error");
+}
 
 onMounted(async () => {
   await Promise.all([
@@ -1489,13 +1618,14 @@ async function saveAttendance() {
 
   const res = await hrStore.saveAttendanceBatch(payload);
   if (res.success) {
+    await loadAttendance();
     attendanceSuccessMsg.value = "تم حفظ كشف الحضور والانصراف بنجاح ✓";
     if (attendanceTimer) clearTimeout(attendanceTimer);
     attendanceTimer = setTimeout(() => {
       attendanceSuccessMsg.value = "";
     }, 4000);
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1506,7 +1636,7 @@ async function loadPayroll() {
 async function generatePayrollForMonth() {
   const res = await hrStore.generatePayroll(payrollMonth.value, payrollYear.value);
   if (!res.success) {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1519,6 +1649,7 @@ function openAddEmployeeModal() {
     salaryType: 1,
     baseSalary: 5000,
     commissionRate: 0,
+    annualPaidLeaveDays: 21,
     nationalId: "",
     hireDate: todayStr,
     isActive: true,
@@ -1539,6 +1670,7 @@ function openEditEmployeeModal(emp) {
     salaryType: emp.salaryType || 1,
     baseSalary: emp.baseSalary,
     commissionRate: emp.commissionRate,
+    annualPaidLeaveDays: emp.annualPaidLeaveDays ?? 21,
     nationalId: emp.nationalId || "",
     hireDate: emp.hireDate ? emp.hireDate.split("T")[0] : todayStr,
     isActive: emp.isActive,
@@ -1557,11 +1689,11 @@ function openEditEmployeeModal(emp) {
 
 async function submitEmployee() {
   if (employeeForm.value.phone && !isValidPhone(employeeForm.value.phone)) {
-    alert("رقم الهاتف غير صالح. يجب أن يتكون من 7 إلى 15 رقماً.");
+    notifyApp("رقم الهاتف غير صالح. يجب أن يتكون من 7 إلى 15 رقماً.");
     return;
   }
   if (employeeForm.value.nationalId && !isValidNationalIdNumber(employeeForm.value.nationalId)) {
-    alert("الرقم القومي غير صالح. يجب أن يتكون من 14 رقماً بالضبط وبدون حروف أو رموز.");
+    notifyApp("الرقم القومي غير صالح. يجب أن يتكون من 14 رقماً بالضبط وبدون حروف أو رموز.");
     return;
   }
   if (selectedJobTitlePreset.value === "أخرى..." && customJobTitle.value) {
@@ -1573,7 +1705,7 @@ async function submitEmployee() {
     if (res.success) {
       showEmployeeModal.value = false;
     } else {
-      alert(res.message);
+      notifyApp(res.message);
     }
   } else {
     const res = await hrStore.createEmployee(employeeForm.value);
@@ -1581,7 +1713,7 @@ async function submitEmployee() {
       showEmployeeModal.value = false;
       await loadAttendance();
     } else {
-      alert(res.message);
+      notifyApp(res.message);
     }
   }
 }
@@ -1597,7 +1729,7 @@ async function executeDeleteEmployee() {
   showDeleteModal.value = false;
   employeeToDelete.value = null;
   if (!res.success) {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1625,6 +1757,10 @@ const calculatedPayrollNet = computed(() => {
 
 async function submitPayrollItem() {
   if (!selectedPayroll.value) return;
+  if (calculatedPayrollNet.value < 0) {
+    notifyApp("لا يمكن حفظ راتب بصافي سالب. قلل الخصومات أو قسط السلفة.", "warn");
+    return;
+  }
   const res = await hrStore.updatePayrollItem(selectedPayroll.value.id, {
     ...selectedPayroll.value,
     ...payrollForm.value
@@ -1634,14 +1770,15 @@ async function submitPayrollItem() {
     showEditPayrollModal.value = false;
     await loadPayroll();
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
 function openPayModal(p) {
   selectedPayroll.value = p;
-  const initialAmount = (p.netSalary && p.netSalary > 0)
-    ? p.netSalary
+  const remainingDue = Math.max(0, (Number(p.netSalary) || 0) - (Number(p.paidAmount) || 0));
+  const initialAmount = (remainingDue > 0)
+    ? remainingDue
     : (p.baseSalary && p.baseSalary > 0 ? p.baseSalary : (p.dailyRate || 300));
   payForm.value = {
     payrollId: p.id,
@@ -1656,7 +1793,7 @@ function openPayModal(p) {
 
 async function submitPaySalary() {
   if (!isSalarySplitValid.value) {
-    alert("توزيع مبالغ طرق الدفع غير مطابق لإجمالي صافي الراتب.");
+    notifyApp("توزيع مبالغ طرق الدفع غير مطابق لإجمالي صافي الراتب.");
     return;
   }
   const payload = {
@@ -1666,9 +1803,10 @@ async function submitPaySalary() {
   const res = await hrStore.paySalary(payload);
   if (res.success) {
     showPayModal.value = false;
+    notifyApp(res.message || "تم تسجيل دفعة الراتب.", "success");
     await loadPayroll();
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1688,13 +1826,64 @@ function openQuickPayModal(emp) {
   showQuickPayModal.value = true;
 }
 
+async function openLoanModal(employee) {
+  loanEmployee.value = employee;
+  loanForm.value = { amount: 0, monthlyInstallment: 0, paymentMethod: 1, reason: "" };
+  loanInstallmentEdited.value = false;
+  employeeLoans.value = [];
+  showLoanModal.value = true;
+  try {
+    const result = await apiGet(`/api/Employee/${employee.id}/loans`);
+    employeeLoans.value = result?.data?.objects || [];
+  } catch { employeeLoans.value = []; }
+}
+
+function suggestLoanInstallment() {
+  if (loanInstallmentEdited.value) return;
+  const amount = Number(loanForm.value.amount) || 0;
+  loanForm.value.monthlyInstallment = amount > 0 ? Math.min(amount, Math.round((amount / 6) * 100) / 100) : 0;
+}
+
+async function submitLoanRepayment(loan) {
+  if (!loanRepaymentAmount.value || loanRepaymentAmount.value <= 0 || loanRepaymentAmount.value > loan.remainingBalance) {
+    notifyApp("مبلغ السداد يجب ألا يتجاوز الرصيد المتبقي.", "warn");
+    return;
+  }
+  try {
+    const result = await apiPost(`/api/Employee/loans/${loan.id}/repay`, { amount: loanRepaymentAmount.value, paymentMethod: loanForm.value.paymentMethod, notes: "سداد من ملف الموظف" });
+    if (result?.data?.isDone) {
+      notifyApp(result.data.returnMessage, "success");
+      loanRepaymentAmount.value = 0;
+      const refreshed = await apiGet(`/api/Employee/${loanEmployee.value.id}/loans`);
+      employeeLoans.value = refreshed?.data?.objects || [];
+    } else notifyApp(result?.data?.returnMessage || "تعذر تسجيل السداد.", "error");
+  } catch (error) { notifyApp(error?.response?.data?.returnMessage || "تعذر تسجيل السداد.", "error"); }
+}
+
+async function submitEmployeeLoan() {
+  if (!loanEmployee.value || loanForm.value.amount <= 0 || loanForm.value.monthlyInstallment <= 0 || loanForm.value.monthlyInstallment > loanForm.value.amount) {
+    notifyApp("تحقق من مبلغ السلفة والقسط الشهري.", "warn");
+    return;
+  }
+  loanSubmitting.value = true;
+  try {
+    const result = await apiPost(`/api/Employee/${loanEmployee.value.id}/loans`, loanForm.value);
+    if (result?.data?.isDone) {
+      notifyApp(result.data.returnMessage || "تم صرف السلفة بنجاح.", "success");
+      showLoanModal.value = false;
+    } else notifyApp(result?.data?.returnMessage || "تعذر صرف السلفة.", "error");
+  } catch (error) {
+    notifyApp(error?.response?.data?.returnMessage || "تعذر صرف السلفة.", "error");
+  } finally { loanSubmitting.value = false; }
+}
+
 async function submitQuickPay() {
   if (!quickPayForm.value.amount || quickPayForm.value.amount <= 0) {
-    alert("يرجى إدخال مبلغ الراتب بشكل صحيح.");
+    notifyApp("يرجى إدخال مبلغ الراتب بشكل صحيح.");
     return;
   }
   if (!isQuickSalarySplitValid.value) {
-    alert("توزيع مبالغ طرق الدفع غير مطابق لمبلغ الراتب المطلوب صرفه.");
+    notifyApp("توزيع مبالغ طرق الدفع غير مطابق لمبلغ الراتب المطلوب صرفه.");
     return;
   }
   quickPayLoading.value = true;
@@ -1705,14 +1894,14 @@ async function submitQuickPay() {
   const res = await hrStore.quickPayEmployee(payload);
   quickPayLoading.value = false;
   if (res.success) {
-    alert(res.message);
+    notifyApp(res.message, "success");
     showQuickPayModal.value = false;
     await hrStore.fetchEmployees();
     if (activeView.value === "payroll") {
       await loadPayroll();
     }
   } else {
-    alert(res.message);
+    notifyApp(res.message);
   }
 }
 
@@ -1725,7 +1914,7 @@ async function openJobCardsModal(emp) {
   if (res.success) {
     jobCardsData.value = res.data;
   } else {
-    alert(res.message || "تعذر جلب ملف أوامر الشغل");
+    notifyApp(res.message || "تعذر جلب ملف أوامر الشغل");
   }
   loadingJobCards.value = false;
 }

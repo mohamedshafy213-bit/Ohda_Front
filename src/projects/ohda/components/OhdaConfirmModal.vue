@@ -15,6 +15,8 @@
         </p>
       </div>
 
+      <textarea v-if="confirmStore.promptMode" v-model="confirmStore.promptValue" :placeholder="confirmStore.promptPlaceholder" rows="3" class="w-full rounded-xl border border-brand-gray/20 bg-transparent p-3 text-sm text-start" dir="rtl" />
+
       <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-brand-gray/10">
         <button
           type="button"
