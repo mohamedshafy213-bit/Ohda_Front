@@ -706,8 +706,8 @@
     </div>
 
     <!-- MODAL 1: CREATE EXIT REQUEST (Preserved with all features) -->
-    <Dialog v-model:visible="showCreateModal" modal :header="$t('ohda.exitRequests.createRequest')" class="!bg-brand-white !border-brand-gray/15 max-w-4xl w-full !text-brand-dark" @hide="stopScanner">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs" @keydown.enter.prevent="">
+    <Dialog v-model:visible="showCreateModal" modal :header="$t('ohda.exitRequests.createRequest')" class="!bg-brand-white !border-brand-gray/15 max-w-3xl w-full !text-brand-dark" @hide="stopScanner">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-sm" @keydown.enter.prevent="">
         <!-- Left Column: Form & Items Table -->
         <div class="lg:col-span-8 space-y-4">
           <div class="bg-brand-light p-4 rounded-xl border border-brand-gray/10">

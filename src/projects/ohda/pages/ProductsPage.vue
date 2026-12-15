@@ -654,30 +654,30 @@
       v-model:visible="showImportModal"
       modal
       :header="$t('ohda.products.importTitle')"
-      class="max-w-md w-full !bg-brand-white dark:!bg-brand-dark !border-brand-gray/15 !text-brand-dark dark:!text-white rounded-3xl overflow-hidden shadow-2xl"
+      class="max-w-lg w-full !bg-brand-white dark:!bg-brand-dark !border-brand-gray/15 !text-brand-dark dark:!text-white rounded-3xl overflow-hidden shadow-2xl"
     >
-      <div class="space-y-4 text-xs">
-        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 text-amber-800 dark:text-amber-300 text-[11px] leading-relaxed">
-          <span class="font-bold block mb-1">تعليمات نموذج الاستيراد:</span>
-          الحقول التي بجانبها علامة (*) إلزامية في الشيت (اسم الصنف، رمز الصنف SKU، الباركود، التصنيف). باقي الحقول اختيارية.
+      <div class="space-y-4 text-sm">
+        <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 text-amber-900 dark:text-amber-200 text-xs leading-relaxed">
+          <span class="font-bold block mb-1 text-sm">تعليمات نموذج الاستيراد المبسط:</span>
+          يحتوي الملف على 3 أعمدة فقط: <strong>اسم الصنف</strong>، <strong>رقم أو اسم التصنيف</strong>، و<strong>الرقم المسلسل (S/N)</strong>. ستجد أرقام التصنيفات في التبويب الثاني داخل ملف الإكسيل، ويمكنك تعديل أي بيانات لاحقاً بعد الرفع.
         </div>
 
-        <div class="border-2 border-dashed border-brand-gray/30 hover:border-brand-accent rounded-2xl p-8 text-center bg-brand-light dark:bg-white/5 transition-colors">
+        <div class="border-2 border-dashed border-brand-gray/30 hover:border-brand-accent rounded-2xl p-7 text-center bg-brand-light dark:bg-white/5 transition-colors">
           <FileSpreadsheet class="w-12 h-12 text-brand-accent mx-auto mb-3" />
-          <p class="text-xs font-semibold text-brand-dark dark:text-white mb-1">
+          <p class="text-sm font-bold text-brand-dark dark:text-white mb-1">
             {{ $t('ohda.products.dragExcel') }}
           </p>
-          <span class="text-[11px] text-brand-gray dark:text-slate-400 block mb-4">.xlsx, .csv</span>
+          <span class="text-xs text-brand-gray dark:text-slate-400 block mb-4">.xlsx, .xls, .csv</span>
           <input type="file" accept=".xlsx, .xls, .csv" class="hidden" id="excelInput" @change="handleFileUpload" />
-          <label for="excelInput" class="px-4 py-2 bg-brand-soft text-brand-accent border border-brand-accent/30 rounded-xl text-xs font-semibold cursor-pointer inline-block">
+          <label for="excelInput" class="px-5 py-2.5 bg-brand-soft text-brand-accent border border-brand-accent/30 rounded-xl text-sm font-bold cursor-pointer inline-block">
             {{ $t('ohda.inventory.browseFiles') }}
           </label>
         </div>
 
-        <div class="flex items-center justify-between pt-3 text-xs border-t border-brand-gray/10 dark:border-white/10">
-          <Button @click="downloadTemplate" class="!bg-transparent !text-brand-accent hover:!underline flex items-center gap-1.5 cursor-pointer">
-            <Download class="w-3.5 h-3.5" />
-            <span>تحميل نموذج Excel فارغ (*)</span>
+        <div class="flex items-center justify-between pt-3 text-sm border-t border-brand-gray/10 dark:border-white/10">
+          <Button @click="downloadTemplate" class="!bg-transparent !text-brand-accent hover:!underline flex items-center gap-1.5 cursor-pointer font-bold">
+            <Download class="w-4 h-4" />
+            <span>تحميل نموذج Excel المبسط</span>
           </Button>
           <SecondaryButton @click="showImportModal = false">
             {{ $t('ohda.common.close') }}

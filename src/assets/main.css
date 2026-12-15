@@ -211,12 +211,13 @@ html[dir="rtl"] *:not(.pi):not(.pi *) {
     position: relative !important;
     background-color: #FFFFFF !important;
     color: #101828 !important;
-    border-radius: 1.5rem !important;
+    border-radius: 1.25rem !important;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35) !important;
-    border: 1px solid rgba(102, 112, 133, 0.15) !important;
+    border: 1px solid rgba(102, 112, 133, 0.18) !important;
     display: flex !important;
     flex-direction: column !important;
-    max-height: 90vh !important;
+    max-width: min(92vw, 760px) !important;
+    max-height: 88vh !important;
     overflow: hidden !important;
     z-index: 1101 !important;
 }
@@ -225,17 +226,17 @@ html[dir="rtl"] *:not(.pi):not(.pi *) {
 .dark .p-dialog {
     background-color: #101828 !important;
     color: #FFFFFF !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 .p-dialog-header {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    padding: 1.25rem 1.5rem !important;
-    border-bottom: 1px solid rgba(102, 112, 133, 0.1) !important;
-    font-weight: 700 !important;
-    font-size: 0.95rem !important;
+    padding: 1rem 1.5rem !important;
+    border-bottom: 1px solid rgba(102, 112, 133, 0.12) !important;
+    font-weight: 800 !important;
+    font-size: 1.125rem !important;
     background-color: inherit !important;
 }
 
@@ -245,8 +246,15 @@ html[dir="rtl"] *:not(.pi):not(.pi *) {
 }
 
 .p-dialog-title {
-    font-weight: 700 !important;
-    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+    font-size: 1.125rem !important;
+    letter-spacing: -0.01em !important;
+    color: #0F172A !important;
+}
+
+:root[class="dark"] .p-dialog-title,
+.dark .p-dialog-title {
+    color: #F8FAFC !important;
 }
 
 .p-dialog-header-actions {
@@ -285,10 +293,31 @@ html[dir="rtl"] *:not(.pi):not(.pi *) {
 }
 
 .p-dialog-content {
-    padding: 1.5rem !important;
+    padding: 1.25rem 1.5rem !important;
     overflow-y: auto !important;
     flex-grow: 1 !important;
     background-color: inherit !important;
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+}
+
+.p-dialog-content label {
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    color: #1E293B !important;
+}
+
+:root[class="dark"] .p-dialog-content label,
+.dark .p-dialog-content label {
+    color: #E2E8F0 !important;
+}
+
+.p-dialog-content .p-inputtext,
+.p-dialog-content .p-select-label,
+.p-dialog-content .p-inputnumber-input,
+.p-dialog-content textarea {
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
 }
 
 .p-dialog-footer {
@@ -296,8 +325,8 @@ html[dir="rtl"] *:not(.pi):not(.pi *) {
     align-items: center !important;
     justify-content: flex-end !important;
     gap: 0.75rem !important;
-    padding: 1rem 1.5rem !important;
-    border-top: 1px solid rgba(102, 112, 133, 0.1) !important;
+    padding: 0.9rem 1.5rem !important;
+    border-top: 1px solid rgba(102, 112, 133, 0.12) !important;
     background-color: inherit !important;
 }
 

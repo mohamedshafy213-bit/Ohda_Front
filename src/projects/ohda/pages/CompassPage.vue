@@ -926,16 +926,16 @@
       :header="$t('ohda.compass.importModalTitle')"
       class="max-w-lg w-full"
     >
-      <div class="space-y-4 text-xs">
+      <div class="space-y-4 text-sm">
         <!-- Instructions / Feature Callout Card -->
         <div class="p-4 rounded-2xl bg-brand-soft/30 dark:bg-brand-accent/5 border border-brand-accent/20 space-y-2.5">
-          <div class="flex items-center gap-2 font-bold text-surface-900 dark:text-surface-100 text-xs">
+          <div class="flex items-center gap-2 font-bold text-surface-900 dark:text-surface-100 text-sm">
             <Sparkles class="w-4 h-4 text-brand-accent" />
             <span>نظام التأسيس والربط التلقائي بالبوصلة</span>
           </div>
-          <ul class="text-[11px] text-surface-600 dark:text-surface-300 space-y-1.5 list-disc list-inside">
+          <ul class="text-xs text-surface-700 dark:text-surface-200 space-y-1.5 list-disc list-inside leading-relaxed">
             <li>
-              <strong>دليل المفاتيح (Lookups):</strong> يحتوي ملف النموذج على شيتات فرعية توضح أرقام ومعرفات الفروع، التصنيفات، والأفرع.
+              <strong>دليل المفاتيح (Lookups):</strong> يحتوي ملف النموذج على شيتات فرعية توضح أرقام ومعرفات التصنيفات، الأقسام، والحالات.
             </li>
             <li>
               <strong>الإنشاء التلقائي:</strong> عند تسجيل أي صنف جديد غير مسجل، يقوم النظام بإنشائه تلقائياً في جدول المنتجات والمخزون.
@@ -945,15 +945,15 @@
             </li>
           </ul>
 
-          <div class="pt-1 flex items-center justify-between border-t border-brand-accent/15">
-            <span class="text-[10px] text-surface-500">ليس لديك النموذج المحدث؟</span>
+          <div class="pt-2 flex items-center justify-between border-t border-brand-accent/15">
+            <span class="text-xs text-surface-600 dark:text-surface-300">ليس لديك النموذج المحدث؟</span>
             <button
               type="button"
               @click="downloadTemplate"
-              class="text-[11px] font-bold text-brand-accent hover:underline flex items-center gap-1 cursor-pointer"
+              class="text-xs font-bold text-brand-accent hover:underline flex items-center gap-1.5 cursor-pointer"
             >
-              <Download class="w-3.5 h-3.5" />
-              تحميل نموذج الإكسيل الشامل
+              <Download class="w-4 h-4" />
+              تحميل نموذج الإكسيل المبسط
             </button>
           </div>
         </div>
@@ -965,16 +965,16 @@
           @click="triggerFileSelect"
         >
           <FileSpreadsheet class="w-11 h-11 text-brand-accent mx-auto mb-2" />
-          <p class="font-bold text-surface-800 dark:text-surface-200 mb-1">{{ $t('ohda.compass.dropZoneText') }}</p>
-          <span class="text-[10px] text-surface-500 dark:text-surface-400 block mb-3">{{ $t('ohda.compass.dropZoneHint') }}</span>
+          <p class="font-bold text-surface-800 dark:text-surface-200 text-sm mb-1">{{ $t('ohda.compass.dropZoneText') }}</p>
+          <span class="text-xs text-surface-500 dark:text-surface-400 block mb-3">{{ $t('ohda.compass.dropZoneHint') }}</span>
           <input type="file" ref="fileInput" accept=".xlsx, .xls" class="hidden" @change="onFileSelected" />
-          <button class="px-4 py-2 bg-brand-soft dark:bg-brand-accent/10 text-brand-accent border border-brand-accent/30 rounded-xl text-xs font-bold cursor-pointer hover:scale-102 transition-transform">
+          <button class="px-5 py-2.5 bg-brand-soft dark:bg-brand-accent/10 text-brand-accent border border-brand-accent/30 rounded-xl text-sm font-bold cursor-pointer hover:scale-102 transition-transform">
             {{ $t('ohda.compass.browseFiles') }}
           </button>
         </div>
 
         <div v-if="uploading" class="space-y-2">
-          <div class="flex justify-between text-surface-500 dark:text-surface-400">
+          <div class="flex justify-between text-xs text-surface-600 dark:text-surface-300">
             <span>{{ $t('ohda.compass.importingProgress') }}</span>
             <span class="font-bold text-brand-accent animate-pulse">جاري المعالجة...</span>
           </div>
