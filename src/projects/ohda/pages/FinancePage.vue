@@ -335,7 +335,7 @@
                   <Wallet class="w-4 h-4 text-emerald-600" />
                   <span>كاش الدرج والخزينة</span>
                 </span>
-                <span class="text-[10px] text-brand-gray font-mono">الافتتاحي: {{ formatCurrency(financeStore.activeDrawerSession?.openingCash || financeStore.activeDrawerSession?.openingBalance || 0) }}</span>
+                <span class="text-[10px] text-brand-gray font-mono">الافتتاحي: {{ formatCurrency(financeStore.activeDrawerSession?.openingCash ?? financeStore.activeDrawerSession?.openingBalance ?? 0) }}</span>
               </div>
               <div class="space-y-1 text-xs">
                 <div class="flex justify-between text-slate-500">

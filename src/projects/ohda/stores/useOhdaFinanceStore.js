@@ -287,7 +287,9 @@ export const useOhdaFinanceStore = defineStore("ohdaFinance", {
           const obj = res.data.singleObject;
           this.realLocalToday = obj.realLocalToday || this.realLocalToday;
           this.hasActiveDrawer = !!obj.hasActiveSession;
-          this.activeDrawerSession = obj.hasActiveSession ? obj.session : null;
+          this.activeDrawerSession = obj.hasActiveSession
+            ? { ...obj.session, details: obj.details || obj.Details || null }
+            : null;
           this.defaultDrawerAccount = {
             id: obj.defaultAccountId,
             name: obj.defaultAccountName,
