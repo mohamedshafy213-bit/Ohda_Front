@@ -283,7 +283,7 @@
         </div>
         <div v-if="openingNeedsReason">
           <label class="block font-semibold text-amber-700 dark:text-amber-300 mb-1.5">
-            سبب اختلاف رصيد الافتتاح عن إغلاق اليوم السابق <span class="text-red-500">*</span>
+            سبب اختلاف رصيد الافتتاح المعدود عن رصيد النظام (سيُسجل كعجز/زيادة عند الافتتاح) <span class="text-red-500">*</span>
           </label>
           <textarea
             v-model="openForm.openingDifferenceReason"
@@ -325,30 +325,7 @@
       max-width="max-w-xl"
     >
       <form @submit.prevent="submitCloseDrawer" id="closeDrawerForm" class="space-y-4 text-xs">
-        <section v-if="closingMovementGroups.length" class="rounded-2xl border border-brand-accent/25 bg-brand-accent/5 p-3.5 space-y-3">
-          <div>
-            <h3 class="font-bold text-brand-dark dark:text-white">تفصيل كامل للأموال الواردة والمنصرفة</h3>
-            <p class="mt-1 text-[10px] text-brand-gray">يشمل تحصيلات الفواتير والسلف وسداد الموردين والمرتجعات والإيداعات والتحويلات والمصروفات حسب كل حساب.</p>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-            <div v-for="group in closingMovementGroups" :key="group.name" class="rounded-xl border border-brand-gray/15 bg-white/70 dark:bg-black/10 p-3 space-y-2">
-              <h4 class="font-bold text-brand-dark dark:text-white">{{ group.name }}</h4>
-              <div class="space-y-1.5">
-                <div v-for="row in group.inflows" :key="`in-${row.key}`" class="flex justify-between gap-3 text-[10px]">
-                  <span class="text-emerald-700 dark:text-emerald-300">{{ row.label }} (+)</span>
-                  <strong class="font-mono text-emerald-700 dark:text-emerald-300">{{ formatCurrency(row.amount) }}</strong>
-                </div>
-                <div v-for="row in group.outflows" :key="`out-${row.key}`" class="flex justify-between gap-3 text-[10px]">
-                  <span class="text-rose-700 dark:text-rose-300">{{ row.label }} (-)</span>
-                  <strong class="font-mono text-rose-700 dark:text-rose-300">{{ formatCurrency(row.amount) }}</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-          <p v-if="activeLoanOutstanding !== null" class="border-t border-brand-gray/15 pt-2 text-[10px] text-brand-gray">
-            رصيد سلف الموظفين المتبقي (للعلم فقط، وليس حركة نقدية): <strong class="font-mono text-brand-dark dark:text-white">{{ formatCurrency(activeLoanOutstanding) }}</strong>
-          </p>
-        </section>
+        <DrawerMovementBreakdown :groups="closingMovementGroups" :loan-outstanding="activeLoanOutstanding" :notice="closingBreakdownNotice" />
 
         <!-- 3 Channel Actual Count Inputs with Real-time Variance -->
         <div class="space-y-3.5">
@@ -642,25 +619,7 @@
             </div>
           </div>
 
-          <section v-if="reportMovementGroups.length" class="rounded-xl border border-brand-accent/25 bg-brand-accent/5 p-3 space-y-3">
-            <h3 class="font-bold text-brand-dark dark:text-white">تفصيل كامل للأموال الواردة والمنصرفة</h3>
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-              <div v-for="group in reportMovementGroups" :key="group.name" class="rounded-xl border border-brand-gray/15 bg-white/70 dark:bg-black/10 p-3 space-y-2">
-                <h4 class="font-bold text-brand-dark dark:text-white">{{ group.name }}</h4>
-                <div v-for="row in group.inflows" :key="`report-in-${row.key}`" class="flex justify-between gap-3 text-[10px]">
-                  <span class="text-emerald-700 dark:text-emerald-300">{{ row.label }} (+)</span>
-                  <strong class="font-mono text-emerald-700 dark:text-emerald-300">{{ formatCurrency(row.amount) }}</strong>
-                </div>
-                <div v-for="row in group.outflows" :key="`report-out-${row.key}`" class="flex justify-between gap-3 text-[10px]">
-                  <span class="text-rose-700 dark:text-rose-300">{{ row.label }} (-)</span>
-                  <strong class="font-mono text-rose-700 dark:text-rose-300">{{ formatCurrency(row.amount) }}</strong>
-                </div>
-              </div>
-            </div>
-            <p v-if="reportLoanOutstanding !== null" class="border-t border-brand-gray/15 pt-2 text-[10px] text-brand-gray">
-              رصيد سلف الموظفين المتبقي (للعلم فقط، وليس حركة نقدية): <strong class="font-mono text-brand-dark dark:text-white">{{ formatCurrency(reportLoanOutstanding) }}</strong>
-            </p>
-          </section>
+          <DrawerMovementBreakdown :groups="reportMovementGroups" :loan-outstanding="reportLoanOutstanding" />
 
           <!-- Signatures & Notes -->
           <div class="flex items-center justify-between pt-3 border-t border-brand-gray/15 text-[11px] text-brand-gray">
@@ -837,6 +796,7 @@ import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
 import { useBranchOperationsStore } from "../stores/useBranchOperationsStore";
 import { useOhdaBusinessDateStore } from "../stores/useOhdaBusinessDateStore";
 import OhdaModal from "./OhdaModal.vue";
+import DrawerMovementBreakdown from "./DrawerMovementBreakdown.vue";
 import {
   Wallet,
   Lock,
@@ -885,8 +845,65 @@ const closeForm = ref({
 });
 
 const activeSession = computed(() => financeStore.activeDrawerSession);
-const closingMovementGroups = computed(() => buildMovementGroups(activeSession.value?.details));
-const reportMovementGroups = computed(() => buildMovementGroups(activeReport.value?.Breakdown || activeReport.value?.breakdown));
+const activeBalancesNow = computed(() => {
+  const d = activeSession.value?.details;
+  return d?.accountBalancesNow || d?.AccountBalancesNow || null;
+});
+const activeSessionIsPastDay = computed(() => {
+  const s = activeSession.value;
+  if (!s) return false;
+  const day = s.closingDate ? localDateKey(s.closingDate) : null;
+  return !!s.isBackdatedWorkingDay || (!!day && day < branchToday.value);
+});
+const activeIntegrityIssues = computed(() => {
+  const d = activeSession.value?.details;
+  return d?.integrityIssues || d?.IntegrityIssues || [];
+});
+const openingMismatchNotice = computed(() => {
+  const d = activeSession.value?.details;
+  const book = d?.bookOpening || d?.BookOpening;
+  const declared = d?.declaredOpening || d?.DeclaredOpening;
+  if (!book || !declared) return "";
+  const labels = { cash: "الكاش", visa: "البنك/الفيزا", instaPay: "إنستاباي" };
+  const parts = Object.keys(labels)
+    .filter(k => declared[k] != null && Math.abs(Number(declared[k]) - Number(book[k])) >= 0.01)
+    .map(k => `${labels[k]}: المُدخل ${Number(declared[k]).toFixed(2)} / حسب السجل ${Number(book[k]).toFixed(2)}`);
+  return parts.length
+    ? `رصيد الافتتاح المُدخل لهذه اليومية لا يطابق السجل المالي (${parts.join(" | ")}). المتوقع محسوب من السجل، والفرق يعني أموالاً سُجلت أو صُرفت في أيام سابقة دون أن تنعكس على المعدود.`
+    : "";
+});
+const closingBreakdownNotice = computed(() => {
+  if (!activeSession.value) return "";
+  const extra = [...activeIntegrityIssues.value, openingMismatchNotice.value].filter(Boolean).join(" ");
+  if (extra) return extra;
+  if (activeSessionIsPastDay.value) {
+    return `هذه يومية بتاريخ سابق (${localDateKey(activeSession.value.closingDate)}). المتوقع هنا هو رصيد نهاية ذلك اليوم، بينما أرصدة الحسابات في الصفحة الرئيسية هي رصيد اليوم وتشمل حركات الأيام التالية، لذلك قد تختلف.`;
+  }
+  const b = activeBalancesNow.value;
+  if (b && b.hasInstaPayAccount === false) {
+    return "لا يوجد حساب إنستاباي لهذا الفرع، لذلك أي مدفوعات مسجلة بإنستاباي تُخصم فعلياً من درج الكاش وتظهر ضمن حركته.";
+  }
+  return "";
+});
+const closingMovementGroups = computed(() => {
+  const s = activeSession.value;
+  const now = activeSessionIsPastDay.value ? null : activeBalancesNow.value;
+  return buildMovementGroups(s?.details, {
+    cash: { opening: s?.openingCash, actual: closeForm.value.actualCash, liveBalance: now?.cash },
+    visa: { opening: s?.openingVisa, actual: closeForm.value.actualVisa, liveBalance: now?.visa },
+    instaPay: { opening: s?.openingInstaPay, actual: closeForm.value.actualInstaPay, liveBalance: now?.instaPay }
+  });
+});
+const reportMovementGroups = computed(() => {
+  const r = activeReport.value;
+  const ch = r?.Channels || r?.channels || {};
+  const pick = (c) => ({ opening: c?.Opening ?? c?.opening, actual: c?.Actual ?? c?.actual });
+  return buildMovementGroups(r?.Breakdown || r?.breakdown, {
+    cash: pick(ch.Cash || ch.cash),
+    visa: pick(ch.Visa || ch.visa),
+    instaPay: pick(ch.InstaPay || ch.instaPay)
+  });
+});
 const activeLoanOutstanding = computed(() => {
   const summary = activeSession.value?.details?.employeeLoanSummary || activeSession.value?.details?.EmployeeLoanSummary;
   const value = summary?.outstandingEmployeeLoanBalance ?? summary?.OutstandingEmployeeLoanBalance;
@@ -909,32 +926,58 @@ const isReopeningDay = computed(() =>
   Number(selectedDaySession.value?.status) === 2
 );
 
-function buildMovementGroups(details) {
+const MOVEMENT_LABELS = {
+  jobCards: "تحصيل فواتير أوامر الشغل",
+  clientPayments: "تحصيل مديونيات العملاء",
+  posSales: "تحصيل فواتير نقطة البيع",
+  supplierRefunds: "مبالغ مستردة من الموردين",
+  employeeLoanRepayments: "تحصيل سداد سلف الموظفين",
+  manualDeposits: "إيداعات يدوية",
+  accountTransfersIn: "تحويلات واردة من حسابات أخرى",
+  expensesAndPurchases: "مصروفات ومشتريات مسددة",
+  supplierPayments: "سداد فواتير الموردين",
+  customerRefunds: "مبالغ مرتجعة للعملاء",
+  employeeLoanAdvances: "سلف موظفين مصروفة",
+  payrollNotCapturedAsExpense: "رواتب غير مسجلة ضمن المصروفات",
+  payroll: "رواتب مصروفة",
+  accountTransfersOut: "تحويلات صادرة إلى حسابات أخرى",
+  adjustmentsIn: "تسويات وأرصدة افتتاحية (زيادة)",
+  adjustmentsOut: "تسويات (نقص)",
+  reversalsIn: "إلغاء عمليات ومبالغ مُرَدّة (+)",
+  reversalsOut: "إلغاء عمليات (−)",
+  otherIn: "حركات واردة أخرى",
+  otherOut: "حركات منصرفة أخرى",
+};
+
+function buildMovementGroups(details, channels = {}) {
   if (!details) return [];
-  const aliases = {
-    jobCards: "تحصيل فواتير أوامر الشغل",
-    clientPayments: "تحصيل مديونيات العملاء",
-    posSales: "تحصيل فواتير نقطة البيع",
-    supplierRefunds: "مبالغ مستردة من الموردين",
-    employeeLoanRepayments: "تحصيل سداد سلف الموظفين",
-    manualDeposits: "إيداعات يدوية",
-    accountTransfersIn: "تحويلات واردة من حسابات أخرى",
-    expensesAndPurchases: "مصروفات ومشتريات مسددة",
-    supplierPayments: "سداد فواتير الموردين",
-    customerRefunds: "مبالغ مرتجعة للعملاء",
-    employeeLoanAdvances: "سلف موظفين مصروفة",
-    payrollNotCapturedAsExpense: "رواتب غير مسجلة ضمن المصروفات",
-    accountTransfersOut: "تحويلات صادرة إلى حسابات أخرى",
-  };
-  const rows = (items, totalLabel) => Object.entries(items || {}).map(([key, value]) => {
-    const normalized = key.charAt(0).toLowerCase() + key.slice(1);
-    return { key, label: normalized === "total" ? totalLabel : (aliases[normalized] || normalized), amount: Number(value) || 0 };
-  });
+  const aliases = MOVEMENT_LABELS;
+  const rows = (items) => Object.entries(items || {})
+    .map(([key, value]) => {
+      const normalized = key.charAt(0).toLowerCase() + key.slice(1);
+      return { key, normalized, label: aliases[normalized] || normalized, amount: Number(value) || 0 };
+    })
+    .filter(r => r.normalized !== "total");
+  const sum = (list) => list.reduce((t, r) => t + r.amount, 0);
   const read = (lower, upper) => details[lower] || details[upper] || {};
+  const build = (key, name, inObj, outObj, ch) => {
+    const inflows = rows(inObj);
+    const outflows = rows(outObj);
+    // Prefer the server total (the same figure used for the expected balance), fall back to the row sum.
+    const totalIn = Number(inObj.total ?? inObj.Total ?? sum(inflows)) || 0;
+    const totalOut = Number(outObj.total ?? outObj.Total ?? sum(outflows)) || 0;
+    const opening = Number(ch?.opening) || 0;
+    const actual = ch?.actual == null || ch?.actual === "" ? null : Number(ch.actual) || 0;
+    const liveBalance = ch?.liveBalance == null ? null : Number(ch.liveBalance) || 0;
+    const adjObj = details.openingCountAdjustment || details.OpeningCountAdjustment || {};
+    const capKey = key.charAt(0).toUpperCase() + key.slice(1);
+    const openingAdjustment = Number(adjObj[key] ?? adjObj[capKey]) || 0;
+    return { key, name, inflows, outflows, totalIn, totalOut, opening, openingAdjustment, expected: opening + totalIn - totalOut, actual, liveBalance };
+  };
   return [
-    { name: "درج الكاش", inflows: rows(read("cashInBreakdown", "CashInBreakdown"), "إجمالي الوارد"), outflows: rows(read("cashOutBreakdown", "CashOutBreakdown"), "إجمالي المنصرف") },
-    { name: "البنك / الفيزا", inflows: rows(read("visaInBreakdown", "VisaInBreakdown"), "إجمالي الوارد"), outflows: rows(read("visaOutBreakdown", "VisaOutBreakdown"), "إجمالي المنصرف") },
-    { name: "إنستاباي / المحافظ", inflows: rows(read("instaPayInBreakdown", "InstaPayInBreakdown"), "إجمالي الوارد"), outflows: rows(read("instaPayOutBreakdown", "InstaPayOutBreakdown"), "إجمالي المنصرف") }
+    build("cash", "درج الكاش", read("cashInBreakdown", "CashInBreakdown"), read("cashOutBreakdown", "CashOutBreakdown"), channels.cash),
+    build("visa", "البنك / الفيزا", read("visaInBreakdown", "VisaInBreakdown"), read("visaOutBreakdown", "VisaOutBreakdown"), channels.visa),
+    build("instaPay", "إنستاباي / المحافظ", read("instaPayInBreakdown", "InstaPayInBreakdown"), read("instaPayOutBreakdown", "InstaPayOutBreakdown"), channels.instaPay)
   ];
 }
 
@@ -943,11 +986,14 @@ const calculatedTotalOpening = computed(() => {
          (Number(openForm.value.openingVisa) || 0) +
          (Number(openForm.value.openingInstaPay) || 0);
 });
+// Same rule as the server: today's opening must equal the system balance of each account;
+// any counted difference needs a reason and is recorded as a shortage/surplus.
 const openingNeedsReason = computed(() => {
-  const status = operations.status;
-  return !isPastBusinessDate.value
-    && !!status?.hasPreviousClosedDrawer
-    && Number(status?.suggestedOpeningCash) !== Number(openForm.value.openingCash);
+  if (isPastBusinessDate.value || isReopeningDay.value) return false;
+  const differs = (counted, system) => Math.abs((Number(counted) || 0) - (Number(system) || 0)) >= 0.01;
+  return differs(openForm.value.openingCash, financeStore.cashBoxBalance)
+    || differs(openForm.value.openingVisa, financeStore.bankBalance)
+    || differs(openForm.value.openingInstaPay, financeStore.instaPayBalance);
 });
 
 // Real-time Variance for Closing Form
@@ -1116,11 +1162,11 @@ function syncOpeningBalancesForSelectedDate() {
       .sort((left, right) => localDateKey(right.closingDate).localeCompare(localDateKey(left.closingDate)))[0]
     : null;
 
+  // Today: the system (ledger) balance. Past day: last counted closing before it (the server
+  // computes that day's real opening from the ledger anyway).
   openForm.value.openingCash = previousSession
     ? Number(previousSession.actualCash) || 0
-    : Number(operations.status?.suggestedOpeningCash) > 0
-      ? Number(operations.status.suggestedOpeningCash)
-      : Number(financeStore.cashBoxBalance) || 0;
+    : Number(financeStore.cashBoxBalance) || 0;
   openForm.value.openingVisa = previousSession
     ? Number(previousSession.actualVisa) || 0
     : Number(financeStore.bankBalance) || 0;
@@ -1197,6 +1243,18 @@ async function submitOpenDrawer() {
 }
 
 async function submitCloseDrawer() {
+  const hasVariance = [cashDiff.value, visaDiff.value, instaPayDiff.value].some(d => Math.abs(d) >= 0.01);
+  if ((hasVariance || activeIntegrityIssues.value.length) && !closeForm.value.notes?.trim()) {
+    toast.add({
+      severity: "error",
+      summary: "سبب الفرق مطلوب",
+      detail: hasVariance
+        ? "يوجد عجز أو زيادة بين الفعلي والمتوقع. اكتب السبب في الملاحظات قبل التقفيل."
+        : "يوجد تنبيه سلامة في أرصدة الحسابات. اكتب توضيحاً في الملاحظات قبل التقفيل.",
+      life: 5000
+    });
+    return;
+  }
   submitting.value = true;
   try {
     const res = await financeStore.closeCashDrawer({

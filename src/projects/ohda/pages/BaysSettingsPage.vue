@@ -520,17 +520,21 @@ const submitting = ref(false);
 const workingHoursList = ref([]);
 
 const defaultWorkingHours = [
-  { dayOfWeek: 0, dayName: "الأحد", isWorkingDay: true, openTime: "09:00", closeTime: "21:00", lunchBreakStart: "13:00", lunchBreakEnd: "14:00", slotDurationMinutes: 30 },
+  { dayOfWeek: 0, dayName: "الأحد", isWorkingDay: false, openTime: "09:00", closeTime: "21:00", lunchBreakStart: null, lunchBreakEnd: null, slotDurationMinutes: 30 },
   { dayOfWeek: 1, dayName: "الإثنين", isWorkingDay: true, openTime: "09:00", closeTime: "21:00", lunchBreakStart: "13:00", lunchBreakEnd: "14:00", slotDurationMinutes: 30 },
   { dayOfWeek: 2, dayName: "الثلاثاء", isWorkingDay: true, openTime: "09:00", closeTime: "21:00", lunchBreakStart: "13:00", lunchBreakEnd: "14:00", slotDurationMinutes: 30 },
   { dayOfWeek: 3, dayName: "الأربعاء", isWorkingDay: true, openTime: "09:00", closeTime: "21:00", lunchBreakStart: "13:00", lunchBreakEnd: "14:00", slotDurationMinutes: 30 },
   { dayOfWeek: 4, dayName: "الخميس", isWorkingDay: true, openTime: "09:00", closeTime: "21:00", lunchBreakStart: "13:00", lunchBreakEnd: "14:00", slotDurationMinutes: 30 },
-  { dayOfWeek: 5, dayName: "الجمعة", isWorkingDay: false, openTime: "09:00", closeTime: "21:00", lunchBreakStart: null, lunchBreakEnd: null, slotDurationMinutes: 30 },
+  { dayOfWeek: 5, dayName: "الجمعة", isWorkingDay: true, openTime: "09:00", closeTime: "21:00", lunchBreakStart: "13:00", lunchBreakEnd: "14:00", slotDurationMinutes: 30 },
   { dayOfWeek: 6, dayName: "السبت", isWorkingDay: true, openTime: "09:00", closeTime: "21:00", lunchBreakStart: "13:00", lunchBreakEnd: "14:00", slotDurationMinutes: 30 }
 ];
 
 function resetWorkingHoursToDefault() {
-  workingHoursList.value = JSON.parse(JSON.stringify(defaultWorkingHours));
+  const existingByDay = new Map(workingHoursList.value.map(day => [Number(day.dayOfWeek), day]));
+  workingHoursList.value = defaultWorkingHours.map(day => ({
+    ...day,
+    id: existingByDay.get(day.dayOfWeek)?.id ?? 0
+  }));
 }
 
 async function switchTab(tab) {

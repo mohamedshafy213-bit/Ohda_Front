@@ -491,18 +491,12 @@
           </div>
 
           <div class="space-y-3">
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold text-brand-dark dark:text-slate-200 mb-1">عنوان الفاتورة</label>
-                <input v-model="form.invoiceTitle" type="text" placeholder="فاتورة صيانة وقطع غيار" class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
-              </div>
+            <!-- Shared settings (both invoice types) -->
+            <div class="grid grid-cols-3 gap-2.5">
               <div>
                 <label class="block text-[11px] font-bold text-brand-dark dark:text-slate-200 mb-1">بادئة الترقيم</label>
                 <input v-model="form.numberingPrefix" type="text" placeholder="INV-" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
               </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-bold text-brand-dark dark:text-slate-200 mb-1">مقاس الورق الافتراضي</label>
                 <select v-model="form.defaultPaperSize" class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25 cursor-pointer">
@@ -521,53 +515,100 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
-              <label class="flex items-center gap-2 cursor-pointer"><input v-model="form.showLogo" type="checkbox" class="w-3.5 h-3.5" /> إظهار الشعار</label>
-              <label class="flex items-center gap-2 cursor-pointer"><input v-model="form.showQR" type="checkbox" class="w-3.5 h-3.5" /> إظهار رمز QR</label>
-              <label class="flex items-center gap-2 cursor-pointer"><input v-model="form.showCarDetails" type="checkbox" class="w-3.5 h-3.5" /> تفاصيل السيارة</label>
-              <label class="flex items-center gap-2 cursor-pointer"><input v-model="form.showMechanic" type="checkbox" class="w-3.5 h-3.5" /> اسم الفني</label>
-              <label class="flex items-center gap-2 cursor-pointer"><input v-model="form.showNotes" type="checkbox" class="w-3.5 h-3.5" /> الملاحظات والتنبيهات</label>
+            <!-- Invoice type tabs -->
+            <div class="rounded-2xl border border-brand-gray/15 p-3 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-brand-dark dark:text-slate-200">أنواع الفواتير</span>
+                <div class="flex rounded-xl bg-brand-light dark:bg-white/5 p-1 text-[11px] font-bold">
+                  <button
+                    v-for="t in invoiceTypes"
+                    :key="t.key"
+                    type="button"
+                    @click="activeInvoiceType = t.key"
+                    class="px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                    :class="activeInvoiceType === t.key ? 'bg-brand-accent text-brand-dark shadow-sm' : 'text-brand-gray hover:text-brand-dark dark:hover:text-white'"
+                  >
+                    {{ t.label }}
+                  </button>
+                </div>
+              </div>
+              <p class="text-[10px] text-brand-gray -mt-1">{{ invoiceTypes.find(t => t.key === activeInvoiceType)?.hint }}</p>
+
+              <div>
+                <label class="block text-[11px] font-bold text-brand-dark dark:text-slate-200 mb-1">عنوان الفاتورة</label>
+                <input v-model="activeProfile.title" type="text" placeholder="فاتورة صيانة وقطع غيار" class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
+              </div>
+
+              <div v-for="section in profileToggleSections" :key="section.title" class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold text-brand-gray">{{ section.title }}</span>
+                  <button
+                    v-if="section.workshop"
+                    type="button"
+                    @click="setWorkshopIdentity(!workshopIdentityHidden)"
+                    class="text-[10px] font-bold text-brand-accent hover:underline cursor-pointer"
+                  >
+                    {{ workshopIdentityHidden ? 'إظهار بيانات الورشة' : 'إخفاء كل بيانات الورشة' }}
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <label v-for="opt in section.options" :key="opt.key" class="flex items-center gap-2 cursor-pointer">
+                    <input v-model="activeProfile[opt.key]" type="checkbox" class="w-3.5 h-3.5" /> {{ opt.label }}
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-brand-dark dark:text-slate-200 mb-1">شروط الضمان وسياسة الفاتورة</label>
+                <textarea v-model="activeProfile.warrantyTermsText" rows="2" placeholder="اتركه فارغاً لإخفاء الشروط" class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25 resize-none"></textarea>
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                <input v-model="activeProfile.footerText" type="text" placeholder="نص التذييل الثابت..." class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
+                <input v-model="activeProfile.thankYouMessage" type="text" placeholder="رسالة الشكر..." class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
+                <input v-model="activeProfile.signatureLines" type="text" placeholder="خانات التوقيع مفصولة بـ | مثال: توقيع العميل | توقيع المدير" class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
+              </div>
             </div>
 
-            <div>
-              <label class="block text-[11px] font-bold text-brand-dark dark:text-slate-200 mb-1">شروط الضمان وسياسة الفاتورة</label>
-              <textarea v-model="form.warrantyTermsText" rows="2" class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25 resize-none"></textarea>
-            </div>
-
-            <div class="grid grid-cols-1 gap-2">
-              <input v-model="form.footerText" type="text" placeholder="نص التذييل الثابت..." class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
-              <input v-model="form.thankYouMessage" type="text" placeholder="رسالة شكر للعميل..." class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
-            </div>
-
-            <!-- Live Document Preview Card -->
+            <!-- Live Document Preview Card (active invoice type) -->
             <div class="p-3.5 rounded-2xl bg-white text-slate-900 border-2 shadow-sm space-y-2 text-[10px]" :style="{ borderColor: form.primaryColor || form.themeColor }">
-              <div class="flex items-center justify-between border-b pb-2">
-                <div class="flex items-center gap-2">
-                  <img v-if="form.showLogo && form.logoUrl" :src="form.logoUrl" class="w-8 h-8 object-contain rounded" />
+              <div class="flex items-center justify-between border-b pb-2 gap-2">
+                <div class="flex items-center gap-2 min-h-[1rem]">
+                  <img v-if="activeProfile.showLogo && form.logoUrl" :src="form.logoUrl" class="w-8 h-8 object-contain rounded" />
                   <div>
-                    <div class="font-bold text-xs" :style="{ color: form.primaryColor || form.themeColor }">{{ form.branchName || 'اسم المركز' }}</div>
-                    <div class="text-slate-500">{{ form.address || 'عنوان المركز' }} • {{ form.contactPhone || '010xxxxxxx' }}</div>
-                    <div v-if="form.taxNumber || form.crNumber" class="text-[9px] text-slate-400 font-mono">
+                    <div v-if="activeProfile.showBranchName" class="font-bold text-xs" :style="{ color: form.primaryColor || form.themeColor }">{{ form.branchName || 'اسم المركز' }}</div>
+                    <div v-if="activeProfile.showBranchContact" class="text-slate-500">{{ form.address || 'عنوان المركز' }} • {{ form.contactPhone || '010xxxxxxx' }}</div>
+                    <div v-if="activeProfile.showTaxInfo && (form.taxNumber || form.crNumber)" class="text-[9px] text-slate-400 font-mono">
                       ضريبي: {{ form.taxNumber || '—' }} | س.ت: {{ form.crNumber || '—' }}
                     </div>
                   </div>
                 </div>
                 <div class="text-left">
-                  <div class="font-extrabold text-[11px]">{{ form.invoiceTitle || 'فاتورة ضريبية' }}</div>
-                  <div class="font-mono text-slate-500">{{ form.numberingPrefix || 'INV-' }}000125</div>
+                  <div class="font-extrabold text-[11px]">{{ activeProfile.title || form.invoiceTitle || 'فاتورة' }}</div>
+                  <div v-if="activeProfile.showDocNumber" class="font-mono text-slate-500">{{ form.numberingPrefix || 'INV-' }}000125</div>
+                  <div v-if="activeProfile.showDocDate" class="font-mono text-slate-400 text-[9px]">2026-12-15 10:30</div>
                 </div>
               </div>
-              <div v-if="form.showCarDetails" class="flex justify-between text-[9px] bg-slate-50 p-1.5 rounded">
+              <div class="flex flex-wrap justify-between gap-x-3 text-[9px] bg-slate-50 p-1.5 rounded">
                 <span>العميل: أحمد علي</span>
-                <span>السيارة: أ ب ج 1234 — هيونداي إلنترا</span>
-                <span v-if="form.showMechanic">الفني: مصطفى</span>
+                <span v-if="activeProfile.showCustomerPhone">الهاتف: 0100xxxxxxx</span>
+                <span v-if="activeProfile.showCarDetails">السيارة: أ ب ج 1234 — هيونداي إلنترا</span>
+                <span v-if="activeProfile.showMechanic">الفني: مصطفى</span>
               </div>
-              <div class="flex justify-between font-bold border-t pt-1.5">
-                <span>الإجمالي التجريبي: 1,250.00 {{ form.currency }}</span>
-                <span v-if="form.showQR" class="px-1.5 py-0.5 rounded bg-slate-100 border font-mono">[QR]</span>
+              <div class="flex justify-between items-end font-bold border-t pt-1.5">
+                <div class="space-y-0.5">
+                  <div>الإجمالي: 1,250.00 {{ form.currency }}</div>
+                  <div v-if="activeProfile.showPayments" class="font-normal text-slate-500">المدفوع: 1,000.00 • المتبقي: 250.00</div>
+                </div>
+                <span v-if="activeProfile.showQR" class="px-1.5 py-0.5 rounded bg-slate-100 border font-mono">[QR]</span>
               </div>
-              <p v-if="form.warrantyTermsText" class="text-[9px] text-slate-500 leading-snug border-t pt-1">{{ form.warrantyTermsText }}</p>
-              <div class="text-center font-bold text-[9px] text-slate-600">{{ form.thankYouMessage }} {{ form.footerText ? '• ' + form.footerText : '' }}</div>
+              <p v-if="activeProfile.showNotes" class="text-[9px] text-slate-500">ملاحظات: تم تغيير الزيت والفلتر.</p>
+              <p v-if="activeProfile.warrantyTermsText" class="text-[9px] text-slate-500 leading-snug border-t pt-1">{{ activeProfile.warrantyTermsText }}</p>
+              <div v-if="activeProfile.footerText" class="text-[9px] text-slate-500">{{ activeProfile.footerText }}</div>
+              <div v-if="activeProfile.thankYouMessage" class="text-center font-bold text-[9px] text-slate-600">{{ activeProfile.thankYouMessage }}</div>
+              <div v-if="activeProfile.signatureLines" class="flex justify-around pt-2 text-[9px] text-slate-500">
+                <span v-for="sig in activeProfile.signatureLines.split('|').map(x => x.trim()).filter(Boolean)" :key="sig" class="border-t border-dashed border-slate-400 px-3 pt-0.5">{{ sig }}</span>
+              </div>
+              <div v-if="activeProfile.showPageNumbers" class="text-center text-[8px] text-slate-400">صفحة 1 من 1</div>
             </div>
 
             <!-- Operational Alerts & Guards -->
@@ -647,6 +688,93 @@ const saving = ref(false);
 
 const savedBranchName = ref("");
 
+// ---- Invoice types (client / company), each with its own print profile ----
+const invoiceTypes = [
+  { key: "client", label: "فاتورة العميل", hint: "الفاتورة التي تُسلَّم للعميل الفرد عند الطباعة أو الإرسال عبر واتساب." },
+  { key: "company", label: "فاتورة الشركة", hint: "فاتورة مستقلة للشركات أو الجهات، يمكن إخفاء بيانات الورشة منها بالكامل." }
+];
+const activeInvoiceType = ref("client");
+
+const profileToggleSections = [
+  {
+    title: "بيانات الورشة",
+    workshop: true,
+    options: [
+      { key: "showBranchName", label: "اسم الورشة" },
+      { key: "showLogo", label: "الشعار" },
+      { key: "showBranchContact", label: "العنوان والهاتف" },
+      { key: "showTaxInfo", label: "الرقم الضريبي والسجل" }
+    ]
+  },
+  {
+    title: "بيانات الفاتورة",
+    options: [
+      { key: "showDocNumber", label: "رقم الفاتورة" },
+      { key: "showDocDate", label: "تاريخ الفاتورة" },
+      { key: "showQR", label: "رمز QR" },
+      { key: "showPageNumbers", label: "ترقيم الصفحات" }
+    ]
+  },
+  {
+    title: "محتوى الفاتورة",
+    options: [
+      { key: "showCustomerPhone", label: "هاتف العميل" },
+      { key: "showCarDetails", label: "تفاصيل السيارة" },
+      { key: "showMechanic", label: "اسم الفني" },
+      { key: "showPayments", label: "المدفوع والمتبقي" },
+      { key: "showNotes", label: "الملاحظات والتنبيهات" }
+    ]
+  }
+];
+
+const WORKSHOP_KEYS = ["showBranchName", "showLogo", "showBranchContact", "showTaxInfo"];
+
+function buildDefaultProfile(type, base = {}) {
+  const isCompany = type === "company";
+  return {
+    title: isCompany ? "فاتورة شركة" : (base.invoiceTitle || "فاتورة ضريبية / أمر شغل"),
+    showBranchName: true,
+    showLogo: base.showLogo ?? true,
+    showBranchContact: true,
+    showTaxInfo: true,
+    showDocNumber: true,
+    showDocDate: true,
+    showQR: isCompany ? false : (base.showQR ?? true),
+    showCustomerPhone: true,
+    showCarDetails: base.showCarDetails ?? true,
+    showMechanic: isCompany ? false : (base.showMechanic ?? true),
+    showPayments: true,
+    showNotes: base.showNotes ?? true,
+    showPageNumbers: true,
+    warrantyTermsText: base.warrantyTermsText || "",
+    footerText: base.footerText || "",
+    thankYouMessage: isCompany ? "" : (base.thankYouMessage || ""),
+    signatureLines: isCompany ? "توقيع المستلم | ختم الشركة | توقيع المدير" : (base.signatureLines || "")
+  };
+}
+
+const activeProfile = computed(() => form.value.invoiceProfiles[activeInvoiceType.value]);
+const workshopIdentityHidden = computed(() => WORKSHOP_KEYS.every(k => !activeProfile.value[k]));
+
+function setWorkshopIdentity(visible) {
+  WORKSHOP_KEYS.forEach(k => { activeProfile.value[k] = visible; });
+}
+
+function applyInvoiceProfilesJson(json) {
+  if (!json) return false;
+  try {
+    const parsed = JSON.parse(json);
+    ["client", "company"].forEach(type => {
+      if (parsed?.[type]) {
+        form.value.invoiceProfiles[type] = { ...buildDefaultProfile(type, form.value), ...parsed[type] };
+      }
+    });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 const form = ref({
   branchName: "",
   logoUrl: "",
@@ -679,7 +807,11 @@ const form = ref({
   themeColor: "#10b981",
   printFormat: "a4",
   currency: "EGP",
-  showLogoOnPrint: true
+  showLogoOnPrint: true,
+  invoiceProfiles: {
+    client: buildDefaultProfile("client"),
+    company: buildDefaultProfile("company")
+  }
 });
 
 function triggerFileInput() {
@@ -794,6 +926,12 @@ async function loadSettings() {
       if (data.expiryAlertDays) form.value.expiryAlertDays = data.expiryAlertDays;
       if (data.costDiffWarnPercent) form.value.costDiffWarnPercent = data.costDiffWarnPercent;
       if (data.returnWindowDays) form.value.returnWindowDays = data.returnWindowDays;
+      if (!applyInvoiceProfilesJson(data.invoiceProfilesJson)) {
+        form.value.invoiceProfiles = {
+          client: buildDefaultProfile("client", form.value),
+          company: buildDefaultProfile("company", form.value)
+        };
+      }
 
       // Extract extended template settings if stored as JSON
       if (data.industryTemplate && data.industryTemplate.startsWith("{")) {
@@ -826,6 +964,17 @@ async function saveAllSettings() {
   saving.value = true;
   try {
     // 1. Save locally and apply theme permanently
+    const clientProfile = form.value.invoiceProfiles.client;
+    form.value.invoiceTitle = clientProfile.title || form.value.invoiceTitle;
+    form.value.showLogo = clientProfile.showLogo;
+    form.value.showQR = clientProfile.showQR;
+    form.value.showCarDetails = clientProfile.showCarDetails;
+    form.value.showMechanic = clientProfile.showMechanic;
+    form.value.showNotes = clientProfile.showNotes;
+    form.value.warrantyTermsText = clientProfile.warrantyTermsText;
+    form.value.footerText = clientProfile.footerText;
+    form.value.thankYouMessage = clientProfile.thankYouMessage;
+    form.value.signatureLines = clientProfile.signatureLines;
     form.value.warrantyTerms = form.value.warrantyTermsText;
     form.value.showLogoOnPrint = form.value.showLogo;
     saveBranchSettings(form.value);
@@ -857,7 +1006,8 @@ async function saveAllSettings() {
       signatureLines: form.value.signatureLines,
       expiryAlertDays: form.value.expiryAlertDays,
       costDiffWarnPercent: form.value.costDiffWarnPercent,
-      returnWindowDays: form.value.returnWindowDays
+      returnWindowDays: form.value.returnWindowDays,
+      invoiceProfilesJson: JSON.stringify(form.value.invoiceProfiles)
     };
 
     const res = await apiPost("/api/Branches/settings", payload);

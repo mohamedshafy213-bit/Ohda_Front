@@ -2173,7 +2173,8 @@ const weekDays = computed(() => {
     d.setDate(sunday.getDate() + i);
     const dateStr = toLocalYMD(d);
     const isToday = dateStr === todayStr;
-    const isWeekend = i === 5; // Friday
+    const workingHours = bookingStore.workingHours.find(config => Number(config.dayOfWeek) === i);
+    const isWeekend = workingHours ? !workingHours.isWorkingDay : i === 0;
 
     const dayBookings = getBookingsForDate(dateStr);
 
@@ -2308,6 +2309,7 @@ onMounted(async () => {
   try {
     await Promise.all([
       bookingStore.fetchBays(true),
+      bookingStore.fetchWorkingHours(),
       serviceStore.fetchServices(),
       clientStore.fetchClients(),
       lookupStore.fetchLookups?.(),

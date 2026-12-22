@@ -1011,6 +1011,15 @@
             >
               إيصال كاشير 80mm
             </button>
+            <span class="mx-1 h-5 w-px bg-gray-200 dark:bg-white/10"></span>
+            <select
+              v-model="invoiceType"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-gray-200 bg-gray-100 dark:bg-white/5 dark:border-white/10 cursor-pointer"
+              title="نوع الفاتورة (حسب إعدادات كل نوع في صفحة إعدادات المركز)"
+            >
+              <option value="client">فاتورة العميل</option>
+              <option value="company">فاتورة الشركة</option>
+            </select>
           </div>
 
           <div class="flex items-center gap-2">
@@ -1167,7 +1176,7 @@
         </button>
         <button
           type="button"
-          @click="downloadServerPdf(`/api/ReportsPdf/jobcard/${targetJobForInvoice?.id}?paperSize=${invoicePrintMode === 'receipt' ? 'Thermal80mm' : 'A4'}`, `JobCard_${targetJobForInvoice?.jobNumber || 'invoice'}.pdf`)"
+          @click="downloadServerPdf(`/api/ReportsPdf/jobcard/${targetJobForInvoice?.id}?paperSize=${invoicePrintMode === 'receipt' ? 'Thermal80mm' : 'A4'}&invoiceType=${invoiceType}`, `JobCard_${targetJobForInvoice?.jobNumber || 'invoice'}.pdf`)"
           class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1.5 cursor-pointer"
         >
           <Download class="w-4 h-4" />
@@ -1901,6 +1910,7 @@ function formatVisitSummary(v) {
 const showInvoiceModal = ref(false);
 const targetJobForInvoice = ref(null);
 const invoicePrintMode = ref("a4"); // "a4" or "receipt"
+const invoiceType = ref("client"); // "client" or "company" — print profile from branch settings
 const showCustomerDetailsModal = ref(false);
 const customerDetailsJob = ref(null);
 const savingCustomerDetails = ref(false);
@@ -2540,7 +2550,7 @@ async function sendWhatsAppInvoice(job) {
   if (!job || !job.id) return;
   try {
     // Automatically trigger PDF download so the user can directly attach the PDF document to the WhatsApp chat!
-    downloadServerPdf(`/api/ReportsPdf/jobcard/${job.id}`, `Invoice_${job.jobNumber || 'receipt'}.pdf`);
+    downloadServerPdf(`/api/ReportsPdf/jobcard/${job.id}?invoiceType=client`, `Invoice_${job.jobNumber || 'receipt'}.pdf`);
 
     const res = await apiClient.get(`/api/WhatsApp/jobcard/${job.id}/invoice-preview`);
     if (res.data?.isDone && res.data?.singleObject) {
@@ -2629,7 +2639,7 @@ function printDocument() {
   if (!targetJobForInvoice.value?.id) return;
   const paper = invoicePrintMode.value === "receipt" ? "Thermal80mm" : "A4";
   printServerPdf(
-    `/api/ReportsPdf/jobcard/${targetJobForInvoice.value.id}?paperSize=${paper}`,
+    `/api/ReportsPdf/jobcard/${targetJobForInvoice.value.id}?paperSize=${paper}&invoiceType=${invoiceType.value}`,
     `Invoice_${targetJobForInvoice.value.jobNumber || "job"}.pdf`
   );
 }
