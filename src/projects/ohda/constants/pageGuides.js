@@ -74,7 +74,7 @@ export const pageGuides = {
     titleAr: "إدارة المنتجات والأصناف والكتالوج",
     titleEn: "Product Catalog Management",
     icon: "Package",
-    summaryAr: "الكتالوج المركزي لكل الأصناف والمعدات. يتيح تعريف بطاقة الصنف، تحديد نوع المخزون (شراء أو أصل ثابت)، أسعار التكلفة والبيع، وحد الأمان.",
+    summaryAr: "الكتالوج الرئيسي لكل الأصناف والمعدات. يتيح تعريف بطاقة الصنف، تحديد نوع المخزون (شراء أو أصل ثابت)، أسعار التكلفة والبيع، وحد الأمان.",
     summaryEn: "Central product catalog. Define item cards, choose inventory type (Purchase vs Asset), set purchase/sale prices, and safety thresholds.",
     whoUsesAr: "مدير المخازن، مسؤولو المشتريات، ومديرو النظام.",
     whoUsesEn: "Inventory Managers, Procurement Officers, and System Administrators.",
@@ -142,7 +142,7 @@ export const pageGuides = {
       {
         titleAr: "الفرق بين الشراء والأصل الثابت",
         titleEn: "Purchase vs Fixed Asset",
-        tipAr: "أصناف 'شراء' مخصصة للمستهلكات وقطع الغيار، بينما 'أصل ثابت' للأجهزة المعمرة كاللابتوبات والسيرفرات لتتبع إهلاكها.",
+        tipAr: "أصناف 'شراء' مخصصة للمستهلكات والمنتجات، بينما 'أصل ثابت' للأجهزة المعمرة كاللابتوبات والسيرفرات لتتبع إهلاكها.",
         tipEn: "'Purchase' is for consumables and parts, while 'Asset' is for durable equipment requiring custody and depreciation."
       }
     ]
@@ -496,7 +496,7 @@ export const pageGuides = {
         stepNumber: 1,
         titleAr: "إنشاء المستودعات والأقسام",
         titleEn: "Setup Locations",
-        detailAr: "عرّف المستودعات الرئيسية (مثل المستودع المركزي) والأقسام المستفيدة (مثل العمليات، المالية).",
+        detailAr: "عرّف المستودعات الرئيسية (مثل المستودع الرئيسي) والأقسام المستفيدة (مثل العمليات، المالية).",
         detailEn: "Define warehouse sites (e.g. Central Warehouse) and consuming departments (e.g. Operations, Finance)."
       }
     ],

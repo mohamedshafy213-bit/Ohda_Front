@@ -99,7 +99,7 @@
             <PackageCheck class="w-5 h-5" />
           </div>
           <div>
-            <span class="text-[11px] text-brand-gray dark:text-slate-400 block font-medium">مشتريات بضاعة وقطع غيار</span>
+            <span class="text-[11px] text-brand-gray dark:text-slate-400 block font-medium">مشتريات بضاعة ومنتجات</span>
             <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono">{{ formatCurrency(expenseStore.supplierPurchasesTotal) }}</span>
           </div>
         </div>
@@ -349,7 +349,7 @@
           <Building2 class="w-10 h-10 mx-auto text-brand-gray/50" />
           <p class="font-bold text-sm text-brand-dark dark:text-white">لم يتم تعريف أي مصروفات ثابتة بعد</p>
           <p class="text-xs text-brand-gray max-w-md mx-auto">
-            أضف بنود المصروفات الثابتة المتكررة مثل (إيجار الورشة، فاتورة الكهرباء، فاتورة المياه، اشتراك الإنترنت). وستظهر هنا شهرياً لتسجيلها وإرفاق فواتيرها بضغطة زر.
+            أضف بنود المصروفات الثابتة المتكررة مثل (إيجار الصالون، فاتورة الكهرباء، فاتورة المياه، اشتراك الإنترنت). وستظهر هنا شهرياً لتسجيلها وإرفاق فواتيرها بضغطة زر.
           </p>
           <button
             type="button"
@@ -516,11 +516,11 @@
               required
               class="w-full p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white text-xs"
             >
-              <option :value="3" class="bg-white dark:bg-slate-800">إيجار مقر الورشة</option>
+              <option :value="3" class="bg-white dark:bg-slate-800">إيجار مقر الصالون</option>
               <option :value="2" class="bg-white dark:bg-slate-800">فاتورة كهرباء</option>
-              <option :value="1" class="bg-white dark:bg-slate-800">فاتورة مياه (ورشة ومغسلة)</option>
+              <option :value="1" class="bg-white dark:bg-slate-800">فاتورة مياه (صالون ومغسلة)</option>
               <option :value="4" class="bg-white dark:bg-slate-800">إنترنت وهواتف</option>
-              <option :value="7" class="bg-white dark:bg-slate-800">صيانة عدد ومعدات الورشة</option>
+              <option :value="7" class="bg-white dark:bg-slate-800">صيانة عدد ومعدات الصالون</option>
               <option :value="8" class="bg-white dark:bg-slate-800">مصروفات نثرية وضيافة</option>
             </select>
           </div>
@@ -636,7 +636,7 @@
             <input
               v-model="templateForm.name"
               required
-              placeholder="مثال: كهرباء الفرع، إيجار الورشة، فاتورة المياه، إنترنت..."
+              placeholder="مثال: كهرباء الفرع، إيجار الصالون، فاتورة المياه، إنترنت..."
               class="w-full p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white"
             />
           </div>
@@ -651,7 +651,7 @@
               <option :value="2" class="bg-white dark:bg-slate-800">كهرباء</option>
               <option :value="1" class="bg-white dark:bg-slate-800">مياه</option>
               <option :value="4" class="bg-white dark:bg-slate-800">إنترنت واتصالات</option>
-              <option :value="7" class="bg-white dark:bg-slate-800">صيانة دورية</option>
+              <option :value="7" class="bg-white dark:bg-slate-800">صيانة وتجهيزات الصالون</option>
               <option :value="8" class="bg-white dark:bg-slate-800">أخرى</option>
             </select>
           </div>
@@ -1122,6 +1122,6 @@ function exportExpensesToExcel() {
     notes: e.notes || ""
   }));
 
-  exportToExcelCsv("مصروفات_الورشة.csv", exportCols, exportData);
+  exportToExcelCsv("مصروفات_الصالون.csv", exportCols, exportData);
 }
 </script>

@@ -34,7 +34,7 @@ project-name/
 │   │   ├── page.tsx        # Landing Page
 │   │   └── globals.css     # Tailwind v4 config (@theme) lives here
 │   ├── components/
-│   │   ├── ui/             # Reusable UI (Button, Input)
+│   │   ├── ui/             # Reusable UI (button, Input)
 │   │   └── forms/          # Client forms using useActionState
 │   ├── lib/
 │   │   ├── db.ts           # Prisma singleton client

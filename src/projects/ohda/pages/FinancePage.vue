@@ -75,7 +75,7 @@
           <Banknote class="w-5 h-5" />
         </div>
         <div>
-          <span class="text-[11px] text-brand-gray dark:text-slate-400 block font-medium">رصيد درج الكاش بالورشة</span>
+          <span class="text-[11px] text-brand-gray dark:text-slate-400 block font-medium">رصيد درج الكاش بالصالون</span>
           <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono">{{ formatCurrency(financeStore.cashBoxBalance) }}</span>
         </div>
       </div>
@@ -649,7 +649,7 @@
       :visible="showAddAccountModal"
       @close="showAddAccountModal = false"
       title="إضافة حساب مالي / محفظة جديدة"
-      description="إنشاء خزينة نقدية، حساب بنكي، أو محفظة إلكترونية للورشة"
+      description="إنشاء خزينة نقدية، حساب بنكي، أو محفظة إلكترونية للصالون"
       :icon="Landmark"
       max-width="max-w-lg"
     >

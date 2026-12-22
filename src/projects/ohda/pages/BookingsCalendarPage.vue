@@ -9,10 +9,10 @@
           </div>
           <div>
             <h1 class="text-xl sm:text-2xl font-black text-brand-dark dark:text-white flex items-center gap-2">
-              <span>التقويم التفاعلي | منظومة مواعيد وحجوزات الورشة</span>
+              <span>التقويم التفاعلي | منظومة مواعيد وحجوزات الصالون</span>
             </h1>
             <p class="text-xs text-brand-gray mt-0.5">
-              متابعة وجدولة مواعيد الصيانة الدورية وتوزيع مناطق الصيانة والفنيين على مدار الأسبوع والشهر
+              متابعة وجدولة مواعيد الزبائن وتوزيع الكراسي والحلاقين على مدار الأسبوع والشهر
             </p>
           </div>
         </div>
@@ -60,25 +60,26 @@
           <span>+ حجز موعد جديد</span>
         </button>
 
-        <!-- Instant Walk-In Car Entrance Button (Single Workshop Entrance) -->
+        <!-- Quick walk-in booking is disabled for this salon flow. -->
         <button
+          v-if="false"
           type="button"
           @click="openWalkInModal"
           class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-2 shadow-sm transition-all cursor-pointer active:scale-95"
-          title="تسجيل دخول فوري لسيارة بدون موعد مسبق وبدء أمر الشغل"
+          title="تسجيل دخول فوري للعميل بدون موعد مسبق وبدء أمر الشغل"
         >
-          <Car class="w-4 h-4" />
-          <span>+ دخول سيارة مباشرة (Walk-In)</span>
+          <Scissors class="w-4 h-4" />
+          <span>+ دخول عميل مباشرة (Walk-In)</span>
         </button>
 
         <!-- Secondary Navigation Link -->
         <router-link
           to="/ohda/bays-settings"
           class="px-3 py-2 rounded-xl border border-brand-gray/20 hover:border-brand-accent text-brand-dark dark:text-white font-bold text-xs flex items-center gap-1.5 transition-colors"
-          title="إعدادات مناطق الصيانة ومواعيد العمل"
+          title="إعدادات كراسي ومواعيد العمل"
         >
           <Settings class="w-3.5 h-3.5 text-brand-gray" />
-          <span>إعدادات مناطق الصيانة</span>
+          <span>إعدادات كراسي ومواعيد العمل</span>
         </router-link>
       </div>
     </div>
@@ -117,13 +118,13 @@
           </span>
         </div>
         <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold">
-          <Car class="w-5 h-5" />
+          <Scissors class="w-5 h-5" />
         </div>
       </div>
 
       <div class="p-4 rounded-2xl bg-brand-white dark:bg-white/5 border border-brand-gray/15 shadow-xs flex items-center justify-between">
         <div>
-          <span class="text-[11px] text-brand-gray block">نسبة إشغال مناطق صيانة الورشة</span>
+          <span class="text-[11px] text-brand-gray block">نسبة إشغال مناطق صيانة الصالون</span>
           <span class="text-2xl font-black font-mono text-brand-accent mt-1 block">
             {{ todayCapacityPct }}%
           </span>
@@ -169,7 +170,7 @@
               <input
                 v-model="sidebarSearch"
                 type="text"
-                placeholder="بحث باسم العميل أو اللوحة..."
+                placeholder="بحث باسم العميل أو رقم الهاتف..."
                 class="w-full pr-8 pl-3 py-1.5 rounded-xl border border-brand-gray/20 bg-brand-light/30 dark:bg-brand-dark text-xs text-brand-dark dark:text-white"
               />
             </div>
@@ -199,9 +200,6 @@
 
               <div class="flex items-center justify-between text-[11px] text-brand-gray">
                 <span>{{ bk.bayName || 'منطقة صيانة' }}</span>
-                <span class="font-mono bg-black/5 dark:bg-white/10 px-1.5 py-0.5 rounded text-[10px] text-brand-dark dark:text-white font-bold">
-                  {{ bk.plateNumber || 'بدون لوحة' }}
-                </span>
               </div>
 
               <div v-if="bk.services && bk.services.length > 0" class="text-[10px] text-brand-accent truncate">
@@ -225,7 +223,7 @@
             </div>
             <div class="flex items-center gap-2">
               <span class="w-3 h-3 rounded-full bg-purple-600 shrink-0"></span>
-              <span>حضر بالورشة</span>
+              <span>حضر بالصالون</span>
             </div>
             <div class="flex items-center gap-2">
               <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
@@ -443,8 +441,6 @@
 
                     <!-- Plate & Model -->
                     <div class="flex items-center gap-1 text-[10px] text-brand-gray truncate">
-                      <span class="bg-black/5 dark:bg-white/10 px-1 rounded font-mono font-bold">{{ bk.plateNumber || 'بدون لوحة' }}</span>
-                      <span v-if="bk.vehicleModel" class="truncate">{{ bk.vehicleModel }}</span>
                     </div>
 
                     <!-- Service Chip -->
@@ -519,8 +515,6 @@
                   </div>
 
                   <div class="flex items-center gap-1.5 mt-1 text-[10px] opacity-90 truncate">
-                    <span class="font-mono font-bold bg-black/10 dark:bg-white/10 px-1 rounded">{{ bk.plateNumber || 'بدون لوحة' }}</span>
-                    <span v-if="bk.vehicleModel" class="truncate">{{ bk.vehicleModel }}</span>
                   </div>
 
                   <div v-if="bk.services && bk.services.length > 0" class="mt-1 text-[10px] opacity-80 truncate">
@@ -543,8 +537,8 @@
     <OhdaModal
       :visible="showNewBookingModal"
       @close="showNewBookingModal = false"
-      title="تسجيل حجز موعد جديد بالورشة"
-      description="أدخل بيانات العميل والمركبة واختر منطقة الصيانة والخدمات المطلوبة مع التحقق الفوري من التوفر"
+      title="تسجيل حجز موعد جديد بالصالون"
+      description="أدخل بيانات العميل واختر الكرسي والخدمات المطلوبة مع التحقق الفوري من التوفر"
       :icon="CalendarDays"
       :close-on-backdrop="false"
       max-width="max-w-xl"
@@ -573,12 +567,12 @@
           </div>
         </div>
 
-        <!-- Section 1: Customer & Car -->
+        <!-- Customer and salon service details -->
         <div class="p-3.5 bg-brand-light/40 dark:bg-white/5 rounded-2xl border border-brand-gray/15 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h4 class="font-bold text-brand-dark dark:text-white flex items-center gap-1.5 text-xs">
               <User class="w-4 h-4 text-brand-accent" />
-              <span>بيانات العميل والمركبة</span>
+              <span>بيانات العميل</span>
             </h4>
 
             <div class="flex items-center gap-2">
@@ -586,7 +580,7 @@
                 type="button"
                 @click="openAddClientModal"
                 class="px-2.5 py-1 rounded-xl bg-brand-accent/20 hover:bg-brand-accent/30 text-brand-dark dark:text-brand-accent font-bold text-[11px] flex items-center gap-1 transition-all cursor-pointer border border-brand-accent/30 shadow-2xs active:scale-95"
-                title="إضافة عميل جديد ومركبته لقاعدة البيانات مباشرة"
+              title="إضافة عميل جديد لقاعدة بيانات الصالون"
               >
                 <UserPlus class="w-3.5 h-3.5" />
                 <span>+ عميل جديد</span>
@@ -597,9 +591,9 @@
                 @click="toggleWalkInMode"
                 class="text-[10px] px-2.5 py-1 rounded-lg border transition-colors cursor-pointer"
                 :class="isWalkInClient ? 'border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold' : 'border-brand-gray/20 text-brand-gray hover:text-brand-dark'"
-                title="التبديل بين عميل مسجل بالورشة أو حجز سريع لزائر"
+                title="التبديل بين عميل مسجل بالصالون أو حجز سريع لزائر"
               >
-                {{ isWalkInClient ? 'عميل مسجل بالورشة' : 'حجز سريع (زائر)' }}
+                {{ isWalkInClient ? 'عميل مسجل بالصالون' : 'حجز سريع (زائر)' }}
               </button>
             </div>
           </div>
@@ -630,7 +624,7 @@
                   <span class="text-brand-gray text-[11px] font-mono">({{ bookingForm.newClientPhone }})</span>
                 </div>
                 <div v-else class="text-brand-gray/70">
-                  ابحث واختر العميل بالاسم أو رقم الهاتف أو اللوحة...
+                  ابحث واختر العميل بالاسم أو رقم الهاتف...
                 </div>
                 <ChevronDown class="w-4 h-4 text-brand-gray shrink-0 transition-transform duration-200" :class="{ 'rotate-180': isClientDropdownOpen }" />
               </div>
@@ -647,7 +641,8 @@
                     <input
                       v-model="clientSearchQuery"
                       type="text"
-                      placeholder="اكتب اسم العميل، الهاتف، أو اللوحة..."
+                      placeholder="ابحث باسم العميل أو رقم الهاتف..."
+                      autofocus
                       class="w-full pr-8 pl-3 py-1.5 rounded-xl border border-brand-gray/20 bg-white dark:bg-brand-dark text-xs text-brand-dark dark:text-white"
                       @click.stop
                     />
@@ -685,29 +680,20 @@
                       </div>
                       <div class="text-[11px] font-mono text-brand-gray flex items-center gap-2">
                         <span>{{ c.phone }}</span>
-                        <span v-if="c.carPlate" class="text-brand-dark/70 dark:text-slate-300 font-bold">| {{ c.carPlate }}</span>
                       </div>
                     </div>
 
-                    <div class="text-left shrink-0">
-                      <span v-if="c.vehiclesCount > 1" class="text-[10px] bg-blue-500/10 text-blue-600 px-1.5 py-0.5 rounded font-mono font-bold">
-                        {{ c.vehiclesCount }} سيارات
-                      </span>
-                      <span v-else-if="c.carModel" class="text-[10px] text-brand-gray">
-                        {{ c.carModel }}
-                      </span>
-                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- Vehicle Selection for Chosen Client -->
-            <div v-if="bookingForm.clientId" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-brand-gray/10">
+            <div v-if="false && bookingForm.clientId" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-brand-gray/10">
               <!-- Vehicle Dropdown (in case client has multiple cars) -->
               <div>
                 <label class="block font-semibold mb-1 text-xs flex items-center justify-between">
-                  <span>مركبة العميل المحددة للورشة <span class="text-red-500">*</span></span>
+                  <span>مركبة العميل المحددة للصالون <span class="text-red-500">*</span></span>
                   <span v-if="clientVehicles.length > 1" class="text-[10px] text-brand-accent font-bold font-mono">
                     ({{ clientVehicles.length }} سيارات مسجلة)
                   </span>
@@ -809,7 +795,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div v-if="false" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block font-semibold mb-1 flex items-center justify-between">
                   <span>رقم اللوحة</span>
@@ -850,7 +836,7 @@
           </div>
 
           <!-- Odometer & Car History Timeline Section for Booking -->
-          <div v-if="bookingForm.vehicleId || bookingForm.newVehiclePlate || vehicleRecentVisits.length > 0" class="pt-3 border-t border-brand-gray/10 space-y-2.5">
+          <div v-if="false && (bookingForm.vehicleId || bookingForm.newVehiclePlate || vehicleRecentVisits.length > 0)" class="pt-3 border-t border-brand-gray/10 space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
               <div>
                 <label class="block font-semibold mb-1 text-xs flex items-center justify-between">
@@ -910,7 +896,7 @@
               <div class="flex items-center justify-between text-xs font-bold text-purple-900 dark:text-purple-200">
                 <span class="flex items-center gap-1.5">
                   <History class="w-3.5 h-3.5 text-purple-600" />
-                  <span>تاريخ زيارات وصيانة المركبة بالورشة</span>
+                  <span>تاريخ زيارات وصيانة المركبة بالصالون</span>
                 </span>
                 <span class="text-[10px] text-purple-700 dark:text-purple-300 font-mono">آخر 5 زيارات</span>
               </div>
@@ -956,7 +942,7 @@
         <!-- Section 2: Bay, Date, Time & Tech -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1">منطقة الصيانة <span class="text-red-500">*</span></label>
+            <label class="block font-semibold mb-1">كرسي<span class="text-red-500">*</span></label>
             <select
               v-model="bookingForm.bayId"
               @change="checkAvailabilityRealtime"
@@ -970,7 +956,7 @@
           </div>
 
           <div>
-            <label class="block font-semibold mb-1">الفني المسؤول (اختياري)</label>
+            <label class="block font-semibold mb-1">الحلاق المسؤول (اختياري)</label>
             <select
               v-model="bookingForm.technicianEmployeeId"
               @change="checkAvailabilityRealtime"
@@ -1025,7 +1011,7 @@
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <label class="block font-semibold text-xs">
-              الخدمات المطلوب حجزها بالورشة (اختر خدمة أو أكثر)
+              الخدمات المطلوب حجزها بالصالون (اختر خدمة أو أكثر)
             </label>
             <span v-if="selectedServiceIds.length > 0" class="text-[11px] font-bold text-brand-accent">
               تم اختيار {{ selectedServiceIds.length }} خدمات
@@ -1149,7 +1135,7 @@
           <textarea
             v-model="bookingForm.notes"
             rows="2"
-            placeholder="مثال: العميل يشتكي من صوت صفارة مع الفرامل..."
+            placeholder="مثال: العميل ..."
             class="w-full px-3 py-1.5 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white"
           ></textarea>
         </div>
@@ -1212,7 +1198,7 @@
             </div>
           </div>
 
-          <div class="text-left space-y-1">
+          <div v-if="false" class="text-left space-y-1">
             <span class="inline-block px-2.5 py-1 rounded-lg bg-black/10 dark:bg-white/10 font-mono font-bold text-xs text-brand-dark dark:text-white">
               {{ selectedBooking.plateNumber || 'بدون لوحة' }}
             </span>
@@ -1284,7 +1270,7 @@
               @click="changeStatus(selectedBooking.id, 3)"
               class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
             >
-              <Car class="w-3.5 h-3.5" />
+          <Scissors class="w-3.5 h-3.5" />
               <span>تسجيل وصول (حضر)</span>
             </button>
 
@@ -1418,9 +1404,9 @@
         </div>
 
         <!-- Initial Vehicle for the New Client -->
-        <div class="p-3 bg-brand-light/40 dark:bg-white/5 rounded-xl border border-brand-gray/15 space-y-2.5">
+        <div v-if="false" class="p-3 bg-brand-light/40 dark:bg-white/5 rounded-xl border border-brand-gray/15 space-y-2.5">
           <div class="font-bold text-brand-dark dark:text-white flex items-center gap-1.5 text-xs">
-            <Car class="w-3.5 h-3.5 text-brand-accent" />
+            <Scissors class="w-3.5 h-3.5 text-brand-accent" />
             <span>بيانات المركبة الأولى للعميل (اختياري)</span>
           </div>
 
@@ -1492,11 +1478,11 @@
 
     <!-- 7. Modal: Instant Walk-In Entrance (All car arrivals happen inside Reservations Page) -->
     <OhdaModal
-      :visible="showWalkInModal"
+      :visible="false && showWalkInModal"
       @close="showWalkInModal = false"
-      title="تسجيل دخول سيارة مباشرة للورشة (Walk-In)"
-      description="بوابة الدخول الوحيدة للسيارات — يُسجَّل حجز فوري بالورشة وبدء أمر الشغل بنقرة واحدة"
-      :icon="Car"
+      title="تسجيل دخول سيارة مباشرة للصالون (Walk-In)"
+      description="بوابة الدخول الوحيدة للسيارات — يُسجَّل حجز فوري بالصالون وبدء أمر الشغل بنقرة واحدة"
+      :icon="Scissors"
       max-width="max-w-lg"
       :close-on-backdrop="false"
     >
@@ -1689,12 +1675,12 @@
     </OhdaModal>
 
     <!-- Vehicle & Client History Modal -->
-    <VehicleHistoryModal
+    <!-- <VehicleHistoryModal
       v-model:visible="showBookingVehicleHistory"
       :vehicle-id="bookingHistoryVehicleId"
       :vehicle-data="bookingHistoryVehicleData"
       @close="showBookingVehicleHistory = false"
-    />
+    /> -->
   </div>
 </template>
 
@@ -1709,7 +1695,7 @@ import { useOhdaLookupStore } from "../stores/useOhdaLookupStore";
 import { useOhdaConfirmStore } from "../stores/useOhdaConfirmStore";
 import apiClient from "@/utilities/apiClient";
 import OhdaModal from "../components/OhdaModal.vue";
-import VehicleHistoryModal from "../components/VehicleHistoryModal.vue";
+//import VehicleHistoryModal from "../components/VehicleHistoryModal.vue";
 import { buildBlankJobOrderHtml, printHtmlDocument } from "../utils/printHelper";
 import { getBranchSettings } from "../utilities/themeManager";
 import { exportToExcelCsv } from "../utils/excelHelper";
@@ -1723,7 +1709,7 @@ import {
   Filter,
   User,
   AlertTriangle,
-  Car,
+  Scissors,
   Wrench,
   CheckCircle2,
   UserX,
@@ -2086,9 +2072,7 @@ const filteredClientsList = computed(() => {
   const q = clientSearchQuery.value.trim().toLowerCase();
   return list.filter(c =>
     (c.name && c.name.toLowerCase().includes(q)) ||
-    (c.phone && c.phone.includes(q)) ||
-    (c.carPlate && c.carPlate.toLowerCase().includes(q)) ||
-    (c.carModel && c.carModel.toLowerCase().includes(q))
+    (c.phone && c.phone.includes(q))
   ).slice(0, 50);
 });
 
@@ -2272,7 +2256,6 @@ const filteredSidebarBookings = computed(() => {
     list = list.filter(b =>
       (b.clientName && b.clientName.toLowerCase().includes(q)) ||
       (b.clientPhone && b.clientPhone.includes(q)) ||
-      (b.plateNumber && b.plateNumber.toLowerCase().includes(q)) ||
       (b.bookingNumber && b.bookingNumber.toLowerCase().includes(q))
     );
   }
@@ -2344,47 +2327,14 @@ async function onSelectExistingClient(client) {
   isClientDropdownOpen.value = false;
   clientSearchQuery.value = "";
 
-  // Fetch fresh vehicles for this client
-  let vehicles = [];
-  try {
-    vehicles = await clientStore.fetchClientVehicles(client.id);
-  } catch (e) {
-    console.warn("fetchClientVehicles failed, fallback to client.vehicles", e);
-  }
-  if (!vehicles || vehicles.length === 0) {
-    vehicles = client.vehicles || [];
-  }
-  if ((!vehicles || vehicles.length === 0) && client.carPlate) {
-    vehicles = [{
-      id: null,
-      plateNumber: client.carPlate,
-      model: client.carModel || "",
-      brandName: ""
-    }];
-  }
-  clientVehicles.value = vehicles;
-
-  if (vehicles.length > 0) {
-    const firstV = vehicles[0];
-    selectedVehicleOption.value = firstV.id || firstV.plateNumber;
-    bookingForm.value.vehicleId = firstV.id || null;
-    bookingForm.value.newVehiclePlate = firstV.plateNumber;
-    bookingForm.value.newVehicleModel = [firstV.brandName || firstV.brand, firstV.model].filter(Boolean).join(" ") || firstV.model || "";
-    if (firstV.plateNumber) {
-      lookupPlate(firstV.plateNumber, "booking");
-    }
-  } else {
-    selectedVehicleOption.value = "__NEW_VEHICLE__";
-    bookingForm.value.vehicleId = null;
-    bookingForm.value.newVehiclePlate = client.carPlate || "";
-    bookingForm.value.newVehicleModel = client.carModel || "";
-    vehicleRecentVisits.value = [];
-    vehicleLastMileage.value = null;
-    showVisitsHistory.value = false;
-    if (client.carPlate) {
-      lookupPlate(client.carPlate, "booking");
-    }
-  }
+  clientVehicles.value = [];
+  selectedVehicleOption.value = "";
+  bookingForm.value.vehicleId = null;
+  bookingForm.value.newVehiclePlate = "";
+  bookingForm.value.newVehicleModel = "";
+  vehicleRecentVisits.value = [];
+  vehicleLastMileage.value = null;
+  showVisitsHistory.value = false;
 }
 
 function onVehicleOptionChanged() {
@@ -2673,7 +2623,7 @@ function openNewBookingForDay(dateStr) {
   isWalkInClient.value = false;
   clientSearchQuery.value = "";
   serviceSearchQuery.value = "";
-  isClientDropdownOpen.value = false;
+  isClientDropdownOpen.value = true;
   isServicesDropdownOpen.value = false;
   clientVehicles.value = [];
   selectedVehicleOption.value = "";
@@ -2923,7 +2873,7 @@ async function convertBookingToJob(id) {
       initialDiagnosis: "",
       rowCount: 16
     });
-    printHtmlDocument(blankOrderHtml, `أمر شغل ورشة - ${jobNum || bkSnapshot?.clientName || "جديد"}`);
+    printHtmlDocument(blankOrderHtml, `أمر شغل صالون - ${jobNum || bkSnapshot?.clientName || "جديد"}`);
 
     toast.add({
       severity: "success",
@@ -2986,7 +2936,7 @@ function exportBookingsToExcel() {
     { key: "carPlate", label: "رقم اللوحة" },
     { key: "carModel", label: "موديل وطراز السيارة" },
     { key: "bayName", label: "منطقة الصيانة" },
-    { key: "technicianName", label: "الفني المسؤول" },
+    { key: "technicianName", label: "الحلاق المسؤول" },
     { key: "durationMinutes", label: "المدة (دقيقة)" },
     { key: "estimatedTotal", label: "التكلفة التقديرية (ج.م)" },
     { key: "statusText", label: "حالة الحجز" }
@@ -3007,7 +2957,7 @@ function exportBookingsToExcel() {
     statusText: b.statusText || ""
   }));
 
-  exportToExcelCsv("جدول_مواعيد_وحجوزات_الورشة.csv", exportCols, exportData);
+  exportToExcelCsv("جدول_مواعيد_وحجوزات_الصالون.csv", exportCols, exportData);
   toast.add({ severity: "success", summary: "تصدير Excel", detail: `تم تصدير ${exportData.length} موعد وحجز بنجاح`, life: 3000 });
 }
 </script>

@@ -182,7 +182,7 @@ function StaticContent() {
 ```tsx
 import { useSWRMutation } from 'swr/mutation'
 
-function UpdateButton() {
+function Updatebutton() {
   const { trigger } = useSWRMutation('/api/user', updateUser)
   return <button onClick={() => trigger()}>Update</button>
 }

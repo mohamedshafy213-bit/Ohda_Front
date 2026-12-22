@@ -509,7 +509,7 @@
           <div class="border-b border-brand-gray/15 pb-3 flex items-start justify-between">
             <div>
               <h3 class="text-base font-extrabold text-brand-dark dark:text-white">
-                {{ activeReport.BranchName || 'مركز الصيانة' }}
+                {{ activeReport.BranchName || 'الصالون' }}
               </h3>
               <p class="text-[11px] text-brand-gray">
                 تقرير تقفيل الوردية اليومية #{{ activeReport.ShiftId }} &bull; التاريخ: {{ formatDate(activeReport.ClosedAt) }}
@@ -647,7 +647,7 @@
     <!-- Hidden Thermal Printable Template Area -->
     <div id="thermal-print-area" class="hidden">
       <div v-if="activeReport" style="text-align: center; font-family: monospace; font-size: 11px;">
-        <div style="font-size: 14px; font-weight: bold;">{{ activeReport.BranchName || 'مركز الصيانة' }}</div>
+        <div style="font-size: 14px; font-weight: bold;">{{ activeReport.BranchName || 'الصالون' }}</div>
         <div style="font-size: 11px; margin: 3px 0;">*** إيصال تقفيل الوردية اليومية ***</div>
         <div style="border-bottom: 1px dashed #000; margin: 4px 0;"></div>
         <div style="display: flex; justify-content: space-between;">
@@ -713,7 +713,7 @@
       <div v-if="activeReport" style="font-family: sans-serif; direction: rtl; text-align: right;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #2563eb; padding-bottom: 12px; margin-bottom: 15px;">
           <div>
-            <h1 style="margin: 0; font-size: 20px; color: #1e3a8a;">{{ activeReport.BranchName || 'مركز الصيانة' }}</h1>
+            <h1 style="margin: 0; font-size: 20px; color: #1e3a8a;">{{ activeReport.BranchName || 'الصالون' }}</h1>
             <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">تقرير تقفيل اليومية والوردية المالية الشامل</p>
           </div>
           <div style="text-align: left; font-family: monospace; font-size: 12px;">

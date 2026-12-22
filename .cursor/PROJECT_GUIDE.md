@@ -66,7 +66,7 @@ Use the components in `src/components/validationFields/` which integrate VeeVali
 <template>
   <Form @submit="onSubmit">
     <InputTextValid name="email" label="Email" />
-    <Button type="submit">Submit</Button>
+    <button type="submit">Submit</button>
   </Form>
 </template>
 ```
@@ -74,7 +74,7 @@ Use the components in `src/components/validationFields/` which integrate VeeVali
 ### E. Styling & UI
 
 - **Tailwind CSS**: Used for all styling.
-- **Volt Components**: Use components from `src/volt/` (e.g., `<Button>`, `<InputText>`, `<Dialog>`). They are pre-styled and consistent.
+- **Volt Components**: Use components from `src/volt/` (e.g., `<button>`, `<InputText>`, `<Dialog>`). They are pre-styled and consistent.
 - **Icons**: Icons (Lucide) are globally registered. Use them directly: `<User class="w-4 h-4" />`.
 
 ## 3. Common Workflows (Cookbook)

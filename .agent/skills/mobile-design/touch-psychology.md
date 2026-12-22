@@ -51,7 +51,7 @@ Where:
 │                                     │
 │    ┌─────────────────────────┐      │
 │    │                         │      │
-│    │    [  BUTTON  ]         │ ← Visual: 36px
+│    │    [  button  ]         │ ← Visual: 36px
 │    │                         │      │
 │    └─────────────────────────┘      │
 │                                     │ ← Hit area: 48px (padding extends)
@@ -300,7 +300,7 @@ Without haptics:
 
 ```
 ✅ DO use haptics for:
-├── Button taps
+├── button taps
 ├── Toggle switches
 ├── Picker/slider values
 ├── Pull to refresh trigger

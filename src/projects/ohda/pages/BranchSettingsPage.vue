@@ -11,13 +11,13 @@
         </div>
         <div class="space-y-1">
           <h2 class="text-base font-bold text-brand-dark dark:text-white flex items-center gap-2">
-            <span>🎉 مرحباً بك في نظام إدارة ورشة الصيانة والعناية بالسيارات!</span>
+            <span>🎉 مرحباً بك في نظام إدارة صالون الصيانة والصالون!</span>
             <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-accent/20 text-brand-accent border border-brand-accent/30">
               الخطوة الأولى: إعداد الهوية
             </span>
           </h2>
           <p class="text-xs text-brand-gray dark:text-slate-300 leading-relaxed max-w-3xl">
-            تم تعيين كلمة المرور بنجاح. يرجى الآن تخصيص هوية ورشتك (اسم المركز، الشعار، ألوان النظام المفضلة، وبيانات الفواتير) لتنعكس فوراً على لوحة التحكم وشريط النظام وكافة فواتير وأوامر الشغل المطبوعة.
+            تم تعيين كلمة المرور بنجاح. يرجى الآن تخصيص هوية ورشتك (اسم الصالون، الشعار، ألوان النظام المفضلة، وبيانات الفواتير) لتنعكس فوراً على لوحة التحكم وشريط النظام وكافة فواتير وأوامر الشغل المطبوعة.
           </p>
         </div>
       </div>
@@ -38,13 +38,13 @@
         </div>
         <div>
           <h1 class="text-xl font-bold text-brand-dark dark:text-white flex items-center gap-2">
-            <span>إعدادات وهوية ورشة العمل</span>
+            <span>إعدادات وهوية صالون العمل</span>
             <span v-if="savedBranchName" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-accent/15 text-brand-accent border border-brand-accent/30">
               {{ savedBranchName }}
             </span>
           </h1>
           <p class="text-xs text-brand-gray dark:text-slate-400 mt-0.5">
-            تخصيص اسم المركز، الشعار الرسمي، سمة وألوان النظام، بيانات التواصل، وترويسة الفواتير
+            تخصيص اسم الصالون، الشعار الرسمي، سمة وألوان النظام، بيانات التواصل، وترويسة الفواتير
           </p>
         </div>
       </div>
@@ -79,7 +79,7 @@
         <div class="bg-brand-white dark:bg-white/5 p-6 rounded-2xl border border-brand-gray/10 shadow-sm space-y-4">
           <div class="flex items-center gap-2.5 border-b border-brand-gray/10 pb-3">
             <Building2 class="w-5 h-5 text-brand-accent" />
-            <h2 class="text-sm font-bold text-brand-dark dark:text-white">بيانات واسم المركز التجاري</h2>
+            <h2 class="text-sm font-bold text-brand-dark dark:text-white">بيانات واسم الصالون التجاري</h2>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -87,7 +87,7 @@
               <div class="flex items-center justify-between mb-1.5">
                 <label class="block text-xs font-bold text-brand-dark dark:text-slate-200 flex items-center gap-1.5">
                   <Lock class="w-3.5 h-3.5 text-brand-gray" />
-                  <span>اسم المركز / الفرع المرخص</span>
+                  <span>اسم الصالون / الفرع المرخص</span>
                 </label>
                 <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 rounded-full">
                   <ShieldCheck class="w-3.5 h-3.5 text-emerald-500" />
@@ -106,7 +106,7 @@
                 />
               </div>
               <span v-if="!isSuperAdmin" class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold block mt-1">
-                اسم المركز مثبت وفق ترخيص المنصة ولا يمكن تعديله إلا من الإدارة العليا (SuperAdmin).
+                اسم الصالون مثبت وفق ترخيص المنصة ولا يمكن تعديله إلا من الإدارة العليا (SuperAdmin).
               </span>
             </div>
 
@@ -146,7 +146,7 @@
           <div class="flex items-center justify-between border-b border-brand-gray/10 pb-3">
             <div class="flex items-center gap-2.5">
               <ImageIcon class="w-5 h-5 text-brand-accent" />
-              <h2 class="text-sm font-bold text-brand-dark dark:text-white">شعار الورشة الرسمي (Logo)</h2>
+              <h2 class="text-sm font-bold text-brand-dark dark:text-white">شعار الصالون الرسمي (Logo)</h2>
             </div>
             <button
               v-if="form.logoUrl"
@@ -184,7 +184,7 @@
 
                 <div class="space-y-0.5">
                   <p class="text-xs font-bold text-brand-dark dark:text-white">
-                    اضغط هنا لاختيار شعار الورشة أو اسحبه وأفلته
+                    اضغط هنا لاختيار شعار الصالون أو اسحبه وأفلته
                   </p>
                   <p class="text-[10px] text-brand-gray">
                     يدعم PNG, JPG, SVG, WebP (الحجم الموصى به: مربع أو مستطيل بدقة واضحة)
@@ -200,11 +200,11 @@
               <!-- 1. Topbar Preview -->
               <div class="p-3 rounded-xl bg-brand-dark text-white border border-white/10 flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-brand-accent flex items-center justify-center overflow-hidden shrink-0 shadow-md">
-                  <img v-if="form.logoUrl" :src="form.logoUrl" alt="شعار الورشة" class="w-full h-full object-cover" />
+                  <img v-if="form.logoUrl" :src="form.logoUrl" alt="شعار الصالون" class="w-full h-full object-cover" />
                   <Box v-else class="w-5 h-5 text-brand-dark" />
                 </div>
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-white truncate">{{ form.branchName || 'اسم المركز' }}</div>
+                  <div class="text-xs font-bold text-white truncate">{{ form.branchName || 'اسم الصالون' }}</div>
                   <div class="text-[9px] text-brand-accent font-mono">شريط التنقل العلوي</div>
                 </div>
               </div>
@@ -217,7 +217,7 @@
                     <Wrench v-else class="w-5 h-5 text-slate-400" />
                   </div>
                   <div>
-                    <div class="text-xs font-bold text-slate-900 leading-tight">{{ form.branchName || 'مركز الصيانة المعتمد' }}</div>
+                    <div class="text-xs font-bold text-slate-900 leading-tight">{{ form.branchName || 'الصالون المعتمد' }}</div>
                     <div class="text-[9px] text-slate-500">{{ form.slogan || 'فاتورة ضريبية رسمية' }}</div>
                   </div>
                 </div>
@@ -448,14 +448,14 @@
               <span class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
               <div>
                 <div class="font-bold text-brand-dark dark:text-white">1. تذكير بموعد الحجز (قبل 24 ساعة)</div>
-                <div class="text-[11px] text-brand-gray mt-0.5">يرسل النظام رسالة تذكير تلقائية للعميل بالموعد وتفاصيل السيارة ورابط الورشة.</div>
+                <div class="text-[11px] text-brand-gray mt-0.5">يرسل النظام تذكيراً تلقائياً للعميل بموعده ورابط الصالون.</div>
               </div>
             </div>
 
             <div class="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-start gap-2.5 text-xs">
               <span class="w-2 h-2 rounded-full bg-purple-500 mt-1.5 shrink-0"></span>
               <div>
-                <div class="font-bold text-brand-dark dark:text-white">2. إشعار انتهاء الصيانة وجاهزية السيارة</div>
+                <div class="font-bold text-brand-dark dark:text-white">2. إشعار اكتمال الخدمة</div>
                 <div class="text-[11px] text-brand-gray mt-0.5">يتم إشعار العميل فوراً عند نقل أمر الشغل إلى "مكتمل وجاهز للدفع" مع توضيح الحساب.</div>
               </div>
             </div>
@@ -536,7 +536,7 @@
 
               <div>
                 <label class="block text-[11px] font-bold text-brand-dark dark:text-slate-200 mb-1">عنوان الفاتورة</label>
-                <input v-model="activeProfile.title" type="text" placeholder="فاتورة صيانة وقطع غيار" class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
+                <input v-model="activeProfile.title" type="text" placeholder="فاتورة صيانة ومنتجات" class="w-full px-3 py-2 rounded-xl text-xs bg-brand-light dark:bg-white/5 border border-brand-gray/25" />
               </div>
 
               <div v-for="section in profileToggleSections" :key="section.title" class="space-y-1.5">
@@ -548,7 +548,7 @@
                     @click="setWorkshopIdentity(!workshopIdentityHidden)"
                     class="text-[10px] font-bold text-brand-accent hover:underline cursor-pointer"
                   >
-                    {{ workshopIdentityHidden ? 'إظهار بيانات الورشة' : 'إخفاء كل بيانات الورشة' }}
+                    {{ workshopIdentityHidden ? 'إظهار بيانات الصالون' : 'إخفاء كل بيانات الصالون' }}
                   </button>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5 text-[11px]">
@@ -575,8 +575,8 @@
                 <div class="flex items-center gap-2 min-h-[1rem]">
                   <img v-if="activeProfile.showLogo && form.logoUrl" :src="form.logoUrl" class="w-8 h-8 object-contain rounded" />
                   <div>
-                    <div v-if="activeProfile.showBranchName" class="font-bold text-xs" :style="{ color: form.primaryColor || form.themeColor }">{{ form.branchName || 'اسم المركز' }}</div>
-                    <div v-if="activeProfile.showBranchContact" class="text-slate-500">{{ form.address || 'عنوان المركز' }} • {{ form.contactPhone || '010xxxxxxx' }}</div>
+                    <div v-if="activeProfile.showBranchName" class="font-bold text-xs" :style="{ color: form.primaryColor || form.themeColor }">{{ form.branchName || 'اسم الصالون' }}</div>
+                    <div v-if="activeProfile.showBranchContact" class="text-slate-500">{{ form.address || 'عنوان الصالون' }} • {{ form.contactPhone || '010xxxxxxx' }}</div>
                     <div v-if="activeProfile.showTaxInfo && (form.taxNumber || form.crNumber)" class="text-[9px] text-slate-400 font-mono">
                       ضريبي: {{ form.taxNumber || '—' }} | س.ت: {{ form.crNumber || '—' }}
                     </div>
@@ -591,8 +591,7 @@
               <div class="flex flex-wrap justify-between gap-x-3 text-[9px] bg-slate-50 p-1.5 rounded">
                 <span>العميل: أحمد علي</span>
                 <span v-if="activeProfile.showCustomerPhone">الهاتف: 0100xxxxxxx</span>
-                <span v-if="activeProfile.showCarDetails">السيارة: أ ب ج 1234 — هيونداي إلنترا</span>
-                <span v-if="activeProfile.showMechanic">الفني: مصطفى</span>
+                <span v-if="activeProfile.showMechanic">الحلاق: مصطفى</span>
               </div>
               <div class="flex justify-between items-end font-bold border-t pt-1.5">
                 <div class="space-y-0.5">
@@ -691,16 +690,16 @@ const savedBranchName = ref("");
 // ---- Invoice types (client / company), each with its own print profile ----
 const invoiceTypes = [
   { key: "client", label: "فاتورة العميل", hint: "الفاتورة التي تُسلَّم للعميل الفرد عند الطباعة أو الإرسال عبر واتساب." },
-  { key: "company", label: "فاتورة الشركة", hint: "فاتورة مستقلة للشركات أو الجهات، يمكن إخفاء بيانات الورشة منها بالكامل." }
+  { key: "company", label: "فاتورة الشركة", hint: "فاتورة مستقلة للشركات أو الجهات، يمكن إخفاء بيانات الصالون منها بالكامل." }
 ];
 const activeInvoiceType = ref("client");
 
 const profileToggleSections = [
   {
-    title: "بيانات الورشة",
+    title: "بيانات الصالون",
     workshop: true,
     options: [
-      { key: "showBranchName", label: "اسم الورشة" },
+      { key: "showBranchName", label: "اسم الصالون" },
       { key: "showLogo", label: "الشعار" },
       { key: "showBranchContact", label: "العنوان والهاتف" },
       { key: "showTaxInfo", label: "الرقم الضريبي والسجل" }
@@ -719,8 +718,7 @@ const profileToggleSections = [
     title: "محتوى الفاتورة",
     options: [
       { key: "showCustomerPhone", label: "هاتف العميل" },
-      { key: "showCarDetails", label: "تفاصيل السيارة" },
-      { key: "showMechanic", label: "اسم الفني" },
+      { key: "showMechanic", label: "اسم الحلاق" },
       { key: "showPayments", label: "المدفوع والمتبقي" },
       { key: "showNotes", label: "الملاحظات والتنبيهات" }
     ]
@@ -794,7 +792,7 @@ const form = ref({
   showMechanic: true,
   showNotes: true,
   footerText: "",
-  warrantyTermsText: "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب وقطع الغيار الأصلية. لا يشمل الضمان سوء الاستخدام.",
+  warrantyTermsText: "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب والمنتجات الأصلية. لا يشمل الضمان سوء الاستخدام.",
   thankYouMessage: "شكراً لزيارتكم — نسعد بخدمتكم دائماً",
   primaryColor: "#7C3AED",
   numberingPrefix: "INV-",
@@ -803,7 +801,7 @@ const form = ref({
   expiryAlertDays: 30,
   costDiffWarnPercent: 30,
   returnWindowDays: 14,
-  warrantyTerms: "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب وقطع الغيار الأصلية. لا يشمل الضمان سوء الاستخدام.",
+  warrantyTerms: "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب والمنتجات الأصلية. لا يشمل الضمان سوء الاستخدام.",
   themeColor: "#10b981",
   printFormat: "a4",
   currency: "EGP",
@@ -882,7 +880,7 @@ function resetToDefaults() {
   form.value.themeColor = "#10b981";
   form.value.printFormat = "a4";
   form.value.showLogoOnPrint = true;
-  form.value.warrantyTerms = "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب وقطع الغيار الأصلية. لا يشمل الضمان سوء الاستخدام.";
+  form.value.warrantyTerms = "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب والمنتجات الأصلية. لا يشمل الضمان سوء الاستخدام.";
   applyTheme("#10b981", false);
 }
 
@@ -958,7 +956,7 @@ async function loadSettings() {
 
 async function saveAllSettings() {
   if (!form.value.branchName) {
-    form.value.branchName = savedBranchName.value || authStore.branchName || "مركز الصيانة المعتمد";
+    form.value.branchName = savedBranchName.value || authStore.branchName || "الصالون المعتمد";
   }
 
   saving.value = true;
@@ -1028,8 +1026,8 @@ async function saveAllSettings() {
     toast.add({
       severity: "success",
       summary: "تم الحفظ بنجاح",
-      detail: "تم تحديث إعدادات وهوية الورشة والشعار وسمة الألوان بنجاح!",
-      detail: "تم تحديث إعدادات وهوية الورشة والشعار وسمة الألوان والعملة بنجاح!",
+      detail: "تم تحديث إعدادات وهوية الصالون والشعار وسمة الألوان بنجاح!",
+      detail: "تم تحديث إعدادات وهوية الصالون والشعار وسمة الألوان والعملة بنجاح!",
       life: 4000
     });
 
@@ -1043,8 +1041,8 @@ async function saveAllSettings() {
     toast.add({
       severity: "success",
       summary: "تم الحفظ",
-      detail: "تم حفظ هوية الورشة والألوان المعتمدة بنجاح",
-      detail: "تم حفظ هوية الورشة والألوان والعملة بنجاح",
+      detail: "تم حفظ هوية الصالون والألوان المعتمدة بنجاح",
+      detail: "تم حفظ هوية الصالون والألوان والعملة بنجاح",
       life: 4000
     });
   } finally {

@@ -68,7 +68,7 @@ App Builder Process:
    ├─ Database schema (users, posts, likes, follows)
    ├─ API routes (12 endpoints)
    ├─ Pages (feed, profile, upload)
-   └─ Components (PostCard, Feed, LikeButton)
+   └─ Components (PostCard, Feed, Likebutton)
 4. Coordinate agents
 5. Report progress
 6. Start preview

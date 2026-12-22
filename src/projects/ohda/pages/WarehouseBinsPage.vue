@@ -8,7 +8,7 @@
           {{ $t('ohda.warehouseBins.title') }}
         </h1>
         <p class="text-xs text-brand-gray dark:text-slate-400 mt-1">
-          إدارة المستودعات الرئيسية (مخزن قطع الغيار، مخزن الزيوت) وتوزيع الأرفف والأماكن التخزينية
+          إدارة المستودعات الرئيسية (مخزن المنتجات، مخزن الزيوت) وتوزيع الأرفف والأماكن التخزينية
         </p>
       </div>
 
@@ -43,7 +43,7 @@
             class="!bg-amber-500/10 hover:!bg-amber-500/20 !text-amber-600 dark:!text-amber-400 !border !border-amber-500/30 !text-xs !font-bold !px-3 !py-2 !rounded-xl cursor-pointer flex items-center gap-1.5 transition-all"
           >
             <Sparkles class="w-3.5 h-3.5" />
-            <span>تهيئة المخازن القياسية (قطع غيار + زيوت)</span>
+            <span>تهيئة المخازن القياسية (منتجات + زيوت)</span>
           </Button>
 
           <Button
@@ -386,7 +386,7 @@
           <InputText
             v-model="deptForm.name"
             required
-            placeholder="مثال: مخزن قطع الغيار، مخزن الزيوت والسوائل..."
+            placeholder="مثال: مخزن المنتجات، مخزن الزيوت والسوائل..."
             class="w-full !bg-brand-light dark:!bg-brand-dark/50 !border-brand-gray/25 focus:!border-brand-accent !text-brand-dark dark:!text-white rounded-xl"
             autofocus
           />
@@ -399,7 +399,7 @@
           <Textarea
             v-model="deptForm.description"
             rows="3"
-            placeholder="مثال: الدور الأرضي بجوار ورشة الميكانيكا، مخصص للزيوت والفلاتر..."
+            placeholder="مثال: الدور الأرضي بجوار صالون الخدمات، مخصص للزيوت والفلاتر..."
             class="w-full !bg-brand-light dark:!bg-brand-dark/50 !border-brand-gray/25 focus:!border-brand-accent !text-brand-dark dark:!text-white rounded-xl"
           />
         </div>
@@ -1062,8 +1062,8 @@ async function handleDeleteDept() {
 async function seedDefaultDepartments() {
   try {
     await binStore.createDepartment({
-      name: "مخزن قطع الغيار",
-      description: "المستودع الرئيسي لقطع الغيار والمكونات الميكانيكية والكهربائية"
+      name: "مخزن المنتجات",
+      description: "المستودع الرئيسي لالمنتجات والمكونات الميكانيكية والكهربائية"
     });
     await binStore.createDepartment({
       name: "مخزن الزيوت والسوائل",

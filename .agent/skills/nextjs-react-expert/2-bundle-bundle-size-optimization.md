@@ -31,7 +31,7 @@ import { Check, X, Menu } from 'lucide-react'
 // Loads 1,583 modules, takes ~2.8s extra in dev
 // Runtime cost: 200-800ms on every cold start
 
-import { Button, TextField } from '@mui/material'
+import { button, TextField } from '@mui/material'
 // Loads 2,225 modules, takes ~4.2s extra in dev
 ```
 
@@ -43,7 +43,7 @@ import X from 'lucide-react/dist/esm/icons/x'
 import Menu from 'lucide-react/dist/esm/icons/menu'
 // Loads only 3 modules (~2KB vs ~1MB)
 
-import Button from '@mui/material/Button'
+import button from '@mui/material/button'
 import TextField from '@mui/material/TextField'
 // Loads only what you use
 ```
@@ -201,7 +201,7 @@ Preload heavy bundles before they're needed to reduce perceived latency.
 **Example (preload on hover/focus):**
 
 ```tsx
-function EditorButton({ onClick }: { onClick: () => void }) {
+function Editorbutton({ onClick }: { onClick: () => void }) {
   const preload = () => {
     if (typeof window !== 'undefined') {
       void import('./monaco-editor')

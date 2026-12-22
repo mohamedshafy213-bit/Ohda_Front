@@ -563,10 +563,10 @@ From `src/components/` (auto-registered by unplugin-vue-components):
 |---|---|
 | `<SearchField v-model="search" />` | Search input |
 | `<Paginator :currentPage :itemsPerPage :totalItems @page-change />` | Pagination |
-| `<EditButton @click="edit(data)" />` | Edit action button |
+| `<EditButton @click="edit(data)" />` | Edit action Button |
 | `<DeleteButtonPrompt :itemType :itemName :confirm />` | Delete with confirmation |
-| `<DeleteButton @click />` | Simple delete button |
-| `<ViewButton @click />` | View/detail button |
+| `<DeleteButton @click />` | Simple delete Button |
+| `<ViewButton @click />` | View/detail Button |
 | `<LoadingSection />` | Centered loading spinner |
 | `<LoadingSpinner />` | Inline spinner |
 | `<ConfirmDialog />` | Generic confirm dialog |

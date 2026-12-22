@@ -49,7 +49,7 @@ One file (path TBD when implementing), roughly:
         {
           "key": "c_academic_years_add",
           "description": "Open add dialog / submit create",
-          "ui": ["Button toolbar", "Dialog primary"],
+          "ui": ["button toolbar", "Dialog primary"],
           "apis": [
             {
               "http": "POST",
@@ -94,7 +94,7 @@ From paths like `/sis_api/AcademicCalendarDetail/CreateRecurringVacations`, set 
 
 ## Phase 3 — API + controller for command-backed controls
 
-For each **`c_*`** (and each command `Button` / `EditButton` / `DeleteButtonPrompt` / toolbar action you are adding to the registry):
+For each **`c_*`** (and each command `button` / `Editbutton` / `DeletebuttonPrompt` / toolbar action you are adding to the registry):
 
 1. Trace the handler to the **Pinia store** or inline calls in the component.
 2. Record **only non-read HTTP** used to perform the command: POST, PUT, PATCH, DELETE (and any custom “action” POST such as `.../CreateRecurringVacations`). Use method + path as in code (e.g. `` `/sis_api/AcademicYear/${id}` ``).

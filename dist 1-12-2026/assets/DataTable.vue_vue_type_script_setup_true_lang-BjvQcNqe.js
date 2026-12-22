@@ -41,7 +41,7 @@ import{m as $,p as V,q as B,r as I,t as S,v as P}from"./vendor-primevue-C5V6xtHy
                 p-checked:border-brand-accent p-checked:bg-brand-accent p-checked:text-brand-dark
                 peer-focus-visible:outline-1 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-accent peer-focus-visible:outline 
                 p-disabled:bg-brand-light p-disabled:border-brand-gray/25 p-disabled:text-brand-gray
-                shadow-sm transition-colors duration-200`,icon:"text-sm w-[0.875rem] h-[0.875rem] transition-none"},rowToggleButton:`inline-flex items-center justify-center overflow-hidden relative w-7 h-7 cursor-pointer select-none
+                shadow-sm transition-colors duration-200`,icon:"text-sm w-[0.875rem] h-[0.875rem] transition-none"},rowTogglebutton:`inline-flex items-center justify-center overflow-hidden relative w-7 h-7 cursor-pointer select-none
             transition-colors duration-200 rounded-full border-none bg-transparent
             text-brand-gray enabled:hover:bg-brand-light enabled:hover:text-brand-dark
             focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-brand-accent

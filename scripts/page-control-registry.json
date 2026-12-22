@@ -92,7 +92,7 @@
                     "description": "Edit year from table and dialog; academic calendar create/recurring/holiday/detail delete (gated by same key via canEditCalendar).",
                     "status": "implemented",
                     "ui": [
-                        "academicYearsPage.vue — EditButton",
+                        "academicYearsPage.vue — Editbutton",
                         "addAcademicYear.vue — Submit when editing",
                         "academicCalendarDialog.vue — create calendar, save recurring, add holiday, delete holiday row"
                     ],
@@ -138,7 +138,7 @@
                     "key": "c_academic_years_delete",
                     "description": "Delete academic year from table row.",
                     "status": "implemented",
-                    "ui": ["academicYearsPage.vue — DeleteButtonPrompt"],
+                    "ui": ["academicYearsPage.vue — DeletebuttonPrompt"],
                     "apis": [
                         {
                             "order": 1,
@@ -152,7 +152,7 @@
             "unrestrictedUiActions": [
                 {
                     "description": "Open academic calendar dialog (row calendar icon). No hasAllowedControl; calendar mutations still require c_academic_years_edit.",
-                    "ui": ["academicYearsPage.vue — row calendar Button"],
+                    "ui": ["academicYearsPage.vue — row calendar button"],
                     "status": "no_control_key",
                     "suggestedControlKey": "c_academic_years_configure_calendar",
                     "pageDataReadsNote": "Uses GET …/AcademicCalendar/ByAcademicYear/{id} from pageDataApis when dialog opens."
@@ -587,7 +587,7 @@
                     "key": "c_academic_levels_delete",
                     "description": "Delete level",
                     "status": "implemented",
-                    "ui": ["academicLevelsPage.vue — DeleteButtonPrompt"],
+                    "ui": ["academicLevelsPage.vue — DeletebuttonPrompt"],
                     "apis": [
                         {
                             "http": "DELETE",
@@ -1095,7 +1095,7 @@
                     "status": "implemented",
                     "description": "Edit hall from table and dialog submit.",
                     "ui": [
-                        "roomsPage.vue — EditButton",
+                        "roomsPage.vue — Editbutton",
                         "addRoom.vue — Submit when editing"
                     ],
                     "apis": [
@@ -1110,7 +1110,7 @@
                     "key": "c_rooms_delete",
                     "status": "implemented",
                     "description": "Delete hall from grid.",
-                    "ui": ["roomsPage.vue — DeleteButtonPrompt"],
+                    "ui": ["roomsPage.vue — DeletebuttonPrompt"],
                     "apis": [
                         {
                             "http": "DELETE",
@@ -1282,7 +1282,7 @@
                     "description": "Edit period from row and dialog submit.",
                     "status": "implemented",
                     "ui": [
-                        "periodsPage.vue — EditButton",
+                        "periodsPage.vue — Editbutton",
                         "addPeriod.vue — Submit when editing"
                     ],
                     "apis": [
@@ -1297,7 +1297,7 @@
                     "key": "c_periods_delete",
                     "description": "Delete period from row.",
                     "status": "implemented",
-                    "ui": ["periodsPage.vue — DeleteButtonPrompt"],
+                    "ui": ["periodsPage.vue — DeletebuttonPrompt"],
                     "apis": [
                         {
                             "http": "DELETE",
@@ -1345,7 +1345,7 @@
                     "description": "Edit course category from row or dialog submit.",
                     "status": "implemented",
                     "ui": [
-                        "courseCategoriesPage.vue — EditButton",
+                        "courseCategoriesPage.vue — Editbutton",
                         "addCourseCategory.vue — submit when editing"
                     ],
                     "apis": [
@@ -1360,7 +1360,7 @@
                     "key": "c_course_categories_delete",
                     "description": "Delete course category from row.",
                     "status": "implemented",
-                    "ui": ["courseCategoriesPage.vue — DeleteButtonPrompt"],
+                    "ui": ["courseCategoriesPage.vue — DeletebuttonPrompt"],
                     "apis": [
                         {
                             "http": "DELETE",
@@ -1408,7 +1408,7 @@
                     "description": "Edit course type from row or dialog submit.",
                     "status": "implemented",
                     "ui": [
-                        "courseTypesPage.vue — EditButton",
+                        "courseTypesPage.vue — Editbutton",
                         "addCourseType.vue — submit when editing"
                     ],
                     "apis": [
@@ -1423,7 +1423,7 @@
                     "key": "c_course_types_delete",
                     "description": "Delete course type from row.",
                     "status": "implemented",
-                    "ui": ["courseTypesPage.vue — DeleteButtonPrompt"],
+                    "ui": ["courseTypesPage.vue — DeletebuttonPrompt"],
                     "apis": [
                         {
                             "http": "DELETE",
@@ -1703,7 +1703,7 @@
                     "description": "Edit course from card/table row and dialog submit.",
                     "status": "implemented",
                     "ui": [
-                        "coursesPage.vue — EditButton (cards and table)",
+                        "coursesPage.vue — Editbutton (cards and table)",
                         "addCourse.vue — Submit when editing"
                     ],
                     "apis": [
@@ -1719,7 +1719,7 @@
                     "description": "Delete course from card/table row.",
                     "status": "implemented",
                     "ui": [
-                        "coursesPage.vue — DeleteButtonPrompt (cards and table)"
+                        "coursesPage.vue — DeletebuttonPrompt (cards and table)"
                     ],
                     "apis": [
                         {
@@ -1734,7 +1734,7 @@
                     "description": "Attach or remove instructors on course general details.",
                     "status": "implemented",
                     "ui": [
-                        "courseDetails/generalDetails.vue — Add instructor button, DeleteButtonPrompt per instructor",
+                        "courseDetails/generalDetails.vue — Add instructor button, DeletebuttonPrompt per instructor",
                         "courseDetails/AddInstructorDialog.vue — Submit"
                     ],
                     "apis": [
@@ -1755,7 +1755,7 @@
                     "description": "Link or unlink academic levels to the course.",
                     "status": "implemented",
                     "ui": [
-                        "courseDetails/generalDetails.vue — Add academic level button, DeleteButtonPrompt per level",
+                        "courseDetails/generalDetails.vue — Add academic level button, DeletebuttonPrompt per level",
                         "courseDetails/AddAcademicLevelDialog.vue — Submit"
                     ],
                     "apis": [
@@ -1776,7 +1776,7 @@
                     "description": "Manage course degree division percentages (list, dialog bulk save, row delete).",
                     "status": "implemented",
                     "ui": [
-                        "courseDetails/generalDetails.vue — Add/configure dialog button, DeleteButtonPrompt per division",
+                        "courseDetails/generalDetails.vue — Add/configure dialog button, DeletebuttonPrompt per division",
                         "courseDetails/AddDegreeDivisionDialog.vue — Add first division, edit mode, add row, remove row, save"
                     ],
                     "apis": [
@@ -1797,7 +1797,7 @@
                     "description": "Enroll or unenroll students in the selected course section (staff/teacher sections tab).",
                     "status": "implemented",
                     "ui": [
-                        "courseDetails/sections.vue — Add student button, DeleteButtonPrompt per enrollment",
+                        "courseDetails/sections.vue — Add student button, DeletebuttonPrompt per enrollment",
                         "courseDetails/AddStudentDialog.vue — Submit"
                     ],
                     "apis": [
@@ -1901,7 +1901,7 @@
                     "description": "Schedule tab: delete a meeting from the week grid.",
                     "status": "implemented",
                     "ui": [
-                        "courseDetails/schedule.vue — trash on meeting card; delete confirmation dialog confirm Button"
+                        "courseDetails/schedule.vue — trash on meeting card; delete confirmation dialog confirm button"
                     ],
                     "apis": [
                         {
@@ -3108,8 +3108,8 @@
                     "description": "Delete draft quiz from list/card.",
                     "status": "implemented",
                     "ui": [
-                        "QuizCard.vue — DeleteButtonPrompt",
-                        "QuizzesResults.vue — DeleteButtonPrompt (table)"
+                        "QuizCard.vue — DeletebuttonPrompt",
+                        "QuizzesResults.vue — DeletebuttonPrompt (table)"
                     ],
                     "apis": [
                         {
@@ -4049,9 +4049,9 @@
                     "description": "Add a new org unit (root or child) via UnitDialog form.",
                     "status": "implemented",
                     "ui": [
-                        "Button: Add Root Unit (tree toolbar)",
+                        "button: Add Root Unit (tree toolbar)",
                         "FAB: Add Root Unit (org-chart view)",
-                        "Button: Add Child Unit (tree node actions)",
+                        "button: Add Child Unit (tree node actions)",
                         "FAB: Add Child Unit (org-chart node)"
                     ],
                     "apis": [
@@ -4068,7 +4068,7 @@
                     "description": "Edit an existing org unit name/code/parent via UnitDialog form.",
                     "status": "implemented",
                     "ui": [
-                        "Button: Edit (tree node detail panel)",
+                        "button: Edit (tree node detail panel)",
                         "FAB: Edit (org-chart node)"
                     ],
                     "apis": [
@@ -4085,7 +4085,7 @@
                     "description": "Delete an org unit (leaf nodes only; confirmed via DeleteDialog).",
                     "status": "implemented",
                     "ui": [
-                        "Button: Delete (tree node detail panel)",
+                        "button: Delete (tree node detail panel)",
                         "FAB: Delete (org-chart node)"
                     ],
                     "apis": [
@@ -4100,8 +4100,8 @@
             ],
             "unrestrictedUiActions": [
                 {
-                    "description": "Toggle between Tree view and Org-chart view (SelectButton in toolbar).",
-                    "ui": ["SelectButton: Tree View / Chart View"],
+                    "description": "Toggle between Tree view and Org-chart view (Selectbutton in toolbar).",
+                    "ui": ["Selectbutton: Tree View / Chart View"],
                     "status": "no_control_key"
                 },
                 {
@@ -4131,8 +4131,8 @@
             "notes": "Person list mutations (c_add_person, c_delete_person) are documented only on structure_students; same Person APIs back Add Manager and row delete on this page.",
             "unrestrictedUiActions": [
                 {
-                    "description": "Toggle card / list view (SelectButton in toolbar).",
-                    "ui": ["SelectButton: Card View / List View"],
+                    "description": "Toggle card / list view (Selectbutton in toolbar).",
+                    "ui": ["Selectbutton: Card View / List View"],
                     "status": "no_control_key"
                 },
                 {
@@ -4195,7 +4195,7 @@
                     "key": "c_manager_job_add",
                     "description": "Add a job record to the manager's job history.",
                     "status": "implemented",
-                    "ui": ["Button: Add Job (Job History tab toolbar)"],
+                    "ui": ["button: Add Job (Job History tab toolbar)"],
                     "apis": [
                         {
                             "order": 1,
@@ -4255,9 +4255,9 @@
                     "description": "Single registry entry for National ID pre-check before navigating to add person (shared Person API). Used from Manager, Student, and Teaching Staff list pages with each page’s Add toolbar button.",
                     "status": "implemented",
                     "ui": [
-                        "Structure / Managers: Button Add Manager",
-                        "Structure / Students: Button Add Student",
-                        "Structure / Teaching Staff: Button Add Teaching Staff"
+                        "Structure / Managers: button Add Manager",
+                        "Structure / Students: button Add Student",
+                        "Structure / Teaching Staff: button Add Teaching Staff"
                     ],
                     "apis": [
                         {
@@ -4274,7 +4274,7 @@
                     "description": "Single registry entry for deleting a person from Structure list views (shared Person API). Applies to Managers, Students, and Teaching Staff list pages.",
                     "status": "implemented",
                     "ui": [
-                        "DeleteButtonPrompt on card or grid row (all three Structure person lists)"
+                        "DeletebuttonPrompt on card or grid row (all three Structure person lists)"
                     ],
                     "apis": [
                         {
@@ -4290,7 +4290,7 @@
             "unrestrictedUiActions": [
                 {
                     "description": "Toggle card / list view.",
-                    "ui": ["SelectButton: Card View / List View"],
+                    "ui": ["Selectbutton: Card View / List View"],
                     "status": "no_control_key"
                 },
                 {
@@ -4436,7 +4436,7 @@
                     "description": "Update person main/military payload (edit mode save). Same Person PUT for Manager, Student, and Teaching Staff detail routes.",
                     "status": "implemented",
                     "ui": [
-                        "Button: Save (edit mode footer) on all three person detail flows"
+                        "button: Save (edit mode footer) on all three person detail flows"
                     ],
                     "apis": [
                         {
@@ -4468,7 +4468,7 @@
                     "key": "c_student_enrollment_add",
                     "description": "Add an academic enrollment (with optional accommodation details) for the student.",
                     "status": "implemented",
-                    "ui": ["Button: Add Enrollment (Enrollments tab toolbar)"],
+                    "ui": ["button: Add Enrollment (Enrollments tab toolbar)"],
                     "apis": [
                         {
                             "order": 1,
@@ -4511,7 +4511,7 @@
                     "key": "c_student_medal_add",
                     "description": "Add a medal to the selected enrollment.",
                     "status": "implemented",
-                    "ui": ["Button: Add Medal (Medals sub-tab)"],
+                    "ui": ["button: Add Medal (Medals sub-tab)"],
                     "apis": [
                         {
                             "order": 1,
@@ -4540,7 +4540,7 @@
                     "description": "Add qualification. Same POST for Qualifications tab on Manager, Student, and Teaching Staff details.",
                     "status": "implemented",
                     "ui": [
-                        "Button Add Qualification (Qualifications tab) on all three person detail flows"
+                        "button Add Qualification (Qualifications tab) on all three person detail flows"
                     ],
                     "apis": [
                         {
@@ -4655,7 +4655,7 @@
             "unrestrictedUiActions": [
                 {
                     "description": "Toggle card / list view.",
-                    "ui": ["SelectButton: Card View / List View"],
+                    "ui": ["Selectbutton: Card View / List View"],
                     "status": "no_control_key"
                 },
                 {
@@ -4686,7 +4686,7 @@
             "unrestrictedUiActions": [
                 {
                     "description": "Toggle card / list view.",
-                    "ui": ["SelectButton: Card View / List View"],
+                    "ui": ["Selectbutton: Card View / List View"],
                     "status": "no_control_key"
                 },
                 {

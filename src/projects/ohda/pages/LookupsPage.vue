@@ -141,7 +141,7 @@
           :items="currentValues"
           :loading="lookupStore.loading"
           empty-title="لا توجد عناصر مسجلة في هذا التصنيف"
-          empty-message="أضف خيارات جديدة لتظهر في القوائم المنسدلة عند تحرير العملاء أو المركبات أو الحجوزات."
+          empty-message="أضف خيارات جديدة لتظهر في القوائم المنسدلة عند تحرير العملاء أو المواعيد."
           :rows-per-page="15"
         >
           <!-- Search / Actions in Table Toolbar -->
@@ -394,7 +394,7 @@ import {
   Edit3,
   Trash2,
   Check,
-  Car,
+  Scissors,
   Palette,
   Fuel,
   Users,
@@ -468,7 +468,7 @@ const tableColumns = [
 
 function getTypeIcon(code) {
   switch (code) {
-    case "vehicle_brand": return Car;
+    case "vehicle_brand": return Scissors;
     case "vehicle_color": return Palette;
     case "fuel_type": return Fuel;
     case "customer_source": return Users;

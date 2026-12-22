@@ -18,21 +18,25 @@
         <select
           v-model.number="selectedMonth"
           @change="onMonthOrYearChange"
+          :options="monthOptions"
+          option-label="label"
+          option-value="value"
+          placeholder="اختر الشهر..."
           class="text-xs p-2 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white font-bold"
-        >
-          <option v-for="m in 12" :key="m" :value="m" class="bg-white dark:bg-slate-800">شهر {{ m }}</option>
-        </select>
+        />
+
 
         <!-- Year Picker -->
         <select
           v-model.number="selectedYear"
           @change="onMonthOrYearChange"
+          :options="yearOptions"
+          option-label="label"
+          option-value="value"
+          placeholder="اختر السنة..."
           class="text-xs p-2 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white font-mono font-bold"
-        >
-          <option :value="2025" class="bg-white dark:bg-slate-800">2025</option>
-          <option :value="2026" class="bg-white dark:bg-slate-800">2026</option>
-          <option :value="2027" class="bg-white dark:bg-slate-800">2027</option>
-        </select>
+        />
+
 
         <!-- Custom Date Range Picker by Day -->
         <div class="flex items-center gap-1 bg-black/5 dark:bg-white/5 px-2 py-1 rounded-xl border border-brand-gray/20 dark:border-white/10 text-xs">
@@ -135,7 +139,7 @@
     <!-- Print Header (Visible only in print) -->
     <div class="hidden print:block text-center border-b pb-4 mb-4">
       <h1 class="text-xl font-bold text-black">تقرير الإقفال المالي والحسابات الشهرية</h1>
-      <p class="text-sm text-gray-600">ورشة الصيانة ومركز العناية بالسيارات - تقرير شهر {{ selectedMonth }} / {{ selectedYear }}</p>
+      <p class="text-sm text-gray-600">تقرير الصالون لشهر {{ selectedMonth }} / {{ selectedYear }}</p>
       <div class="flex justify-between text-xs text-gray-500 mt-2">
         <span>تاريخ الطباعة: {{ formatDate(new Date()) }}</span>
         <span>حالة الإقفال: {{ closingStore.isMonthLocked ? 'معتمد ومغلق' : 'مسودة قيد العمل' }}</span>
@@ -294,7 +298,7 @@
 
           <div class="space-y-2 text-xs">
             <div class="flex justify-between items-center py-1.5 border-b border-emerald-500/10">
-              <span class="text-slate-600 dark:text-slate-300">مقبوضات أوامر الشغل وفواتير الصيانة:</span>
+              <span class="text-slate-600 dark:text-slate-300">مقبوضات أوامر الشغل:</span>
               <span class="font-mono font-bold text-emerald-600">{{ formatCurrency(closingStore.preview?.totalJobCardsIncome || closingStore.preview?.totalCollected) }}</span>
             </div>
             <div class="flex justify-between items-center py-1.5 border-b border-emerald-500/10">
@@ -326,7 +330,7 @@
 
           <div class="space-y-2 text-xs">
             <div class="flex justify-between items-center py-1.5 border-b border-rose-500/10">
-              <span class="text-slate-600 dark:text-slate-300">مشتريات بضاعة وقطع غيار:</span>
+              <span class="text-slate-600 dark:text-slate-300">مشتريات بضاعة ومنتجات:</span>
               <span class="font-mono font-bold text-rose-600">{{ formatCurrency(closingStore.preview?.totalPurchases) }}</span>
             </div>
             <div class="flex justify-between items-center py-1.5 border-b border-rose-500/10">
@@ -549,7 +553,7 @@
             <thead>
               <tr class="bg-black/5 dark:bg-white/5 border-b border-brand-gray/10 text-slate-400 font-semibold">
                 <th class="p-2.5 text-start">رقم الأمر</th>
-                <th class="p-2.5 text-start">العميل والسيارة</th>
+                <th class="p-2.5 text-start">الزبون</th>
                 <th class="p-2.5 text-start">الحالة</th>
                 <th class="p-2.5 text-start">المتبقي (ج.م)</th>
               </tr>
@@ -563,7 +567,6 @@
                 <td class="p-2.5 font-mono font-bold">{{ job.JobNumber || job.jobNumber }}</td>
                 <td class="p-2.5">
                   <div class="font-bold text-brand-dark dark:text-white">{{ job.CustomerName || job.customerName }}</div>
-                  <div class="text-[10px] text-slate-400 font-mono">{{ job.CarPlate || job.carPlate }} - {{ job.CarModel || job.carModel }}</div>
                 </td>
                 <td class="p-2.5 whitespace-nowrap">
                   <span
@@ -889,7 +892,7 @@
         <div>
           <h2 class="text-sm font-bold text-brand-dark dark:text-white flex items-center gap-2">
             <UserCheck class="w-4 h-4 text-emerald-500" />
-            <span>كشف أداء وإنتاجية الموظفين والفنيين خلال الشهر</span>
+            <span>كشف أداء وإنتاجية الموظفين والحلاقين خلال الشهر</span>
           </h2>
           <p class="text-[11px] text-brand-gray dark:text-slate-400 mt-0.5">
             متابعة أيام الحضور والغياب، عدد أوامر الشغل المنجزة، وإجمالي الإيراد والعمولات لكل فني
@@ -908,7 +911,7 @@
         <table class="w-full text-right text-xs">
           <thead>
             <tr class="border-b border-brand-gray/10 text-brand-gray dark:text-slate-400 bg-black/5 dark:bg-white/5">
-              <th class="py-2.5 px-3 font-semibold">الموظف / الفني</th>
+              <th class="py-2.5 px-3 font-semibold">الموظف / الحلاق</th>
               <th class="py-2.5 px-3 font-semibold">المسمى الوظيفي</th>
               <th class="py-2.5 px-3 font-semibold text-center">أيام الحضور</th>
               <th class="py-2.5 px-3 font-semibold text-center">أيام الغياب</th>
@@ -1003,11 +1006,11 @@
         <div class="border-b border-gray-400 mt-8"></div>
       </div>
       <div>
-        <p class="font-bold">مدير الورشة</p>
+        <p class="font-bold">مدير الصالون</p>
         <div class="border-b border-gray-400 mt-8"></div>
       </div>
       <div>
-        <p class="font-bold">اعتماد مالك الورشة</p>
+        <p class="font-bold">اعتماد مالك الصالون</p>
         <div class="border-b border-gray-400 mt-8"></div>
       </div>
     </div>
@@ -1107,7 +1110,7 @@
     <OhdaModal
       :visible="showQuickPayModal"
       @close="showQuickPayModal = false"
-      title="صرف مستحقات الموظف / الفني"
+      title="صرف مستحقات الموظف / الحلاق"
       description="صرف الراتب والعمولات واعتماد المصروف تلقائياً"
       :icon="Banknote"
       max-width="max-w-md"
@@ -1285,7 +1288,7 @@ const outflowsChartData = computed(() => {
   const p = closingStore.preview;
   if (!p) return [];
   const items = [
-    { label: "مشتريات بضاعة وقطع غيار", amount: p.totalPurchases || 0, color: "#f43f5e" },
+    { label: "مشتريات بضاعة ومنتجات", amount: p.totalPurchases || 0, color: "#f43f5e" },
     { label: "مصروفات عامة وتشغيلية", amount: p.totalOperatingExpenses || 0, color: "#f59e0b" },
     { label: "رواتب ومستحقات العاملين", amount: p.totalSalaries || 0, color: "#8b5cf6" },
     { label: "خسائر التوالف وهالك الصلاحية", amount: p.totalDamageLoss || 0, color: "#ef4444" },
@@ -1468,7 +1471,7 @@ function exportCsv() {
   csvContent += `ديون العملاء المعلقة,${p.totalUnpaid}\n`;
   csvContent += `إجمالي المصروفات,${p.totalExpenses}\n`;
   csvContent += `صافي الربح الفعلي,${p.netProfit}\n`;
-  csvContent += `تكلفة قطع الغيار المستهلكة,${p.estimatedPartsCost}\n`;
+  csvContent += `تكلفة المنتجات المستهلكة,${p.estimatedPartsCost}\n`;
   csvContent += `الربح التقديري,${p.estimatedGrossProfit}\n`;
   csvContent += `قيمة المخزون عند الإقفال,${p.stockValue}\n`;
   csvContent += `إجمالي الوارد والتحصيلات,${p.totalInflows || p.totalCollected}\n`;
@@ -1477,7 +1480,7 @@ function exportCsv() {
   csvContent += `إجمالي مسير الرواتب ومستحقات العاملين,${p.totalSalaries || p.payrollTotal}\n\n`;
 
   if (p.employeePerformances?.length) {
-    csvContent += `كشف إنتاجية وتقييم أداء ورواتب الموظفين والفنيين:\n`;
+    csvContent += `كشف إنتاجية وتقييم أداء ورواتب الموظفين والحلاقين:\n`;
     csvContent += `اسم الموظف,المسمى الوظيفي,أيام الحضور,أيام الغياب,أوامر الشغل المنجزة,قيمة الأعمال المنجزة,الراتب الأساسي,العمولات المستحقة,إجمالي المستحق,حالة الصرف\n`;
     p.employeePerformances.forEach(e => {
       csvContent += `"${e.employeeName}","${e.jobTitle}",${e.daysAttended},${e.daysAbsent},${e.finishedJobsCount},${e.totalLaborRevenue},${e.baseSalary || 0},${e.totalCommissionEarned || 0},${(e.baseSalary || 0) + (e.totalCommissionEarned || 0)},"${e.isPaid ? 'تم الصرف' : 'مستحق'}"\n`;
@@ -1486,9 +1489,9 @@ function exportCsv() {
   }
 
   csvContent += `فواتير العملاء غير المسددة:\n`;
-  csvContent += `رقم الأمر,اسم العميل,الهاتف,لوحة السيارة,إجمالي الفاتورة,المدفوع,المتبقي\n`;
+  csvContent += `رقم الأمر,اسم العميل,الهاتف,إجمالي الفاتورة,المدفوع,المتبقي\n`;
   p.unpaidJobs.forEach(j => {
-    csvContent += `"${j.jobNumber}","${j.customerName}","${j.customerPhone || ''}","${j.carPlate || ''}",${j.totalAmount},${j.paidAmount},${j.remainingBalance}\n`;
+    csvContent += `"${j.jobNumber}","${j.customerName}","${j.customerPhone || ''}",${j.totalAmount},${j.paidAmount},${j.remainingBalance}\n`;
   });
 
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -1571,6 +1574,6 @@ async function submitQuickPayFromClosing() {
 }
 
 function downloadEmployeePdf(empId, empName) {
-  downloadServerPdf(`/api/ReportsPdf/employee-card/${empId}?month=${selectedMonth.value}&year=${selectedYear.value}`, `ملف_الفني_${empName}_${selectedMonth.value}_${selectedYear.value}.pdf`);
+  downloadServerPdf(`/api/ReportsPdf/employee-card/${empId}?month=${selectedMonth.value}&year=${selectedYear.value}`, `ملف_الحلاق_${empName}_${selectedMonth.value}_${selectedYear.value}.pdf`);
 }
 </script>

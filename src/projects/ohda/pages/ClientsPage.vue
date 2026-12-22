@@ -8,13 +8,13 @@
         </div>
         <div>
           <h1 class="text-xl font-bold text-brand-dark dark:text-white flex items-center gap-2">
-            <span>العملاء والمركبات (CRM)</span>
+            <span>العملاء (CRM)</span>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-brand-accent/20 text-brand-dark dark:text-white font-bold">
               {{ clientStore.totalClients }} عميل
             </span>
           </h1>
           <p class="text-xs text-brand-gray dark:text-brand-gray/80 mt-0.5">
-            إدارة ملفات العملاء، أسطول المركبات، متابعة الأرصدة والمديونيات، وتاريخ الزيارات والصيانة
+            إدارة ملفات العملاء، متابعة الأرصدة والمديونيات، وتاريخ الزيارات والخدمات
           </p>
         </div>
       </div>
@@ -48,7 +48,7 @@
           class="px-5 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-brand-dark font-bold rounded-2xl text-xs flex items-center gap-2 shadow-sm transition-transform active:scale-95 cursor-pointer"
         >
           <UserPlus class="w-4 h-4" />
-          <span>إضافة عميل ومركبة جديدة</span>
+          <span>إضافة عميل جديد</span>
         </button>
       </div>
     </div>
@@ -66,22 +66,7 @@
           {{ clientStore.totalClients }}
         </div>
         <div class="text-[10px] text-brand-gray mt-1">
-          {{ clientStore.individualClientsCount }} أفراد &bull; {{ clientStore.companyClientsCount }} شركات وأساطيل
-        </div>
-      </div>
-
-      <div class="bg-brand-white dark:bg-brand-dark p-4 rounded-2xl border border-brand-gray/15 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs text-brand-gray font-medium">المركبات المسجلة</span>
-          <span class="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-            <Car class="w-4 h-4" />
-          </span>
-        </div>
-        <div class="text-xl font-extrabold font-mono text-purple-600 dark:text-purple-400 mt-1">
-          {{ clientStore.totalVehicles }}
-        </div>
-        <div class="text-[10px] text-brand-gray mt-1">
-          مركبة مسجلة بالورشة ومربوطة بأصحابها
+          زبون مسجل في الصالون
         </div>
       </div>
 
@@ -135,23 +120,13 @@
               v-model="searchQuery"
               @input="handleSearchInput"
               type="text"
-              placeholder="بحث بالاسم، رقم الهاتف، أو رقم لوحة السيارة..."
+              placeholder="بحث باسم العميل أو رقم الهاتف..."
               class="w-full bg-brand-white dark:bg-brand-dark border border-brand-gray/25 rounded-xl pr-9 pl-3 py-2 text-xs text-brand-dark dark:text-white placeholder:text-brand-gray/60 focus:border-brand-accent transition-all"
             />
           </div>
 
           <!-- Filters Strip -->
           <div class="flex items-center gap-2 flex-wrap text-xs">
-            <!-- Type Filter -->
-            <select
-              v-model="typeFilter"
-              class="px-3 py-1.5 rounded-xl border border-brand-gray/25 bg-brand-white dark:bg-brand-dark text-xs font-medium text-brand-dark dark:text-white focus:border-brand-accent cursor-pointer"
-            >
-              <option :value="null">كل الأنواع</option>
-              <option :value="1">أفراد (ملاكي)</option>
-              <option :value="2">شركات وأساطيل</option>
-            </select>
-
             <!-- Tag Filter -->
             <select
               v-model="tagFilter"
@@ -190,7 +165,7 @@
             </button>
             <span
               class="px-2 py-0.5 rounded-md text-[10px] font-bold"
-              :class="(row || data)?.type === 2 ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'bg-black/5 dark:bg-white/10 text-brand-gray'"
+              v-if="false" :class="(row || data)?.type === 2 ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'bg-black/5 dark:bg-white/10 text-brand-gray'"
             >
               {{ (row || data)?.typeName }}
             </span>
@@ -235,7 +210,7 @@
               class="px-2 py-0.5 rounded-lg bg-brand-light/60 dark:bg-white/5 border border-brand-gray/20 font-mono text-[11px] font-bold text-brand-dark dark:text-white flex items-center gap-1 hover:border-purple-500 hover:bg-purple-500/10 cursor-pointer transition shadow-2xs"
               title="انقر لعرض سجل صيانة وتاريخ السيارة"
             >
-              <Car class="w-3 h-3 text-purple-600 shrink-0" />
+              <Scissors class="w-3 h-3 text-purple-600 shrink-0" />
               <span>{{ v.plateNumber }}</span>
               <span v-if="v.model" class="text-[9px] text-brand-gray font-sans">({{ v.brandName || v.brand || '' }} {{ v.model }})</span>
             </span>
@@ -352,7 +327,7 @@
                 <span class="font-bold text-sm text-brand-dark dark:text-white">{{ activeClient?.name || '' }}</span>
                 <span
                   class="px-2 py-0.5 rounded text-[10px] font-bold"
-                  :class="activeClient.type === 2 ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'bg-black/5 dark:bg-white/10 text-brand-gray'"
+                  v-if="false" :class="activeClient.type === 2 ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'bg-black/5 dark:bg-white/10 text-brand-gray'"
                 >
                   {{ activeClient.typeName }}
                 </span>
@@ -418,16 +393,6 @@
         <div class="flex items-center gap-1 border-b border-brand-gray/15 text-xs font-bold overflow-x-auto">
           <button
             type="button"
-            @click="crmTab = 'vehicles'"
-            class="px-4 py-2.5 border-b-2 flex items-center gap-2 transition-colors cursor-pointer"
-            :class="crmTab === 'vehicles' ? 'border-brand-accent text-brand-dark dark:text-white font-extrabold' : 'border-transparent text-brand-gray hover:text-brand-dark'"
-          >
-            <Car class="w-4 h-4 text-purple-600" />
-            <span>المركبات والسيارات ({{ activeClient.vehicles?.length || 0 }})</span>
-          </button>
-
-          <button
-            type="button"
             @click="crmTab = 'statement'"
             class="px-4 py-2.5 border-b-2 flex items-center gap-2 transition-colors cursor-pointer"
             :class="crmTab === 'statement' ? 'border-brand-accent text-brand-dark dark:text-white font-extrabold' : 'border-transparent text-brand-gray hover:text-brand-dark'"
@@ -442,8 +407,8 @@
             class="px-4 py-2.5 border-b-2 flex items-center gap-2 transition-colors cursor-pointer"
             :class="crmTab === 'history' ? 'border-brand-accent text-brand-dark dark:text-white font-extrabold' : 'border-transparent text-brand-gray hover:text-brand-dark'"
           >
-            <Wrench class="w-4 h-4 text-emerald-600" />
-            <span>سجل الفواتير وأوامر الشغل</span>
+            <Scissors class="w-4 h-4 text-emerald-600" />
+            <span>الزيارات والفواتير</span>
           </button>
 
           <button
@@ -460,10 +425,10 @@
         <!-- ========================================== -->
         <!-- Tab 1: Vehicles List                       -->
         <!-- ========================================== -->
-        <div v-if="crmTab === 'vehicles'" class="space-y-4">
+        <div v-if="false && crmTab === 'vehicles'" class="space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold text-brand-dark dark:text-white flex items-center gap-2">
-              <Car class="w-4 h-4 text-purple-600" />
+              <Scissors class="w-4 h-4 text-purple-600" />
               <span>مركبات العميل المسجلة</span>
             </h3>
 
@@ -701,12 +666,12 @@
                   >
                     {{ job.statusText }}
                   </span>
-                  <span v-if="job.carPlate" class="px-2 py-0.5 rounded bg-black/5 font-mono text-[11px]">
+                  <span v-if="false && job.carPlate" class="px-2 py-0.5 rounded bg-black/5 font-mono text-[11px]">
                     {{ job.carPlate }}
                   </span>
                 </div>
                 <div class="text-[11px] text-brand-gray mt-1">
-                  تاريخ الصيانة: {{ formatDate(job.closedDate || job.insertDate) }} &bull; العداد: {{ job.odometer ? `${job.odometer.toLocaleString()} كم` : '—' }}
+                  تاريخ الزيارة: {{ formatDate(job.closedDate || job.insertDate) }}
                 </div>
                 <div v-if="job.services?.length || job.products?.length" class="flex flex-wrap gap-1 mt-1.5">
                   <span v-for="s in job.services" :key="'s-'+s.id" class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px]">
@@ -741,7 +706,7 @@
             </div>
 
             <div>
-              <span class="text-brand-gray block text-[11px]">مصدر التعرف على المركز</span>
+              <span class="text-brand-gray block text-[11px]">مصدر التعرف على الصالون</span>
               <span class="font-bold text-brand-dark dark:text-white">{{ activeClient.sourceName || 'غير محدد' }}</span>
             </div>
 
@@ -795,7 +760,7 @@
       :visible="showClientModal"
       :close-on-backdrop="false"
       @close="showClientModal = false"
-      :title="isEditing ? 'تعديل بيانات العميل' : 'إضافة عميل ومركبة جديدة'"
+      :title="isEditing ? 'تعديل بيانات العميل' : 'إضافة عميل جديد'"
       :description="isEditing ? 'تعديل بيانات العميل ومعلومات التواصل والوسوم' : 'تسجيل عميل جديد وربط مركبته الأولى تلقائياً'"
       :icon="Users"
       max-width="max-w-2xl"
@@ -805,13 +770,13 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div>
             <label class="block font-semibold text-brand-dark dark:text-white mb-1">
-              اسم العميل / الشركة <span class="text-red-500">*</span>
+              اسم الزبون <span class="text-red-500">*</span>
             </label>
-            <input
+            <Input
               v-model="clientForm.name"
               type="text"
               required
-              placeholder="مثال: م. محمد الشافعي / شركة النور..."
+              placeholder="مثال: محمد الشافعي"
               class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-white/5 text-brand-dark dark:text-white text-xs focus:border-brand-accent transition-all"
             />
           </div>
@@ -820,7 +785,7 @@
             <label class="block font-semibold text-brand-dark dark:text-white mb-1">
               رقم الهاتف المحمول <span class="text-red-500">*</span>
             </label>
-            <input
+            <Input
               v-model="clientForm.phone"
               @keypress="allowOnlyNumbers"
               @input="clientForm.phone = filterPhone(clientForm.phone)"
@@ -840,7 +805,7 @@
             <label class="block font-semibold text-brand-dark dark:text-white mb-1">
               هاتف بديل (اختياري)
             </label>
-            <input
+            <Input
               v-model="clientForm.secondPhone"
               @keypress="allowOnlyNumbers"
               @input="clientForm.secondPhone = filterPhone(clientForm.secondPhone)"
@@ -859,7 +824,7 @@
             <label class="block font-semibold text-brand-dark dark:text-white mb-1">
               الرقم القومي (اختياري)
             </label>
-            <input
+            <Input
               v-model="clientForm.nationalId"
               @keypress="allowOnlyNumbers"
               @input="clientForm.nationalId = filterNationalId(clientForm.nationalId)"
@@ -876,19 +841,6 @@
                 الرقم القومي يجب أن يتكون من 14 رقماً
               </span>
             </div>
-          </div>
-
-          <div>
-            <label class="block font-semibold text-brand-dark dark:text-white mb-1">
-              نوع العميل <span class="text-red-500">*</span>
-            </label>
-            <select
-              v-model="clientForm.type"
-              class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-white/5 text-brand-dark dark:text-white text-xs focus:border-brand-accent transition-all"
-            >
-              <option :value="1">فرد (سيارة خاصة ملاكي)</option>
-              <option :value="2">شركة / أسطول سيارات</option>
-            </select>
           </div>
 
           <div>
@@ -924,7 +876,7 @@
             <label class="block font-semibold text-brand-dark dark:text-white mb-1">
               رصيد افتتاحي مديونية (ج.م)
             </label>
-            <input
+            <Input
               v-model.number="clientForm.initialBalance"
               type="number"
               step="0.01"
@@ -933,18 +885,6 @@
             />
           </div>
 
-          <div>
-            <label class="block font-semibold text-brand-dark dark:text-white mb-1">
-              الحد الائتماني الأقصى (ج.م)
-            </label>
-            <input
-              v-model.number="clientForm.creditLimit"
-              type="number"
-              step="0.01"
-              placeholder="اتركه فارغاً إن لم يكن مقيداً"
-              class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-white/5 text-brand-dark dark:text-white font-mono text-xs focus:border-brand-accent transition-all"
-            />
-          </div>
         </div>
 
         <!-- Tags Selection -->
@@ -970,10 +910,10 @@
         </div>
 
         <!-- Initial Vehicle Box (Only when creating a new client) -->
-        <div v-if="!isEditing" class="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-brand-gray/15 space-y-3">
+        <div v-if="false" class="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-brand-gray/15 space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="font-bold text-xs text-brand-dark dark:text-white flex items-center gap-2">
-              <Car class="w-4 h-4 text-purple-600" />
+              <Scissors class="w-4 h-4 text-purple-600" />
               <span>بيانات المركبة الأولى للعميل (اختياري)</span>
             </h4>
             <span class="text-[10px] text-brand-gray">يمكنك إضافة سيارات إضافية لاحقاً</span>
@@ -982,7 +922,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <div>
               <label class="block font-medium text-[11px] text-brand-gray mb-1">رقم اللوحة</label>
-              <input
+              <Input
                 v-model="initialVehicle.plateNumber"
                 type="text"
                 placeholder="س ق ر 1234"
@@ -1014,7 +954,7 @@
 
             <div>
               <label class="block font-medium text-[11px] text-brand-gray mb-1">الموديل والطراز</label>
-              <input
+              <Input
                 v-model="initialVehicle.model"
                 type="text"
                 placeholder="كورولا 2021"
@@ -1027,7 +967,7 @@
         <!-- Address & Notes -->
         <div>
           <label class="block font-semibold text-brand-dark dark:text-white mb-1">العنوان / ملاحظات خاصة</label>
-          <input
+          <Input
             v-model="clientForm.address"
             type="text"
             placeholder="عنوان العميل أو أي ملاحظات هامة..."
@@ -1065,7 +1005,7 @@
       @close="showVehicleModal = false"
       :title="editingVehicleId ? 'تعديل بيانات المركبة' : 'إضافة مركبة جديدة للعميل'"
       :description="`العميل: ${activeClient?.name || ''}`"
-      :icon="Car"
+      :icon="Scissors"
       max-width="max-w-md"
     >
       <form id="vehicleForm" @submit.prevent="submitVehicleForm" class="space-y-3.5 text-xs">
@@ -1073,7 +1013,7 @@
           <label class="block font-semibold text-brand-dark dark:text-white mb-1">
             رقم اللوحة <span class="text-red-500">*</span>
           </label>
-          <input
+          <Input
             v-model="vehicleForm.plateNumber"
             type="text"
             required
@@ -1107,7 +1047,7 @@
 
           <div>
             <label class="block font-semibold text-brand-dark dark:text-white mb-1">الموديل والطراز</label>
-            <input
+            <Input
               v-model="vehicleForm.model"
               type="text"
               placeholder="كورولا، إلنترا، سيراتو..."
@@ -1119,7 +1059,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-brand-dark dark:text-white mb-1">سنة الصنع</label>
-            <input
+            <Input
               v-model.number="vehicleForm.year"
               type="number"
               min="1970"
@@ -1144,7 +1084,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-brand-dark dark:text-white mb-1">قراءة العداد الحالية (كم)</label>
-            <input
+            <Input
               v-model.number="vehicleForm.currentMileage"
               type="number"
               min="0"
@@ -1167,7 +1107,7 @@
 
         <div>
           <label class="block font-semibold text-brand-dark dark:text-white mb-1">رقم الشاسيه (VIN) - اختياري</label>
-          <input
+          <Input
             v-model="vehicleForm.vin"
             type="text"
             placeholder="17 حرف ورقم..."
@@ -1231,7 +1171,7 @@
           <label class="block font-semibold text-brand-dark dark:text-white mb-1.5">
             المبلغ المحصل (ج.م) <span class="text-red-500">*</span>
           </label>
-          <input
+          <Input
             v-model.number="paymentForm.amount"
             type="number"
             step="0.01"
@@ -1251,7 +1191,7 @@
 
         <div>
           <label class="block font-semibold text-brand-dark dark:text-white mb-1.5">رقم الإيصال / المرجع (اختياري)</label>
-          <input
+          <Input
             v-model="paymentForm.reference"
             type="text"
             placeholder="رقم سند القبض أو مرجع التحويل..."
@@ -1289,13 +1229,13 @@
     />
 
     <!-- Vehicle History Modal -->
-    <VehicleHistoryModal
+    <!-- <VehicleHistoryModal
       v-model:visible="showVehicleHistoryModal"
       :vehicle-id="selectedHistoryVehicleId"
       :vehicle-data="selectedHistoryVehicle"
       @close="showVehicleHistoryModal = false"
       @owner-changed="onVehicleOwnerChanged"
-    />
+    /> -->
   </div>
 </template>
 
@@ -1313,7 +1253,7 @@ import OhdaModal from "../components/OhdaModal.vue";
 import MultiPaymentMethodSelector from "../components/MultiPaymentMethodSelector.vue";
 import OhdaDataTable from "../components/OhdaDataTable.vue";
 import ExcelImportModal from "../components/ExcelImportModal.vue";
-import VehicleHistoryModal from "../components/VehicleHistoryModal.vue";
+//import VehicleHistoryModal from "../components/VehicleHistoryModal.vue";
 import { exportToExcelCsv } from "../utils/excelHelper";
 import {
   HISTORY_SPECIALTY_FILTERS,
@@ -1327,7 +1267,7 @@ import {
   UserPlus,
   Search,
   Phone,
-  Car,
+  Scissors,
   FileText,
   Banknote,
   Edit2,
@@ -1372,16 +1312,12 @@ const clientTemplateColumns = [
   { key: "phone", label: "رقم الهاتف *" },
   { key: "secondPhone", label: "رقم هاتف ثانٍ" },
   { key: "type", label: "نوع العميل (1=فردي / 2=شركة)" },
-  { key: "carPlate", label: "رقم اللوحة" },
-  { key: "carBrand", label: "ماركة السيارة" },
-  { key: "carType", label: "نوع الهيكل" },
-  { key: "carModel", label: "موديل وطراز السيارة" },
   { key: "notes", label: "ملاحظات" }
 ];
 
 const clientSampleRows = [
-  { name: "أحمد محمد محمود", phone: "01012345678", secondPhone: "", type: "1", carPlate: "س ص ع 1234", carBrand: "تويوتا", carType: "سيدان", carModel: "كورولا 2021", notes: "عميل دائم" },
-  { name: "شركة النور للخدمات", phone: "01198765432", secondPhone: "01233445566", type: "2", carPlate: "د ر ق 5678", carBrand: "هيونداي", carType: "SUV", carModel: "توسان 2023", notes: "أسطول سيارات" }
+  { name: "سارة محمد", phone: "01012345678", secondPhone: "", type: "1", notes: "عميلة دائمة" },
+  { name: "نور أحمد", phone: "01198765432", secondPhone: "01233445566", type: "1", notes: "تفضل الحجز الصباحي" }
 ];
 
 const searchQuery = ref("");
@@ -1395,7 +1331,7 @@ const editingClientId = ref(null);
 
 const showCustomer360 = ref(false);
 const activeClient = ref(null);
-const crmTab = ref("vehicles");
+const crmTab = ref("history");
 const loadingStatement = ref(false);
 const statementItems = ref([]);
 const clientHistorySpecialty = ref("all");
@@ -1485,9 +1421,8 @@ const fuelTypes = computed(() => lookupStore.getValuesByCode("fuel_type"));
 const financeAccounts = computed(() => financeStore.accounts);
 
 const tableColumns = [
-  { field: "name", header: "العميل والتصنيف", sortable: true, width: "24%" },
-  { field: "phone", header: "الهاتف والتواصل", sortable: true, width: "18%" },
-  { field: "vehicles", header: "المركبات والسيارات", width: "22%" },
+  { field: "name", header: "الزبون", sortable: true, width: "30%" },
+  { field: "phone", header: "الهاتف", sortable: true, width: "24%" },
   { field: "currentBalance", header: "الرصيد القائم", sortable: true, width: "16%" },
   { field: "stats", header: "المبيعات والزيارات", sortable: true, width: "10%" },
   { field: "actions", header: "الإجراءات", width: "10%", align: "center" }
@@ -1530,7 +1465,7 @@ function printClientHistory() {
 
   const title = `سجل صيانة العميل: ${activeClient.value.name}`;
   const html = buildHistoryPrintHtml({
-    branchName: authStore.branchName || "Car Clinic",
+    branchName: authStore.branchName || "Salon",
     title,
     client: activeClient.value,
     visits: filteredClientJobCards.value,
@@ -1694,7 +1629,7 @@ async function submitClientForm() {
 
 async function openCustomer360Modal(client) {
   activeClient.value = client;
-  crmTab.value = "vehicles";
+  crmTab.value = "history";
   clientHistorySpecialty.value = "all";
   clientHistoryLastN.value = 0;
   clientHistorySearch.value = "";

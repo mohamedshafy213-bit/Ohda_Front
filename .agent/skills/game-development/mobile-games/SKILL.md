@@ -33,7 +33,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep
 | Imprecise | Precise |
 | Occludes screen | No occlusion |
 | Limited buttons | Many buttons |
-| Gestures available | Buttons/sticks |
+| Gestures available | buttons/sticks |
 
 ### Best Practices
 

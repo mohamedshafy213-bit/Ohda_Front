@@ -186,7 +186,7 @@ Return this from the "Start Exam" handler (server-rendered):
   </form>
   <script>document.getElementById('ltiform').submit();</script>
   <noscript>
-    <button type="submit" form="ltiform">Continue to proctoring</button>
+    <Button type="submit" form="ltiform">Continue to proctoring</Button>
   </noscript>
 </body>
 </html>

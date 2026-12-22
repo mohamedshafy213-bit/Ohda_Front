@@ -10,7 +10,7 @@
           <div>
             <h1 class="text-xl font-bold text-brand-dark dark:text-white">المرتجعات وإشعارات الدائن (عملاء وموردين)</h1>
             <p class="text-xs text-brand-gray mt-0.5">
-              كل مرتجع مربوط بمستند البيع أو الشراء الأصلي — يدعم قطع الغيار والخدمات والمصنعيات ومسح الـ QR والسيريال
+              كل مرتجع مربوط بمستند البيع أو الشراء الأصلي — يدعم المنتجات والخدمات والمصنعيات ومسح الـ QR والسيريال
             </p>
           </div>
         </div>
@@ -119,7 +119,7 @@
           </button>
           <div>
             <h1 class="text-lg font-bold text-brand-dark dark:text-white">إنشاء مرتجع عميل / إشعار دائن من فاتورة أصلية</h1>
-            <p class="text-xs text-brand-gray">ابحث برمز الـ QR للفاتورة، أو سيريال القطعة، أو اسم العميل / الهاتف / اللوحة لإظهار كافة بنود الفاتورة</p>
+              <p class="text-xs text-brand-gray">ابحث برمز QR أو رقم الفاتورة أو اسم العميل أو هاتفه لإظهار بنود الفاتورة</p>
           </div>
         </div>
       </div>
@@ -133,7 +133,7 @@
               v-model="invoiceSearchQuery"
               @keydown.enter.prevent="searchCustomerInvoices"
               type="text"
-              placeholder="امسح QR الفاتورة، أو السيريال، أو رقم الفاتورة، أو اسم/هاتف/لوحة العميل..."
+              placeholder="امسح QR الفاتورة، أو أدخل رقم الفاتورة، أو اسم العميل أو هاتفه..."
               class="w-full ps-11 pe-4 py-3 rounded-2xl border border-brand-accent/40 bg-brand-accent/5 text-sm font-semibold text-brand-dark dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-accent"
               autofocus
             />
@@ -165,7 +165,7 @@
                 <span v-if="inv.isOutsideReturnWindow" class="px-2 py-0.5 rounded bg-red-500/15 text-red-600 text-[10px] font-bold">تجاوز مهلة الإرجاع</span>
               </div>
               <div class="font-bold text-brand-dark dark:text-white">
-                {{ inv.clientName }} {{ inv.clientPhone ? `• ${inv.clientPhone}` : '' }} {{ inv.carPlate ? `• لوحة ${inv.carPlate}` : '' }}
+                {{ inv.clientName }} {{ inv.clientPhone ? `• ${inv.clientPhone}` : '' }}
               </div>
               <div class="text-[11px] text-brand-gray font-mono">التاريخ: {{ formatDate(inv.invoiceDate) }}</div>
             </div>
@@ -215,7 +215,7 @@
                     class="px-2 py-0.5 rounded text-[10px] font-bold"
                     :class="line.lineType === 2 ? 'bg-purple-500/15 text-purple-700' : 'bg-blue-500/15 text-blue-700'"
                   >
-                    {{ line.lineType === 2 ? 'خدمة / مصنعية' : 'صنف / قطعة غيار' }}
+                    {{ line.lineType === 2 ? 'خدمة / مصنعية' : 'صنف / منتج' }}
                   </span>
                   <span class="text-sm text-brand-dark dark:text-white">{{ line.description }}</span>
                 </label>

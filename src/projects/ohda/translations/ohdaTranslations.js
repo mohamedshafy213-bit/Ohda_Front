@@ -1,7 +1,7 @@
 export default {
   ar: {
     ohda: {
-      systemTitle: "نظام إدارة ورشة الصيانة والعناية بالسيارات",
+      systemTitle: "نظام إدارة صالون حلاقة",
       uiEnhancements: {
         auditLog: {
           title: "سجل النشاطات",
@@ -81,14 +81,14 @@ export default {
       nav: {
         dashboard: "لوحة التحكم",
         jobs: "أوامر الشغل والفواتير",
-        clients: "العملاء والمركبات",
+        clients: "عملاء الصالون",
         estimates: "عروض الأسعار والمقايسات",
         reminders: "المتابعات والتذكيرات",
         bookingsCalendar: "تقويم الحجوزات ومناطق الصيانة",
         todaysBoard: "لوحة اليوم السريعة",
-        baysSettings: "إعدادات مناطق الصيانة والمواعيد",
+        baysSettings: "إعدادات الكراسي والمواعيد",
         reports: "التقارير والمؤشرات",
-        products: "المنتجات وقطع الغيار",
+        products: "المنتجات والمنتجات",
         services: "الخدمات والصيانة",
         purchases: "فواتير المشتريات",
         returns: "مرتجعات الموردين والعملاء",
@@ -686,7 +686,7 @@ export default {
   },
   en: {
     ohda: {
-      systemTitle: "Auto Workshop & Car Care Management",
+      systemTitle: "Hair Dressing Management",
       uiEnhancements: {
         auditLog: {
           title: "Activity log",
@@ -766,7 +766,7 @@ export default {
       nav: {
         dashboard: "Dashboard",
         jobs: "Job Cards & Invoices",
-        clients: "Customers & Vehicles",
+        clients: "Salon Customers",
         estimates: "Estimates & Quotes",
         reminders: "Follow-ups & Reminders",
         bookingsCalendar: "Reservations Calendar",

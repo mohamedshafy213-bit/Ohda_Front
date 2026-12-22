@@ -125,7 +125,7 @@ src/
 │   ├── mainLayoutWithSidebar.vue  # Authenticated app shell (sidebar + topbar + content)
 │   └── loginLayout.vue            # Unauthenticated login shell
 ├── components/                # Shared UI: ConfirmDialog, DeleteDialog, Breadcrumb, etc.
-├── volt/                      # Tailwind-styled PrimeVue component wrappers (Button, DataTable, etc.)
+├── volt/                      # Tailwind-styled PrimeVue component wrappers (button, DataTable, etc.)
 ├── i18n/                      # Translation files and locale configuration
 └── projects/
     ├── sis/                   # Student Information System module

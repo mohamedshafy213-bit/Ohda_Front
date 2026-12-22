@@ -39,7 +39,7 @@
         <template #loadingicon>
             <SpinnerIcon class="animate-spin text-[2rem] w-8 h-8" />
         </template>
-        <template #rowtoggleicon="{ expanded }">
+        <template #rowtogglericon="{ expanded }">
             <ChevronDownIcon v-if="expanded" />
             <ChevronRightIcon v-else />
         </template>

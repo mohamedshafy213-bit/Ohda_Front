@@ -5,10 +5,10 @@
       <div>
         <h1 class="text-xl sm:text-2xl font-black text-brand-dark dark:text-white flex items-center gap-2">
           <Warehouse class="w-6 h-6 text-brand-accent" />
-          <span>إعدادات مناطق الصيانة ومواعيد العمل</span>
+          <span>إعدادات كراسي ومواعيد العمل</span>
         </h1>
         <p class="text-xs text-brand-gray mt-1">
-          إدارة مناطق وحارات صيانة الورشة، وجدول ساعات العمل الرسمية، والعطلات لمنع تضارب مواعيد الحجوزات
+          إدارة مناطق وحارات صيانة الصالون، وجدول ساعات العمل الرسمية، والعطلات لمنع تضارب مواعيد الحجوزات
         </p>
       </div>
 
@@ -56,7 +56,7 @@
         ]"
       >
         <Warehouse class="w-4 h-4" />
-        <span>مناطق وحارات الصيانة ({{ (bookingStore.bays || []).length }})</span>
+        <span>كراسي{{ (bookingStore.bays || []).length }})</span>
       </button>
 
       <button
@@ -98,7 +98,7 @@
         <Warehouse class="w-12 h-12 text-brand-gray mx-auto mb-3 opacity-40" />
         <h3 class="font-bold text-sm text-brand-dark dark:text-white">لم يتم تعريف أي مناطق صيانة بعد</h3>
         <p class="text-xs text-brand-gray mt-1 max-w-sm mx-auto">
-          أضف مناطق صيانة الورشة مثل منطقة 1، حارة الكهرباء، منطقة الغسيل لتنظيم وتوزيع الحجوزات.
+          أضف مناطق صيانة الصالون مثل منطقة 1، حارة الكهرباء، منطقة الغسيل لتنظيم وتوزيع الحجوزات.
         </p>
         <button
           @click="openAddBayModal"
@@ -369,11 +369,12 @@
             </label>
             <select
               v-model="bayForm.isActive"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-brand-dark text-brand-dark dark:text-white font-medium focus:border-brand-accent transition-all"
-            >
-              <option :value="true">مفعلة وتستقبل حجوزات</option>
-              <option :value="false">معطلة / تحت الصيانة</option>
-            </select>
+              :options="bayStatusOptions"
+              option-label="label"
+              option-value="value"
+              placeholder="اختر الحالة التشغيلية"
+              class="w-full text-xs font-medium"
+            />
           </div>
         </div>
 
@@ -384,7 +385,7 @@
           <textarea
             v-model="bayForm.notes"
             rows="2"
-            placeholder="مثال: منطقة صيانة مجهزة بعدة عفشة وتغيير زيت..."
+            placeholder="مثال: كرسي تصفيف الشعر أو كرسي العناية..."
             class="w-full px-3.5 py-2 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-white/5 text-brand-dark dark:text-white focus:border-brand-accent transition-all"
           ></textarea>
         </div>
@@ -516,6 +517,11 @@ const showBayModal = ref(false);
 const editingBayId = ref(null);
 const showHolidayModal = ref(false);
 const submitting = ref(false);
+
+const bayStatusOptions = [
+  { label: "مفعلة وتستقبل حجوزات", value: true },
+  { label: "معطلة", value: false }
+];
 
 const workingHoursList = ref([]);
 

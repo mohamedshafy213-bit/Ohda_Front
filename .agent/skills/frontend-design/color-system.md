@@ -269,7 +269,7 @@ Layer 3 (popups)  → Lightest dark
 | **Text on light bg** | Use lightness 35% or less |
 | **Text on dark bg** | Use lightness 85% or more |
 | **Primary on white** | Ensure dark enough variant |
-| **Buttons** | High contrast between bg and text |
+| **buttons** | High contrast between bg and text |
 
 ---
 

@@ -5,10 +5,10 @@
       <div>
         <h1 class="text-2xl font-bold text-brand-dark dark:text-white flex items-center gap-3">
           <Package class="w-7 h-7 text-brand-accent" />
-          <span>المخزون وقطع الغيار</span>
+          <span>المخزون والمنتجات</span>
         </h1>
         <p class="text-xs text-brand-gray dark:text-slate-400 mt-1">
-          إدارة الأصناف، الزيوت، الفلاتر، قطع الغيار، ومتابعة حركات الوارد والمنصرف والحدود الدنيا
+          إدارة الأصناف،  المنتجات، ومتابعة حركات الوارد والمنصرف والحدود الدنيا
         </p>
       </div>
 
@@ -597,7 +597,7 @@
             v-model="form.name"
             required
             type="text"
-            placeholder="مثال: زيت محرك شل 5W-40، فلتر زيت كورولا 2020، تيل فرامل أمامي..."
+            placeholder="مثال: صبغة شعر، شامبو، كريم عناية، أدوات تصفيف..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-white/5 text-brand-dark dark:text-white font-medium focus:border-brand-accent transition-all text-xs"
           />
         </div>

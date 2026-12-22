@@ -199,7 +199,7 @@ Test at 200%!
 ```
 Problems at large text sizes:
 ├── Text overflows containers
-├── Buttons become too tall
+├── buttons become too tall
 ├── Icons look small relative to text
 ├── Layouts break
 
@@ -222,7 +222,7 @@ Solutions:
 | Body text | 14px/pt/sp | 16px/pt/sp |
 | Secondary text | 12px/pt/sp | 13-14px/pt/sp |
 | Captions | 11px/pt/sp | 12px/pt/sp |
-| Buttons | 14px/pt/sp | 14-16px/pt/sp |
+| buttons | 14px/pt/sp | 14-16px/pt/sp |
 | **Nothing smaller** | 11px | - |
 
 ### Contrast Requirements (WCAG)

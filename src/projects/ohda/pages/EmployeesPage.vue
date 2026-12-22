@@ -8,20 +8,20 @@
           <span>شؤون العاملين والرواتب (HR)</span>
         </h1>
         <p class="text-xs text-brand-gray dark:text-slate-400 mt-1">
-          إدارة الفنيين والعمال، تسجيل الحضور والانصراف اليومي، ومسير الرواتب الشهرية مع الصرف الآلي في المصروفات
+          إدارة الحلاقين والعمال، تسجيل الحضور والانصراف اليومي، ومسير الرواتب الشهرية مع الصرف الآلي في المصروفات
         </p>
       </div>
 
       <!-- Action Buttons -->
       <div class="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
+        <Button
+          type="Button"
           @click="showImportModal = true"
           class="px-3.5 py-2.5 rounded-xl border border-brand-gray/25 hover:border-brand-accent text-brand-dark dark:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <Upload class="w-4 h-4 text-blue-500" />
           <span>استيراد Excel</span>
-        </button>
+        </Button>
 
         <Button
           @click="openAddEmployeeModal"
@@ -83,41 +83,41 @@
     <!-- Main Navigation Mode Switcher -->
     <div class="bg-brand-white dark:bg-white/5 p-3 rounded-2xl border border-brand-gray/10 shadow-sm flex flex-wrap items-center justify-between gap-4 print:hidden">
       <div class="flex items-center gap-2">
-        <button
+        <Button
           @click="activeView = 'employees'"
           class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2"
           :class="activeView === 'employees' ? 'bg-brand-accent text-brand-dark shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'"
         >
           <Users class="w-4 h-4" />
-          <span>قائمة الموظفين والفنيين</span>
-        </button>
+          <span>قائمة الموظفين والحلاقين</span>
+        </Button>
 
-        <button
+        <Button
           @click="activeView = 'attendance'"
           class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2"
           :class="activeView === 'attendance' ? 'bg-brand-accent text-brand-dark shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'"
         >
           <CalendarCheck class="w-4 h-4" />
           <span>كشف الحضور والانصراف</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           @click="activeView = 'payroll'"
           class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2"
           :class="activeView === 'payroll' ? 'bg-brand-accent text-brand-dark shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'"
         >
           <Wallet class="w-4 h-4" />
           <span>مسير الرواتب الشهرية</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           @click="activeView = 'leaves'; loadLeaveRequests()"
           class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2"
           :class="activeView === 'leaves' ? 'bg-brand-accent text-brand-dark shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'"
         >
           <CalendarCheck class="w-4 h-4" />
           <span>الإجازات</span>
-        </button>
+        </Button>
       </div>
 
       <!-- Extra Toolbar for specific view -->
@@ -149,15 +149,15 @@
       </div>
 
       <div v-else-if="activeView === 'payroll'" class="flex items-center gap-2">
-        <select
+        <Select
           v-model.number="payrollMonth"
           @change="loadPayroll"
           class="text-xs p-1.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white"
         >
           <option v-for="m in 12" :key="m" :value="m" class="bg-white dark:bg-slate-800">شهر {{ m }}</option>
-        </select>
+        </Select>
 
-        <select
+        <Select
           v-model.number="payrollYear"
           @change="loadPayroll"
           class="text-xs p-1.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-transparent text-brand-dark dark:text-white font-mono"
@@ -165,7 +165,7 @@
           <option :value="2025" class="bg-white dark:bg-slate-800">2025</option>
           <option :value="2026" class="bg-white dark:bg-slate-800">2026</option>
           <option :value="2027" class="bg-white dark:bg-slate-800">2027</option>
-        </select>
+        </Select>
 
         <Button
           @click="generatePayrollForMonth"
@@ -187,7 +187,7 @@
       <div v-else-if="filteredEmployees.length === 0" class="p-12 text-center">
         <EmptyState
           title="لا يوجد موظفين مسجلين"
-          description="أضف الفنيين والعمال في ورشتك لمتابعة الحضور وإصدار الرواتب"
+          description="أضف الحلاقين والعمال في صالونك لمتابعة الحضور وإصدار الرواتب"
         />
       </div>
 
@@ -282,34 +282,34 @@
               <!-- Actions -->
               <td class="p-3.5 text-center whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1">
-                  <button
+                  <Button
                     @click="openLoanModal(emp)"
                     class="p-1.5 text-emerald-600 hover:bg-emerald-500/10 rounded-lg transition-colors cursor-pointer"
                     title="صرف سلفة للموظف"
                   >
                     <Banknote class="w-4 h-4" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     @click="openJobCardsModal(emp)"
                     class="p-1.5 text-purple-600 hover:bg-purple-500/10 rounded-lg transition-colors cursor-pointer"
                     title="ملف أوامر الشغل المنجزة"
                   >
                     <FileText class="w-4 h-4" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     @click="openEditEmployeeModal(emp)"
                     class="p-1.5 text-blue-500 hover:bg-blue-500/10 rounded-lg transition-colors cursor-pointer"
                     title="تعديل الموظف"
                   >
                     <Edit2 class="w-4 h-4" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     @click="confirmDeleteEmployee(emp)"
                     class="p-1.5 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
                     title="حذف الموظف"
                   >
                     <Trash2 class="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
               </td>
             </tr>
@@ -328,7 +328,7 @@
         <table class="w-full text-start border-collapse text-xs">
           <thead>
             <tr class="bg-black/5 dark:bg-white/5 border-b border-brand-gray/10 text-brand-gray dark:text-slate-400 font-semibold">
-              <th class="p-3.5 text-start">الموظف / الفني</th>
+              <th class="p-3.5 text-start">الموظف / الحلاق</th>
               <th class="p-3.5 text-start">الوظيفة</th>
               <th class="p-3.5 text-center">حالة الحضور</th>
               <th class="p-3.5 text-start">وقت الحضور</th>
@@ -356,7 +356,7 @@
 
               <!-- Status Dropdown List -->
               <td class="p-3.5 whitespace-nowrap min-w-[170px]">
-                <select
+                <Select
                   v-model.number="record.status"
                   @change="onStatusChange(record)"
                   class="w-full text-xs font-bold py-1.5 px-2.5 rounded-xl border transition-all cursor-pointer bg-brand-white dark:bg-brand-dark"
@@ -367,11 +367,11 @@
                     'border-blue-500/40 text-blue-700 dark:text-blue-300 bg-blue-500/10': record.status === 4
                   }"
                 >
-                  <option :value="1">🟢 حاضر بالورشة</option>
+                  <option :value="1">🟢 حاضر بالصالون</option>
                   <option :value="3">🟡 متأخر عن الموعد</option>
                   <option :value="2">🔴 غائب (لم يحضر)</option>
                   <option :value="4">🔵 استئذان / إجازة رسمية</option>
-                </select>
+                </Select>
               </td>
 
               <!-- Check-In Time -->
@@ -490,7 +490,7 @@
       <div v-else-if="hrStore.payrolls.length === 0" class="p-12 text-center">
         <EmptyState
           title="لم يتم إصدار مسير الرواتب لهذا الشهر"
-          description="اضغط على زر 'توليد مسير الشهر' أعلاه لإنشاء كشف الرواتب تلقائياً لجميع الفنيين والعمال"
+          description="اضغط على زر 'توليد مسير الشهر' أعلاه لإنشاء كشف الرواتب تلقائياً لجميع الحلاقين والعمال"
         />
       </div>
 
@@ -498,7 +498,7 @@
         <table class="w-full text-start border-collapse text-xs">
           <thead>
             <tr class="bg-black/5 dark:bg-white/5 border-b border-brand-gray/10 text-brand-gray dark:text-slate-400 font-semibold">
-              <th class="p-3.5 text-start">الموظف / الفني</th>
+              <th class="p-3.5 text-start">الموظف / الحلاق</th>
               <th class="p-3.5 text-start">الراتب الأساسي</th>
               <th class="p-3.5 text-start">حوافز ومكافآت</th>
               <th class="p-3.5 text-start">عمولات خدمات</th>
@@ -572,24 +572,24 @@
               <!-- Actions -->
               <td class="p-3.5 text-center whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1.5">
-                  <button @click="openLoanModal({ id: p.employeeId, name: p.employeeName })" class="p-1.5 text-emerald-600 hover:bg-emerald-500/10 rounded-lg" title="صرف سلفة">
+                  <Button @click="openLoanModal({ id: p.employeeId, name: p.employeeName })" class="p-1.5 text-emerald-600 hover:bg-emerald-500/10 rounded-lg" title="صرف سلفة">
                     <Banknote class="w-4 h-4" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     @click="openJobCardsModal({ id: p.employeeId, name: p.employeeName, jobTitle: p.jobTitle, baseSalary: p.baseSalary })"
                     class="p-1.5 text-purple-600 hover:bg-purple-500/10 rounded-lg transition-colors cursor-pointer"
                     title="ملف أوامر الشغل المنجزة"
                   >
                     <FileText class="w-4 h-4" />
-                  </button>
+                  </Button>
 
-                  <button
+                  <Button
                     @click="openEditPayrollModal(p)"
                     class="p-1.5 text-blue-500 hover:bg-blue-500/10 rounded-lg transition-colors cursor-pointer"
                     title="تعديل الحوافز والخصومات"
                   >
                     <SlidersHorizontal class="w-4 h-4" />
-                  </button>
+                  </Button>
 
                   <Button
                     v-if="!p.isPaid"
@@ -625,9 +625,9 @@
       <OhdaDataTable :columns="leaveColumns" :items="hrStore.leaveRequests" :loading="hrStore.loading" empty-title="لا توجد طلبات إجازة" empty-message="ستظهر الطلبات هنا عند تسجيلها.">
         <template #period="{ data }">{{ formatDate(data.fromDate) }} – {{ formatDate(data.toDate) }}</template>
         <template #decision="{ data }">
-          <template v-if="data.status === 'Pending'"><button @click="decideLeave(data.id, true)" class="text-emerald-600 font-bold me-3">اعتماد</button><button @click="decideLeave(data.id, false)" class="text-red-600 font-bold">رفض</button></template>
+          <template v-if="data.status === 'Pending'"><Button @click="decideLeave(data.id, true)" class="text-emerald-600 font-bold me-3">اعتماد</Button><Button @click="decideLeave(data.id, false)" class="text-red-600 font-bold">رفض</Button></template>
           <span v-else-if="data.status !== 'Approved'">{{ data.decidedBy || '—' }}</span>
-          <div v-else class="flex items-center justify-center gap-2"><input v-model="leaveReturnDates[data.id]" type="date" :min="data.fromDate.split('T')[0]" :max="data.toDate.split('T')[0]" class="w-32 rounded-lg border border-brand-gray/20 bg-transparent px-2 py-1" /><button @click="returnEarly(data)" class="text-amber-600 font-bold whitespace-nowrap">عودة مبكرة</button></div>
+          <div v-else class="flex items-center justify-center gap-2"><input v-model="leaveReturnDates[data.id]" type="date" :min="data.fromDate.split('T')[0]" :max="data.toDate.split('T')[0]" class="w-32 rounded-lg border border-brand-gray/20 bg-transparent px-2 py-1" /><Button @click="returnEarly(data)" class="text-amber-600 font-bold whitespace-nowrap">عودة مبكرة</Button></div>
         </template>
       </OhdaDataTable>
     </div>
@@ -644,7 +644,7 @@
       <form @submit.prevent="submitEmployee" id="employeeForm" class="space-y-4 text-xs">
         <!-- Name -->
         <div>
-          <label class="block font-semibold mb-1">اسم الموظف / الفني *</label>
+          <label class="block font-semibold mb-1">اسم الموظف / الحلاق *</label>
           <input
             type="text"
             v-model="employeeForm.name"
@@ -659,7 +659,7 @@
           <label class="block font-semibold mb-1 text-purple-700 dark:text-purple-300">
             ربط بحساب مستخدم في النظام (اختياري)
           </label>
-          <select
+          <Select
             v-model="employeeForm.userId"
             class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-brand-white dark:bg-slate-800 text-brand-dark dark:text-white focus:border-purple-500 transition-all cursor-pointer"
           >
@@ -671,9 +671,9 @@
             >
               {{ u.personName || u.username }} (@{{ u.username }})
             </option>
-          </select>
+          </Select>
           <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-            يمكنك ربط هذا الموظف/الفني بحساب مستخدم مسجل مسبقاً، أو تركه بدون حساب إن لم يكن يحتاج تسجيل الدخول.
+            يمكنك ربط هذا الموظف/الحلاق بحساب مستخدم مسجل مسبقاً، أو تركه بدون حساب إن لم يكن يحتاج تسجيل الدخول.
           </p>
         </div>
 
@@ -681,7 +681,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold mb-1">المسمى الوظيفي *</label>
-            <select
+            <Select
               v-model="selectedJobTitlePreset"
               @change="onJobTitleSelectChange"
               class="w-full text-xs p-2.5 rounded-xl border border-brand-gray/20 dark:border-white/10 bg-brand-white dark:bg-slate-800 text-brand-dark dark:text-white focus:border-brand-accent transition-all cursor-pointer"
@@ -689,7 +689,7 @@
               <option v-for="title in availableJobTitles" :key="title" :value="title">
                 {{ title }}
               </option>
-            </select>
+            </Select>
             <input
               v-if="selectedJobTitlePreset === 'أخرى...'"
               type="text"
@@ -722,22 +722,22 @@
         <div>
           <label class="block font-semibold mb-1">نظام احتساب الراتب / الأجر *</label>
           <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
+            <Button
+              type="Button"
               @click="employeeForm.salaryType = 1"
               class="p-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               :class="employeeForm.salaryType === 1 ? 'border-brand-accent bg-brand-accent/15 text-brand-dark dark:text-white shadow-xs' : 'border-brand-gray/20 text-slate-500 hover:bg-black/5 dark:hover:bg-white/5'"
             >
               <span>راتب شهري ثابت</span>
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              type="Button"
               @click="employeeForm.salaryType = 2"
               class="p-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               :class="employeeForm.salaryType === 2 ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300 shadow-xs' : 'border-brand-gray/20 text-slate-500 hover:bg-black/5 dark:hover:bg-white/5'"
             >
               <span>يومية (حساب باليوم)</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -835,21 +835,21 @@
       </form>
 
       <template #footer="{ close }">
-        <button
-          type="button"
+        <Button
+          type="Button"
           @click="close"
           class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
         >
           إلغاء
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           form="employeeForm"
           :disabled="hrStore.loading"
           class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-accent hover:bg-brand-accent/90 text-brand-dark cursor-pointer shadow-sm disabled:opacity-50"
         >
           <span>{{ hrStore.loading ? 'جاري الحفظ...' : (editingEmployeeId ? 'حفظ التعديلات' : 'إضافة الموظف') }}</span>
-        </button>
+        </Button>
       </template>
     </OhdaModal>
 
@@ -942,21 +942,21 @@
       </form>
 
       <template #footer="{ close }">
-        <button
-          type="button"
+        <Button
+          type="Button"
           @click="close"
           class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
         >
           إلغاء
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           form="payrollItemForm"
           :disabled="hrStore.loading"
           class="px-5 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shadow-sm disabled:opacity-50"
         >
           حفظ التعديلات
-        </button>
+        </Button>
       </template>
     </OhdaModal>
 
@@ -1028,21 +1028,21 @@
       </form>
 
       <template #footer="{ close }">
-        <button
-          type="button"
+        <Button
+          type="Button"
           @click="close"
           class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
         >
           إلغاء
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           form="paySalaryForm"
           :disabled="hrStore.loading"
           class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-sm disabled:opacity-50"
         >
           تأكيد الصرف الآن
-        </button>
+        </Button>
       </template>
     </OhdaModal>
 
@@ -1063,20 +1063,20 @@
       </div>
 
       <template #footer="{ close }">
-        <button
-          type="button"
+        <Button
+          type="Button"
           @click="close"
           class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
         >
           إلغاء
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          type="Button"
           @click="executeDeleteEmployee"
           class="px-5 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white cursor-pointer shadow-sm"
         >
           تأكيد الحذف
-        </button>
+        </Button>
       </template>
     </OhdaModal>
 
@@ -1183,14 +1183,14 @@
       </form>
 
       <template #footer="{ close }">
-        <button
-          type="button"
+        <Button
+          type="Button"
           @click="close"
           class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
         >
           إلغاء
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           form="quickPayForm"
           :disabled="quickPayLoading"
@@ -1198,7 +1198,7 @@
         >
           <Banknote class="w-4 h-4" />
           <span>{{ quickPayLoading ? 'جاري الصرف...' : 'تأكيد الصرف وتسجيل المصروف' }}</span>
-        </button>
+        </Button>
       </template>
     </OhdaModal>
 
@@ -1210,7 +1210,7 @@
           <div class="mt-1 text-[10px] text-slate-500">القسط المقترح {{ formatCurrency(loan.monthlyInstallment) }} · {{ loan.status }}</div>
           <div v-if="loan.status === 'Active'" class="mt-3 flex gap-2">
             <input v-model.number="loanRepaymentAmount" type="number" min="0.01" :max="loan.remainingBalance" step="0.01" :placeholder="`مبلغ السداد (حتى ${loan.remainingBalance})`" class="min-w-0 flex-1 rounded-lg border border-brand-gray/20 bg-transparent p-2" />
-            <button type="button" @click="submitLoanRepayment(loan)" class="rounded-lg bg-blue-600 px-3 font-bold text-white">سداد</button>
+            <Button type="Button" @click="submitLoanRepayment(loan)" class="rounded-lg bg-blue-600 px-3 font-bold text-white">سداد</Button>
           </div>
           <p v-for="part in loan.installments" :key="`${loan.id}-${part.installmentDate}-${part.type}`" class="mt-2 text-[10px] text-slate-500">{{ part.type }}: {{ formatCurrency(part.amount) }} · {{ formatDate(part.installmentDate) }}</p>
         </div>
@@ -1222,15 +1222,15 @@
           <small class="mt-1 block text-[10px] text-slate-500">يُقترح القسط على 6 أشهر؛ يمكنك تعديله بما لا يتجاوز مبلغ السلفة.</small>
         </label>
         <label class="block">طريقة الصرف
-          <select v-model.number="loanForm.paymentMethod" class="mt-1 w-full rounded-xl border border-brand-gray/20 bg-transparent p-2.5"><option :value="1">نقداً</option><option :value="3">إنستاباي</option></select>
+          <select v-model.number="loanForm.paymentMethod" class="mt-1 w-full rounded-xl border border-brand-gray/20 bg-transparent p-2.5"><option :value="1">نقداً</option><option :value="3">إنستاباي</option></Select>
         </label>
         <label class="block">سبب السلفة
           <input v-model="loanForm.reason" class="mt-1 w-full rounded-xl border border-brand-gray/20 bg-transparent p-2.5" />
         </label>
       </form>
       <template #footer>
-        <button type="button" @click="showLoanModal = false" class="px-4 py-2 text-xs">إلغاء</button>
-        <button type="submit" form="employeeLoanForm" :disabled="loanSubmitting" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{{ loanSubmitting ? 'جارٍ التسجيل...' : 'تأكيد صرف السلفة' }}</button>
+        <Button type="Button" @click="showLoanModal = false" class="px-4 py-2 text-xs">إلغاء</Button>
+        <Button type="submit" form="employeeLoanForm" :disabled="loanSubmitting" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{{ loanSubmitting ? 'جارٍ التسجيل...' : 'تأكيد صرف السلفة' }}</Button>
       </template>
     </OhdaModal>
 
@@ -1239,7 +1239,7 @@
       :visible="showJobCardsModal"
       @close="showJobCardsModal = false"
       :title="`ملف أوامر الشغل للفني: ${selectedJobCardsEmp?.name || ''}`"
-      description="استعراض كافة أوامر الشغل والسيارات المنجزة ومبالغ المصنعيات والعمولات المستحقة"
+      description="استعراض الخدمات المنجزة ومبالغها والعمولات المستحقة"
       :icon="FileText"
       max-width="max-w-4xl"
     >
@@ -1272,7 +1272,7 @@
 
         <!-- Job Cards List Table -->
         <div v-if="!jobCardsData.jobCards?.length" class="p-8 text-center text-slate-400">
-          لا توجد أوامر شغل مسجلة لهذا الفني في هذا الشهر.
+          لا توجد أوامر شغل مسجلة لهذا الحلاق في هذا الشهر.
         </div>
 
         <div v-else class="overflow-x-auto border border-brand-gray/10 dark:border-white/10 rounded-xl">
@@ -1281,11 +1281,10 @@
               <tr class="bg-black/5 dark:bg-white/5 border-b border-brand-gray/10 text-brand-gray dark:text-slate-400 font-semibold">
                 <th class="p-2.5 text-start">رقم أمر الشغل</th>
                 <th class="p-2.5 text-start">التاريخ</th>
-                <th class="p-2.5 text-start">السيارة واللوحة</th>
                 <th class="p-2.5 text-start">العميل</th>
                 <th class="p-2.5 text-start">الخدمات المنجزة</th>
                 <th class="p-2.5 text-start">إجمالي المصنعية</th>
-                <th class="p-2.5 text-start">عمولة الفني</th>
+                <th class="p-2.5 text-start">عمولة الحلاق</th>
                 <th class="p-2.5 text-center">الحالة</th>
               </tr>
             </thead>
@@ -1296,10 +1295,6 @@
                 </td>
                 <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">
                   {{ formatDate(job.jobDate) }}
-                </td>
-                <td class="p-2.5 whitespace-nowrap">
-                  <div class="font-bold text-slate-800 dark:text-slate-200">{{ job.carPlate || '—' }}</div>
-                  <div class="text-[10px] text-slate-400">{{ job.carModel || '' }}</div>
                 </td>
                 <td class="p-2.5 whitespace-nowrap">
                   <div class="text-slate-800 dark:text-slate-200">{{ job.customerName }}</div>
@@ -1334,22 +1329,22 @@
       </div>
 
       <template #footer="{ close }">
-        <button
-          type="button"
+        <Button
+          type="Button"
           @click="close"
           class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
         >
           إغلاق
-        </button>
-        <button
+        </Button>
+        <Button
           v-if="selectedJobCardsEmp"
-          type="button"
+          type="Button"
           @click="downloadEmployeePdf(selectedJobCardsEmp.id, selectedJobCardsEmp.name)"
           class="px-5 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shadow-sm flex items-center gap-1.5"
         >
           <Download class="w-4 h-4" />
-          <span>تنزيل ملف الفني (PDF)</span>
-        </button>
+          <span>تنزيل ملف الحلاق (PDF)</span>
+        </Button>
       </template>
     </OhdaModal>
   </div>
@@ -1456,16 +1451,16 @@ const jobCardsData = ref(null);
 const loadingJobCards = ref(false);
 
 const fallbackJobTitles = [
-  "فني ميكانيكا",
-  "فني كهرباء سيارات",
-  "فني تكييف سيارات",
+  "فني خدمات",
+  "مصفف شعر",
+  "خبير عناية بالبشرة",
   "فني عفشة وميزان",
   "فني سمكرة ودهان",
   "مهندس فحص وتشخيص",
   "فني غيار زيوت وفلاتر",
   "مستشار صيانة واستقبال",
-  "مدير الورشة / المشرف الفني",
-  "أمين مخزن وقطع غيار",
+  "مدير الصالون / المشرف الحلاق",
+  "أمين مخزن ومنتجات",
   "محاسب / كاشير",
   "مساعد فني / عامل",
   "أخرى..."
@@ -1481,7 +1476,7 @@ const availableJobTitles = computed(() => {
   return fallbackJobTitles;
 });
 
-const selectedJobTitlePreset = ref("فني ميكانيكا");
+const selectedJobTitlePreset = ref("فني خدمات");
 const customJobTitle = ref("");
 
 function onJobTitleSelectChange() {
@@ -1494,7 +1489,7 @@ function onJobTitleSelectChange() {
 
 const employeeForm = ref({
   name: "",
-  jobTitle: "فني ميكانيكا",
+  jobTitle: "فني خدمات",
   phone: "",
   salaryType: 1,
   baseSalary: 5000,
@@ -1644,7 +1639,7 @@ function openAddEmployeeModal() {
   editingEmployeeId.value = null;
   employeeForm.value = {
     name: "",
-    jobTitle: "فني ميكانيكا",
+    jobTitle: "فني خدمات",
     phone: "",
     salaryType: 1,
     baseSalary: 5000,
@@ -1656,7 +1651,7 @@ function openAddEmployeeModal() {
     userId: null,
     notes: ""
   };
-  selectedJobTitlePreset.value = "فني ميكانيكا";
+  selectedJobTitlePreset.value = "فني خدمات";
   customJobTitle.value = "";
   showEmployeeModal.value = true;
 }

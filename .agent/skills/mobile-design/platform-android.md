@@ -70,7 +70,7 @@ Android System Fonts:
 | **Body Large** | 16sp | Regular | 24sp | Primary content |
 | **Body Medium** | 14sp | Regular | 20sp | Secondary content |
 | **Body Small** | 12sp | Regular | 16sp | Captions |
-| **Label Large** | 14sp | Medium | 20sp | Buttons, FAB |
+| **Label Large** | 14sp | Medium | 20sp | buttons, FAB |
 | **Label Medium** | 12sp | Medium | 16sp | Navigation |
 | **Label Small** | 11sp | Medium | 16sp | Chips, badges |
 
@@ -92,7 +92,7 @@ RULE: ALWAYS use sp for text, dp for everything else.
 | Weight | Use Case |
 |--------|----------|
 | Regular (400) | Body text, display |
-| Medium (500) | Buttons, labels, emphasis |
+| Medium (500) | buttons, labels, emphasis |
 | Bold (700) | Rarely, strong emphasis only |
 
 ---
@@ -313,24 +313,24 @@ Your app must:
 
 ## 6. Material Components
 
-### Buttons
+### buttons
 
 ```
-Button Types:
+button Types:
 
 ┌──────────────────────┐
-│    Filled Button     │  ← Primary action
+│    Filled button     │  ← Primary action
 └──────────────────────┘
 
 ┌──────────────────────┐
-│    Tonal Button      │  ← Secondary, less emphasis
+│    Tonal button      │  ← Secondary, less emphasis
 └──────────────────────┘
 
 ┌──────────────────────┐
-│   Outlined Button    │  ← Tertiary, lower emphasis
+│   Outlined button    │  ← Tertiary, lower emphasis
 └──────────────────────┘
 
-    Text Button           ← Lowest emphasis
+    Text button           ← Lowest emphasis
 
 Heights:
 ├── Small: 40dp (when constrained)
@@ -340,7 +340,7 @@ Heights:
 Min touch target: 48dp (even if visual is smaller)
 ```
 
-### Floating Action Button (FAB)
+### Floating Action button (FAB)
 
 ```
 FAB Types:
@@ -587,7 +587,7 @@ Every interactive element needs:
 Jetpack Compose:
 Modifier.semantics {
     contentDescription = "Play button"
-    role = Role.Button
+    role = Role.button
 }
 
 React Native:

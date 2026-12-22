@@ -121,7 +121,7 @@ class MobileAuditor:
         # 1.4 Gesture Alternatives Check
         # Swipe actions should have visible button alternatives
         has_swipe_gestures = bool(re.search(r'Swipeable|onSwipe|PanGestureHandler|swipe', content))
-        has_visible_buttons = bool(re.search(r'Button.*(?:delete|archive|more)|TouchableOpacity|Pressable', content))
+        has_visible_buttons = bool(re.search(r'button.*(?:delete|archive|more)|TouchableOpacity|Pressable', content))
         if has_swipe_gestures and not has_visible_buttons:
             self.warnings.append(f"[Gestures] {filename}: Swipe gestures detected without visible button alternatives. Motor impaired users need alternatives.")
 
@@ -314,7 +314,7 @@ class MobileAuditor:
             if has_pressable and not has_ripple:
                 self.warnings.append(f"[Android] {filename}: Touchable without ripple effect. Android users expect ripple feedback.")
 
-            # 7.3 Hardware Back Button
+            # 7.3 Hardware Back button
             if is_react_native:
                 has_back_button = bool(re.search(r'BackHandler|useBackHandler', content))
                 has_navigation = bool(re.search(r'@react-navigation', content))
@@ -538,7 +538,7 @@ class MobileAuditor:
             # Check for Material components
             has_ripple = bool(re.search(r'ripple|android_ripple|foregroundRipple', content))
             has_card = bool(re.search(r'Card|Paper|elevation.*\d+', content))
-            has_fab = bool(re.search(r'FAB|FloatingActionButton|fab', content))
+            has_fab = bool(re.search(r'FAB|FloatingActionbutton|fab', content))
             has_snackbar = bool(re.search(r'Snackbar|showSnackBar|Toast', content))
 
             material_component_count = sum([has_ripple, has_card, has_fab, has_snackbar])

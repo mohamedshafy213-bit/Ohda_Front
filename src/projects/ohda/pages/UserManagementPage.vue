@@ -532,13 +532,12 @@
           <select
             v-model="registerForm.userGroupId"
             required
-            class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
-          >
-            <option :value="null" disabled>اختر مجموعة الصلاحيات...</option>
-            <option v-for="opt in groupOptions" :key="opt.value" :value="opt.value">
-              {{ opt.label }}
-            </option>
-          </select>
+            :options="groupOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="اختر مجموعة الصلاحيات..."
+            class="w-full text-xs"
+          />
         </div>
 
         <div>
@@ -572,13 +571,13 @@
           <select
             v-model="registerForm.branchId"
             required
-            class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
-          >
-            <option :value="null" disabled>اختر الفرع...</option>
-            <option v-for="opt in branchOptions" :key="opt.value" :value="opt.value">
-              {{ opt.label }}
-            </option>
-          </select>
+            :options="branchOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="اختر الفرع..."
+            class="w-full text-xs"
+          />
+
         </div>
         <div v-else>
           <label class="block font-semibold text-brand-dark mb-1">{{ $t('ohda.users.branch') }}</label>
@@ -618,13 +617,12 @@
           <label class="block font-semibold text-brand-dark mb-1">مجموعة الصلاحيات (User Group) *</label>
           <select
             v-model="editForm.userGroupId"
-            class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
-          >
-            <option :value="null">اختر مجموعة الصلاحيات...</option>
-            <option v-for="opt in groupOptions" :key="opt.value" :value="opt.value">
-              {{ opt.label }}
-            </option>
-          </select>
+            :options="groupOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="اختر مجموعة الصلاحيات..."
+            class="w-full text-xs"
+          />
         </div>
 
         <div>
@@ -657,13 +655,12 @@
           <label class="block font-semibold text-brand-dark mb-1">{{ $t('ohda.users.assignedBranch') }}</label>
           <select
             v-model="editForm.branchId"
-            class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
-          >
-            <option :value="null">اختر الفرع...</option>
-            <option v-for="opt in branchOptions" :key="opt.value" :value="opt.value">
-              {{ opt.label }}
-            </option>
-          </select>
+            :options="branchOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="اختر الفرع..."
+            class="w-full text-xs"
+          />
         </div>
         <div v-else>
           <label class="block font-semibold text-brand-dark mb-1">{{ $t('ohda.users.branch') }}</label>
@@ -1001,18 +998,18 @@ const pageTitleMap = {
   "/pos": "نقطة بيع المنتجات (POS)",
   "/ohda/jobs": "أوامر الشغل والفواتير",
   "/jobs": "أوامر الشغل والفواتير",
-  "/ohda/clients": "العملاء وسجل المركبات",
-  "/clients": "العملاء وسجل المركبات",
+  "/ohda/clients": "عملاء الصالون",
+  "/clients": "عملاء الصالون",
   "/ohda/estimates": "عروض الأسعار والمقايسات",
   "/estimates": "عروض الأسعار والمقايسات",
   "/ohda/reminders": "المتابعات وتذكيرات الصيانة",
   "/reminders": "المتابعات وتذكيرات الصيانة",
-  "/ohda/bookings-calendar": "تقويم الحجوزات ودخول السيارات",
-  "/bookings-calendar": "تقويم الحجوزات ودخول السيارات",
-  "/ohda/bays-settings": "إعدادات مناطق الصيانة والمواعيد",
-  "/bays-settings": "إعدادات مناطق الصيانة والمواعيد",
-  "/ohda/products": "المنتجات وقطع الغيار",
-  "/products": "المنتجات وقطع الغيار",
+  "/ohda/bookings-calendar": "تقويم مواعيد الصالون",
+  "/bookings-calendar": "تقويم مواعيد الصالون",
+  "/ohda/bays-settings": "إعدادات الكراسي والمواعيد",
+  "/bays-settings": "إعدادات الكراسي والمواعيد",
+  "/ohda/products": "المنتجات والمنتجات",
+  "/products": "المنتجات والمنتجات",
   "/ohda/services": "الخدمات وباقات الصيانة",
   "/services": "الخدمات وباقات الصيانة",
   "/ohda/purchases": "فواتير المشتريات والتوريد",
@@ -1045,8 +1042,8 @@ const pageTitleMap = {
   "/lookups": "البيانات الأساسية والتصنيفات",
   "/ohda/reports": "التقارير والإحصائيات الشاملة",
   "/reports": "التقارير والإحصائيات الشاملة",
-  "/ohda/settings": "إعدادات المركز وهوية الفرع",
-  "/settings": "إعدادات المركز وهوية الفرع",
+  "/ohda/settings": "إعدادات الصالون وهوية الفرع",
+  "/settings": "إعدادات الصالون وهوية الفرع",
   "/ohda/branches": "إدارة الفروع (SuperAdmin)",
   "/branches": "إدارة الفروع (SuperAdmin)",
   "/ohda/branches-dashboard": "لوحة مؤشرات الفروع (SuperAdmin)",

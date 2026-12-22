@@ -23,14 +23,14 @@
         </button>
         <router-link :to="authStore.isSuperAdmin ? '/ohda/branches' : '/ohda/dashboard'" class="flex items-center gap-3 group">
           <div class="w-10 h-10 bg-brand-accent rounded-xl flex items-center justify-center shadow-lg shadow-brand-accent/20 group-hover:scale-105 transition-transform overflow-hidden">
-            <img v-if="branchSettings.logoUrl" :src="branchSettings.logoUrl" alt="شعار المركز" class="w-full h-full object-cover" />
-            <Box v-else class="w-5 h-5 text-brand-dark font-bold" />
+            <img v-if="branchSettings.logoUrl" :src="branchSettings.logoUrl" alt="شعار الصالون" class="w-full h-full object-cover" />
+            <Scissors v-else class="w-5 h-5 text-brand-dark font-bold" />
           </div>
           <div>
             <h1 class="text-base font-bold text-white tracking-wide group-hover:text-brand-accent transition-colors">
               {{ displayBranchName }}
             </h1>
-            <span class="text-[10px] text-brand-accent font-mono font-semibold block">v2.5 Enterprise</span>
+            <span class="text-[10px] text-brand-accent font-semibold block">نظام إدارة الصالون</span>
           </div>
         </router-link>
       </div>
@@ -45,7 +45,7 @@
         >
           <div class="flex items-center gap-2">
             <Search class="w-3.5 h-3.5 text-brand-accent" />
-            <span class="text-slate-400">بحث سريع في الورشة (عميل، هاتف، لوحة، صنف، فاتورة)...</span>
+            <span class="text-slate-400">بحث سريع (زبون، هاتف، منتج، فاتورة)...</span>
           </div>
           <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-400 border border-white/10">
             Ctrl+K
@@ -141,7 +141,7 @@
           v-if="!authStore.isSuperAdmin"
           to="/ohda/settings"
           class="p-2 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl transition-all cursor-pointer"
-          :title="currentLocale === 'ar' ? 'إعدادات وهوية المركز' : 'Workshop Settings'"
+          :title="currentLocale === 'ar' ? 'إعدادات الصالون' : 'Salon Settings'"
         >
           <Sliders class="w-4 h-4 text-brand-accent" />
         </router-link>
@@ -267,9 +267,9 @@
           <div class="flex items-center justify-between px-2 pt-1 border-t border-white/5 text-[10px] text-slate-400 font-medium select-none">
             <span class="flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              نظام العهدة والمخزون
+              نظام إدارة الصالون
             </span>
-            <span class="font-mono text-slate-300 bg-white/5 px-2 py-0.5 rounded-md border border-white/10 text-[9px] font-semibold">v2.5 Enterprise</span>
+            <span class="font-mono text-slate-300 bg-white/5 px-2 py-0.5 rounded-md border border-white/10 text-[9px] font-semibold">Salon</span>
           </div>
         </div>
       </aside>
@@ -329,7 +329,7 @@ import {
   Menu, 
   PanelRightClose,
   PanelRightOpen,
-  Box, 
+  Scissors,
   HelpCircle, 
   CircleHelp,
   Globe, 
@@ -434,8 +434,8 @@ const showGlobalSearch = ref(false);
 const branchSettings = ref(getBranchSettings());
 
 const displayBranchName = computed(() => {
-  if (authStore.isSuperAdmin) return currentLocale.value === "ar" ? "نظام إدارة الورش والمنصة" : "Central Workshop Platform";
-  return  authStore.branchName || (currentLocale.value === "ar" ? "نظام إدارة الورشة والعناية بالسيارات" : "AutoCare Workshop Management");
+  if (authStore.isSuperAdmin) return currentLocale.value === "ar" ? "إدارة الصالونات (المنصة)" : "Salon Platform";
+  return  authStore.branchName || (currentLocale.value === "ar" ? "نظام إدارة الصالون" : "Salon Management");
 });
 
 window.addEventListener("storage", (e) => {
@@ -471,37 +471,37 @@ function isGroupOpen(key) {
 const currentLocale = computed(() => getCurrentLocale());
 
 const pageMeta = {
-  "/ohda/dashboard": { labelKey: "ohda.nav.dashboard", icon: "LayoutDashboard" },
-  "/ohda/jobs": { labelKey: "ohda.nav.jobs", icon: "FileText" },
-  "/ohda/pos": { labelKey: "ohda.nav.pos", customLabelAr: "نقطة بيع المنتجات (POS)", icon: "ShoppingCart" },
-  "/ohda/clients": { labelKey: "ohda.nav.clients", icon: "Users" },
+  "/ohda/dashboard": { labelKey: "ohda.nav.dashboard", customLabelAr: "الرئيسية", icon: "LayoutDashboard" },
+  "/ohda/jobs": { labelKey: "ohda.nav.jobs", customLabelAr: "أوامر الشغل (الزبائن اليوم)", icon: "Scissors" },
+  "/ohda/pos": { labelKey: "ohda.nav.pos", customLabelAr: "بيع منتجات فقط", icon: "ShoppingCart" },
+  "/ohda/clients": { labelKey: "ohda.nav.clients", customLabelAr: "الزبائن", icon: "Users" },
   "/ohda/estimates": { labelKey: "ohda.nav.estimates", icon: "FileText" },
   "/ohda/reminders": { labelKey: "ohda.nav.reminders", icon: "BellRing" },
-  "/ohda/bookings-calendar": { labelKey: "ohda.nav.bookingsCalendar", icon: "CalendarDays" },
-  "/ohda/bays-settings": { labelKey: "ohda.nav.baysSettings", icon: "Warehouse" },
-  "/ohda/reports": { labelKey: "ohda.nav.reports", icon: "BarChart3" },
-  "/ohda/products": { labelKey: "ohda.nav.products", icon: "Package" },
-  "/ohda/services": { labelKey: "ohda.nav.services", icon: "Wrench" },
-  "/ohda/purchases": { labelKey: "ohda.nav.purchases", icon: "ShoppingCart" },
-  "/ohda/returns": { labelKey: "ohda.nav.returns", icon: "RotateCcw" },
-  "/ohda/damage": { labelKey: "ohda.nav.damage", customLabelAr: "التالف وتواريخ الصلاحية", icon: "AlertTriangle" },
+  "/ohda/bookings-calendar": { labelKey: "ohda.nav.bookingsCalendar", customLabelAr: "المواعيد والحجوزات", icon: "CalendarDays" },
+  "/ohda/bays-settings": { labelKey: "ohda.nav.baysSettings", customLabelAr: "الكراسي ومواعيد العمل", icon: "Armchair" },
+  "/ohda/reports": { labelKey: "ohda.nav.reports", customLabelAr: "التقارير", icon: "BarChart3" },
+  "/ohda/products": { labelKey: "ohda.nav.products", customLabelAr: "المنتجات والمستلزمات", icon: "Package" },
+  "/ohda/services": { labelKey: "ohda.nav.services", customLabelAr: "الخدمات والأسعار", icon: "Sparkles" },
+  "/ohda/purchases": { labelKey: "ohda.nav.purchases", customLabelAr: "شراء بضاعة / مستلزمات", icon: "ShoppingBag" },
+  "/ohda/returns": { labelKey: "ohda.nav.returns", customLabelAr: "المرتجعات", icon: "RotateCcw" },
+  "/ohda/damage": { labelKey: "ohda.nav.damage", customLabelAr: "التالف ومنتهي الصلاحية", icon: "AlertTriangle" },
   "/ohda/system-health": { labelKey: "ohda.nav.systemHealth", customLabelAr: "فحص سلامة النظام", icon: "ShieldCheck" },
-  "/ohda/suppliers": { labelKey: "ohda.nav.suppliers", icon: "Truck" },
-  "/ohda/categories": { labelKey: "ohda.nav.categories", icon: "Tags" },
+  "/ohda/suppliers": { labelKey: "ohda.nav.suppliers", customLabelAr: "الموردين", icon: "Truck" },
+  "/ohda/categories": { labelKey: "ohda.nav.categories", customLabelAr: "أقسام المنتجات", icon: "Tags" },
   "/ohda/barcode-print": { labelKey: "ohda.nav.barcodePrint", icon: "Printer" },
   "/ohda/scan": { labelKey: "ohda.nav.scan", icon: "QrCode" },
-  "/ohda/finance": { labelKey: "ohda.nav.finance", icon: "Wallet" },
-  "/ohda/expenses": { labelKey: "ohda.nav.expenses", icon: "Receipt" },
-  "/ohda/month-closing": { labelKey: "ohda.nav.monthClosing", icon: "Calculator" },
-  "/ohda/audit-log": { labelKey: "ohda.nav.users", customLabelAr: "سجل المستخدمين", icon: "ClipboardList" },
+  "/ohda/finance": { labelKey: "ohda.nav.finance", customLabelAr: "الخزينة (فتح وإقفال اليوم)", icon: "Wallet" },
+  "/ohda/expenses": { labelKey: "ohda.nav.expenses", customLabelAr: "المصروفات", icon: "Receipt" },
+  "/ohda/month-closing": { labelKey: "ohda.nav.monthClosing", customLabelAr: "إقفال الشهر والأرباح", icon: "Calculator" },
+  "/ohda/audit-log": { labelKey: "ohda.nav.users", customLabelAr: "سجل العمليات", icon: "ClipboardList" },
   "/ohda/lookups": { labelKey: "ohda.nav.lookups", icon: "Database" },
-  "/ohda/employees": { labelKey: "ohda.nav.employees", icon: "UserCheck" },
-  "/ohda/users": { labelKey: "ohda.nav.users", icon: "Shield" },
+  "/ohda/employees": { labelKey: "ohda.nav.employees", customLabelAr: "الموظفين والرواتب", icon: "UserCheck" },
+  "/ohda/users": { labelKey: "ohda.nav.users", customLabelAr: "المستخدمين والصلاحيات", icon: "Shield" },
   "/ohda/warehouse-bins": { labelKey: "ohda.nav.warehouseBins", icon: "Layers" },
-  "/ohda/inventory": { labelKey: "ohda.nav.inventory", icon: "Boxes" },
+  "/ohda/inventory": { labelKey: "ohda.nav.inventory", customLabelAr: "المخزون (الكميات المتاحة)", icon: "Boxes" },
   "/ohda/notifications": { labelKey: "ohda.nav.notifications", icon: "Bell" },
-  "/ohda/settings": { labelKey: "ohda.nav.settings", customLabelAr: "إعدادات وهوية المركز", icon: "Sliders" },
-  "/ohda/branches": { labelKey: "ohda.nav.branches", icon: "Building2" },
+  "/ohda/settings": { labelKey: "ohda.nav.settings", customLabelAr: "إعدادات الصالون والفاتورة", icon: "Sliders" },
+  "/ohda/branches": { labelKey: "ohda.nav.branches", customLabelAr: "الصالونات / الفروع", icon: "Building2" },
   "/ohda/branches-dashboard": { labelKey: "ohda.nav.branchesDashboard", icon: "Activity" }
 };
 
@@ -548,7 +548,7 @@ const navItems = computed(() => {
       return {
         path,
         label: (currentLocale.value === "ar" && meta?.customLabelAr) ? meta.customLabelAr : (meta ? t(meta.labelKey) : path.replace(/^\/ohda\//, "").replace(/[-\/]/g, " ").trim() || path),
-        icon: backendIcon || meta?.icon || "FileText",
+        icon: meta?.icon || backendIcon || "FileText",
         badge: meta?.getBadge ? meta.getBadge() : null,
         isAlert: meta?.isAlert ? meta.isAlert() : false
       };
@@ -581,68 +581,52 @@ const groupDefinitions = computed(() => {
 
   return [
     {
-      key: "bookings",
-      customTitle: currentLocale.value === "ar" ? "الحجوزات ودخول السيارات" : "Bookings & Reception",
-      icon: "CalendarDays",
+      key: "today",
+      customTitle: currentLocale.value === "ar" ? "شغل اليوم" : "Today",
+      icon: "Scissors",
       paths: [
-        "/ohda/bookings-calendar",
-        "/ohda/dashboard"
-      ]
-    },
-    {
-      key: "jobs",
-      customTitle: currentLocale.value === "ar" ? "أوامر الشغل" : "Job Cards",
-      icon: "FileText",
-      paths: [
-        "/ohda/jobs"
-      ]
-    },
-    {
-      key: "pos",
-      customTitle: currentLocale.value === "ar" ? "نقطة بيع المنتجات (POS)" : "Point of Sale",
-      icon: "ShoppingCart",
-      paths: [
-        "/ohda/pos"
+        "/ohda/dashboard",
+        "/ohda/jobs",
+        "/ohda/pos",
+        "/ohda/finance",
+        "/ohda/expenses"
       ]
     },
     {
       key: "customers",
-      customTitle: currentLocale.value === "ar" ? "العملاء والمركبات" : "Customers & Vehicles",
+      customTitle: currentLocale.value === "ar" ? "الزبائن والمواعيد" : "Customers",
       icon: "Users",
       paths: [
         "/ohda/clients",
-        "/ohda/estimates",
-        "/ohda/reminders"
+        "/ohda/bookings-calendar"
       ]
     },
     {
       key: "inventory",
-      customTitle: currentLocale.value === "ar" ? "المخزون والمشتريات" : "Stock & Purchases",
+      customTitle: currentLocale.value === "ar" ? "المخزون والمنتجات" : "Stock",
       icon: "Boxes",
       paths: [
         "/ohda/products",
-        "/ohda/purchases",
-        "/ohda/categories",
-        "/ohda/suppliers",
-        "/ohda/returns",
-        "/ohda/damage",
         "/ohda/inventory",
-        "/ohda/warehouse-bins"
+        "/ohda/purchases",
+        "/ohda/suppliers",
+        "/ohda/categories",
+        "/ohda/returns",
+        "/ohda/damage"
       ]
     },
     {
       key: "finance",
-      customTitle: currentLocale.value === "ar" ? "المالية ودرج النقدية" : "Finance & Drawer",
-      icon: "Wallet",
+      customTitle: currentLocale.value === "ar" ? "الحسابات والتقارير" : "Accounts & Reports",
+      icon: "Calculator",
       paths: [
-        "/ohda/finance",
-        "/ohda/expenses",
-        "/ohda/month-closing"
+        "/ohda/month-closing",
+        "/ohda/reports"
       ]
     },
     {
       key: "team",
-      customTitle: currentLocale.value === "ar" ? "الفريق وشؤون العاملين" : "Team & Staff",
+      customTitle: currentLocale.value === "ar" ? "الموظفين" : "Team",
       icon: "UserCheck",
       paths: [
         "/ohda/employees",
@@ -651,23 +635,13 @@ const groupDefinitions = computed(() => {
       ]
     },
     {
-      key: "reports",
-      customTitle: currentLocale.value === "ar" ? "التقارير الشاملة" : "Reports",
-      icon: "BarChart3",
-      paths: [
-        "/ohda/reports"
-      ]
-    },
-    {
       key: "settings",
-      customTitle: currentLocale.value === "ar" ? "الإعدادات والخدمات" : "Settings & Services",
+      customTitle: currentLocale.value === "ar" ? "الإعدادات" : "Settings",
       icon: "Sliders",
       paths: [
         "/ohda/services",
         "/ohda/bays-settings",
-        "/ohda/lookups",
-        "/ohda/settings",
-        "/ohda/system-health"
+        "/ohda/settings"
       ]
     }
   ];

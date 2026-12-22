@@ -12,8 +12,8 @@ Wire **realm control** permissions for page **`<PAGE_ID>`** using `src/projects/
 2. For each control under `controls[]`, note its `key` (e.g. `c_academic_years_add`).
 3. In every Vue file that **shows UI** which triggers the matching APIs (toolbar add, row edit/delete, dialog submit, extra toolbars), add:
    - `const { hasAllowedControl } = useAllowedControls();` in `<script setup>` (auto-imported like other SIS pages; no manual import if the project already does this).
-   - `v-if="hasAllowedControl('<control_key>')"` on the **smallest element that performs the action** (usually `Button`, `EditButton`, `DeleteButtonPrompt`, or a grouped block).
-4. **Add dialog pattern** (match `addAcademicYear.vue`): gate the primary submit `Button` with  
+   - `v-if="hasAllowedControl('<control_key>')"` on the **smallest element that performs the action** (usually `button`, `Editbutton`, `DeletebuttonPrompt`, or a grouped block).
+4. **Add dialog pattern** (match `addAcademicYear.vue`): gate the primary submit `button` with  
    `v-if="isEdit ? hasAllowedControl('c_*_edit') : hasAllowedControl('c_*_add')"` when create and update share one form.
 5. Do **not** hide read-only list/grid data behind `c_*` unless the registry explicitly treats list load as a control (usually page access `p_*` covers GET list).
 6. After wiring, update **`page-control-registry.json`** for that page:

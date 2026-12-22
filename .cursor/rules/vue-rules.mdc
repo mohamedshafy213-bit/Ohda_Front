@@ -191,7 +191,7 @@ Pre-built VeeValidate components:
 - `TextareaValid.vue` - Textarea with validation
 - `CheckboxValid.vue` - Checkbox with validation
 - `FileUploadValid.vue` - File upload with validation
-- `SelectButtonValid.vue` - Button group with validation
+- `SelectbuttonValid.vue` - button group with validation
 
 **Usage:**
 
@@ -208,13 +208,13 @@ Pre-built VeeValidate components:
 
 Custom PrimeVue wrapper components styled with Tailwind CSS:
 
-- `Button.vue`, `SecondaryButton.vue`, `ContrastButton.vue`
+- `button.vue`, `Secondarybutton.vue`, `Contrastbutton.vue`
 - `InputText.vue`, `Textarea.vue`, `Select.vue`, `MultiSelect.vue`
 - `DatePicker.vue`, `Checkbox.vue`, `ToggleSwitch.vue`
 - `DataTable.vue`, `Tree.vue`
 - `Dialog.vue`, `Popover.vue`, `Toast.vue`
 - `Tabs.vue`, `Tab.vue`, `TabList.vue`, `TabPanel.vue`, `TabPanels.vue`
-- `FileUpload.vue`, `InputOtp.vue`, `SelectButton.vue`
+- `FileUpload.vue`, `InputOtp.vue`, `Selectbutton.vue`
 
 **Note:** Volt components are auto-imported.
 

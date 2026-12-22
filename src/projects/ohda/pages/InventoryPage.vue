@@ -8,7 +8,7 @@
           {{ $t('ohda.inventory.title') || 'إدارة المخزون والأرصدة' }}
         </h1>
         <p class="text-xs text-brand-gray dark:text-slate-400 mt-1">
-          {{ $t('ohda.inventory.subTitle') || 'متابعة كميات قطع الغيار، حركات التوريد والصرف، والجرد الفعلي للأصناف' }}
+          {{ $t('ohda.inventory.subTitle') || 'متابعة كميات المنتجات، حركات التوريد والصرف، والجرد الفعلي للأصناف' }}
         </p>
       </div>
 
@@ -19,7 +19,7 @@
           @click="printStocktakingSheet"
           :disabled="isPrintingSheet"
           class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-2 shadow-sm cursor-pointer transition disabled:opacity-50"
-          title="طباعة استمارة ورقية رسمية لكافة الأصناف للقيام بالجرد اليدوي في الورشة والمستودع"
+          title="طباعة استمارة ورقية رسمية لكافة الأصناف للقيام بالجرد اليدوي في الصالون والمستودع"
         >
           <Printer class="w-4 h-4" />
           <span>{{ isPrintingSheet ? 'جاري تجهيز الاستمارة...' : 'طباعة استمارة الجرد (PDF)' }}</span>

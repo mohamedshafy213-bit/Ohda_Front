@@ -93,7 +93,7 @@ Purpose of micro-interactions:
 └── DELIGHT: Small moments of joy
 ```
 
-### Button States
+### button States
 
 ```
 Hover → slight visual change (lift, color, scale)
@@ -225,7 +225,7 @@ Content appears as user scrolls:
 | Element | Effect | Intent |
 |---------|--------|--------|
 | **Clickable card** | Lift + shadow | "This is interactive" |
-| **Button** | Color/brightness change | "Press me" |
+| **button** | Color/brightness change | "Press me" |
 | **Image** | Zoom/scale | "View closer" |
 | **Link** | Underline/color | "Navigate here" |
 

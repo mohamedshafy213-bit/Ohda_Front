@@ -19,7 +19,7 @@ allowed-tools: Read, Glob, Grep
 | **Music** | Looping, crossfade, ducking | BGM, combat music |
 | **SFX** | One-shot, 3D positioned | Footsteps, impacts |
 | **Ambient** | Looping, background layer | Wind, crowd, forest |
-| **UI** | Immediate, non-3D | Button clicks, notifications |
+| **UI** | Immediate, non-3D | button clicks, notifications |
 | **Voice** | Priority, ducking trigger | Dialogue, announcer |
 
 ### Priority Hierarchy

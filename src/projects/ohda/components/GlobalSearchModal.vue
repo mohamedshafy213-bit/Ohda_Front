@@ -22,7 +22,7 @@
           type="text"
           v-model="query"
           @input="onInput"
-          placeholder="بحث سريع (عميل، هاتف، لوحة، صنف، أمر شغل، فاتورة)..."
+          placeholder="بحث سريع (عميل، هاتف، خدمة، صنف، موعد، فاتورة)..."
           class="w-full bg-transparent text-sm font-semibold text-brand-dark dark:text-white placeholder-slate-400 focus:outline-hidden"
           autofocus
         />

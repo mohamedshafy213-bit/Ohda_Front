@@ -47,7 +47,7 @@ Where D = distance, W = width
 - Placement: Important actions near natural cursor position
 - Corners: "Magic corners" (infinite edge = easy to hit)
 
-**Button Sizing:**
+**button Sizing:**
 ```css
 /* Size by importance */
 .btn-primary { height: 48px; padding: 0 24px; }
@@ -301,7 +301,7 @@ Long landing page:
 **Application:**
 - **Consistency:** Consistent colors for all clickable links.
 - **Iconography:** All icons in a set should have the same stroke weight.
-- **Buttons:** Same shape/size for buttons with the same importance.
+- **buttons:** Same shape/size for buttons with the same importance.
 - **Typography:** Use the same H2 style for all section headers.
 - **Feedback:** All "Delete" actions should use the same color (e.g. Red).
 - **States:** Hover and Active states must be consistent across the app.
@@ -311,8 +311,8 @@ Long landing page:
 ❌ Bad: Some links are blue, some are green, and some are just bold black.
 ✅ Good: Every clickable text element in the app is the same shade of Blue.
 
-❌ Bad: Using a "Blue Button" for "Submit" and the same "Blue Button" for "Cancel."
-✅ Good: "Submit" is Solid Blue; "Cancel" is a Blue Outline (Ghost Button).
+❌ Bad: Using a "Blue button" for "Submit" and the same "Blue button" for "Cancel."
+✅ Good: "Submit" is Solid Blue; "Cancel" is a Blue Outline (Ghost button).
 ```
 
 ---

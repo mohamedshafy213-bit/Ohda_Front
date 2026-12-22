@@ -3,9 +3,19 @@
 
 export const PRESET_PALETTES = [
   {
+    id: "salon-gold",
+    nameAr: "ذهبي الصالون (الافتراضي)",
+    nameEn: "Salon Gold (Default)",
+    color: "#e2b04a",
+    soft: "#fdf6e7",
+    hover: "#c99632",
+    darkHover: "#f0c870",
+    description: "الهوية الافتراضية لنظام الصالون: داكن أنيق مع لمسة ذهبية"
+  },
+  {
     id: "emerald",
-    nameAr: "أخضر زمردي (الافتراضي)",
-    nameEn: "Emerald Green (Default)",
+    nameAr: "أخضر زمردي",
+    nameEn: "Emerald Green",
     color: "#10b981",
     soft: "#ecfdf5",
     hover: "#059669",
@@ -30,7 +40,7 @@ export const PRESET_PALETTES = [
     soft: "#eff6ff",
     hover: "#1d4ed8",
     darkHover: "#60a5fa",
-    description: "مظهر رسمي تقني موثوق لمراكز الصيانة المعتمدة والوكالات"
+    description: "مظهر رسمي تقني موثوق للصالونات"
   },
   {
     id: "ruby",
@@ -50,7 +60,7 @@ export const PRESET_PALETTES = [
     soft: "#fffbeb",
     hover: "#d97706",
     darkHover: "#fbbf24",
-    description: "فخامة وأناقة تليق بمراكز العناية بالسيارات الفارهة والنانو سيراميك"
+    description: "فخامة وأناقة تليق بمراكز الصالون الفارهة والنانو سيراميك"
   },
   {
     id: "purple",
@@ -70,7 +80,7 @@ export const PRESET_PALETTES = [
     soft: "#ecfeff",
     hover: "#0891b2",
     darkHover: "#22d3ee",
-    description: "طابع نقي ومنعش لمراكز غسيل ودري كلين السيارات الذاتي"
+    description: "طابع نقي ومنعش لصالونات التجميل والعناية"
   },
   {
     id: "orange",
@@ -171,9 +181,9 @@ export function applyTheme(hexColor, save = true) {
  */
 export function getStoredThemeColor() {
   try {
-    return localStorage.getItem(STORAGE_KEY_THEME) || "#10b981";
+    return localStorage.getItem(STORAGE_KEY_THEME) || "#e2b04a";
   } catch (e) {
-    return "#10b981";
+    return "#e2b04a";
   }
 }
 
@@ -196,7 +206,7 @@ export function getBranchSettings() {
     address: "",
     taxNumber: "",
     crNumber: "",
-    warrantyTerms: "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب وقطع الغيار الأصلية. لا يشمل الضمان سوء الاستخدام.",
+    warrantyTerms: "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب والمنتجات الأصلية. لا يشمل الضمان سوء الاستخدام.",
     themeColor: "#10b981",
     printFormat: "a4",
     currency: "EGP",

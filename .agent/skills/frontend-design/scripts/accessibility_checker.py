@@ -63,7 +63,7 @@ def check_accessibility(file_path: Path) -> list:
             if 'aria-label' not in btn.lower():
                 text = re.sub(r'<[^>]+>', '', btn)
                 if not text.strip():
-                    issues.append("Button without accessible text")
+                    issues.append("button without accessible text")
                     break
         
         # Check for missing lang attribute

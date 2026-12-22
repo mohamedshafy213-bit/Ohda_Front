@@ -17,7 +17,7 @@
           <ShoppingCart class="w-5 h-5" />
         </div>
         <div>
-          <h1 class="text-base font-extrabold text-brand-dark dark:text-white">نقطة بيع المنتجات وقطع الغيار (POS)</h1>
+          <h1 class="text-base font-extrabold text-brand-dark dark:text-white">نقطة بيع المنتجات والمنتجات (POS)</h1>
           <div class="flex flex-wrap items-center gap-3 text-[11px] text-brand-gray">
             <span>الكاشير: <strong class="text-brand-dark dark:text-white">{{ authStore.user?.personName || authStore.user?.username || 'كاشير' }}</strong></span>
             <span>•</span>
@@ -723,7 +723,7 @@
     <OhdaModal :visible="showReceiptModal" @close="showReceiptModal = false; focusSearch()" title="إيصال فاتورة نقطة البيع (80mm)" subtitle="معاينة الإيصال الحراري وطباعته صامتاً 80mm أو تصدير PDF" maxWidthClass="max-w-sm">
       <div v-if="receiptData" id="thermalReceipt" class="p-4 bg-white text-black font-mono text-xs space-y-3 rounded-xl border border-gray-200">
         <div class="text-center pb-2 border-b border-dashed border-gray-400">
-          <h2 class="text-base font-extrabold">{{ authStore.user?.tenantName || 'مركز خدمة السيارات' }}</h2>
+          <h2 class="text-base font-extrabold">{{ authStore.user?.tenantName || 'صالون تجميل' }}</h2>
           <p class="text-[11px] font-bold mt-1">{{ receiptData.invoiceNumber }}</p>
           <p class="text-[10px] text-gray-500">{{ formatDate(receiptData.invoiceDate) }}</p>
         </div>

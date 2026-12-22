@@ -3,7 +3,7 @@
     :visible="visible"
     @close="closeModal"
     :title="modalTitle"
-    description="السجل التاريخي الشامل لعمليات الصيانة، قراءات العداد (كم)، وقطع الغيار المستبدلة للمركبة"
+    description="السجل التاريخي الشامل لعمليات الصيانة، قراءات العداد (كم)، والمنتجات المستبدلة للمركبة"
     :icon="History"
     max-width="max-w-4xl"
   >
@@ -269,7 +269,7 @@
 
               <!-- Products / Parts -->
               <div v-if="visit.products?.length" class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-bold text-brand-gray">قطع غيار وزيوت:</span>
+                <span class="text-[10px] font-bold text-brand-gray">منتجات وزيوت:</span>
                 <span
                   v-for="(p, pIdx) in visit.products"
                   :key="pIdx"
@@ -525,7 +525,7 @@ function printHistory() {
   if (Number(lastNVisits.value) > 0) parts.push(`عدد الزيارات: آخر ${lastNVisits.value} زيارات`);
 
   const html = buildHistoryPrintHtml({
-    branchName: authStore.branchName || "Car Clinic",
+    branchName: authStore.branchName || "Salon",
     title: modalTitle.value,
     vehicle: historyData.value?.vehicle || props.vehicleData,
     visits: filteredHistory.value,

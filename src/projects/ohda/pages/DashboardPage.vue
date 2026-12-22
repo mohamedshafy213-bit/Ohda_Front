@@ -4,7 +4,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-brand-white dark:bg-white/5 p-6 rounded-2xl border border-brand-gray/10 shadow-sm print:hidden">
       <div class="flex items-center gap-4">
         <div class="w-14 h-14 rounded-2xl bg-brand-accent/15 border border-brand-accent/30 flex items-center justify-center overflow-hidden shrink-0 shadow-md shadow-brand-accent/10">
-          <img v-if="workshopSettings.logoUrl" :src="workshopSettings.logoUrl" alt="شعار المركز" class="w-full h-full object-cover" />
+          <img v-if="workshopSettings.logoUrl" :src="workshopSettings.logoUrl" alt="شعار الصالون" class="w-full h-full object-cover" />
           <Wrench v-else class="w-7 h-7 text-brand-accent" />
         </div>
         <div>
@@ -12,19 +12,19 @@
             <span>{{ workshopTitle }}</span>
           </h1>
           <p class="text-xs text-brand-gray dark:text-slate-400 mt-1">
-            {{ workshopSettings.slogan || 'نظام إدارة ورشة الصيانة والعناية بالسيارات' }} — مرحباً بك
+            {{ workshopSettings.slogan || 'نظام إدارة الصالون' }} — مرحباً بك
             <span class="font-bold text-brand-accent">{{ authStore.userName }}</span>
-            ({{ authStore.user?.roleName || 'مدير الورشة' }})
+            ({{ authStore.user?.roleName || 'مدير الصالون' }})
           </p>
         </div>
       </div>
 
       <!-- Quick Action Buttons -->
       <div class="flex flex-wrap items-center gap-2">
-        <router-link to="/ohda/bookings-calendar">
+        <router-link to="/ohda/jobs?new=1">
           <Button class="!bg-brand-accent hover:!bg-brand-accent/90 !text-brand-dark !font-bold !rounded-xl !px-3.5 !py-2 !text-xs flex items-center gap-1.5 shadow-md shadow-brand-accent/10 cursor-pointer">
             <Plus class="w-4 h-4" />
-            <span>+ حجز جديد / دخول سيارة للورشة</span>
+            <span>زبون جديد / أمر شغل</span>
           </Button>
         </router-link>
 
@@ -42,8 +42,8 @@
           </Button>
         </router-link>
 
-        <button
-          type="button"
+        <Button
+          type="Button"
           @click="handleCashDrawerClick"
           class="!font-bold !rounded-xl !px-3.5 !py-2 !text-xs flex items-center gap-1.5 cursor-pointer border transition-all active:scale-95"
           :class="financeStore.hasActiveDrawer ? '!bg-purple-600/10 hover:!bg-purple-600/20 !text-purple-600 dark:!text-purple-400 !border-purple-500/25' : '!bg-brand-accent hover:!bg-brand-accent/90 !text-brand-dark !border-brand-accent'"
@@ -51,7 +51,7 @@
           <Scale v-if="financeStore.hasActiveDrawer" class="w-4 h-4" />
           <KeyRound v-else class="w-4 h-4" />
           <span>{{ financeStore.hasActiveDrawer ? 'تقفيل الكاش' : 'بدء يوم العمل (فتح الدرج)' }}</span>
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -132,8 +132,8 @@
       <!-- 7. Open Jobs in Workshop -->
       <router-link to="/ohda/jobs" class="bg-brand-white dark:bg-white/5 p-4 rounded-2xl border border-brand-gray/10 shadow-sm flex flex-col justify-between hover:border-brand-accent/40 transition-colors">
         <div class="flex items-center justify-between text-sky-600 dark:text-sky-400 mb-2">
-          <span class="text-[11px] font-bold">سيارات بالورشة</span>
-          <Car class="w-4 h-4" />
+          <span class="text-[11px] font-bold">زبائن قيد الخدمة</span>
+          <Scissors class="w-4 h-4" />
         </div>
         <div class="flex items-baseline gap-1">
           <span class="text-base font-bold font-mono text-sky-600 dark:text-sky-400">
@@ -195,20 +195,20 @@
             <span>مدفوعات ومبيعات الشهر ({{ selectedFinMonth }} / {{ selectedFinYear }})</span>
           </span>
           <div class="flex items-center gap-1.5 text-[11px]">
-            <select
+            <Select
               v-model.number="selectedFinMonth"
               @change="loadFinancialSummary"
               class="px-2 py-1 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-bold cursor-pointer"
             >
               <option v-for="m in 12" :key="m" :value="m">شهر {{ m }}</option>
-            </select>
-            <select
+            </Select>
+            <Select
               v-model.number="selectedFinYear"
               @change="loadFinancialSummary"
               class="px-2 py-1 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono font-bold cursor-pointer"
             >
               <option v-for="y in finYearOptions" :key="y" :value="y">{{ y }}</option>
-            </select>
+            </Select>
             <span class="font-mono font-black text-sm text-blue-600 dark:text-blue-400 mr-1">{{ formatCurrency(monthSales) }}</span>
           </div>
         </div>
@@ -300,14 +300,14 @@
       </div>
     </div>
 
-    <!-- 2 Column Section: Active Workshop Cars & Low-Stock Alerts -->
+    <!-- 2 Column Section: Active Salon Services & Low-Stock Alerts -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Section 1: Active Cars in Workshop (Open Jobs) -->
       <div class="bg-brand-white dark:bg-white/5 p-5 rounded-2xl border border-brand-gray/10 shadow-sm space-y-4">
         <div class="flex items-center justify-between border-b border-brand-gray/10 pb-3">
           <h2 class="text-sm font-bold text-brand-dark dark:text-white flex items-center gap-2">
-            <Car class="w-4 h-4 text-sky-500" />
-            <span>السيارات وأوامر الشغل الحالية بالورشة</span>
+            <Scissors class="w-4 h-4 text-sky-500" />
+            <span>العملاء والخدمات الحالية</span>
           </h2>
           <router-link to="/ohda/jobs" class="text-xs text-brand-accent hover:underline font-bold">
             عرض الكل ({{ openJobsList.length }})
@@ -315,7 +315,7 @@
         </div>
 
         <div v-if="openJobsList.length === 0" class="text-center py-8 text-xs text-slate-400">
-          لا يوجد سيارات قيد الصيانة بالورشة حالياً
+          لا يوجد زبائن قيد الخدمة حالياً
         </div>
 
         <div v-else class="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -327,12 +327,12 @@
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-brand-dark dark:text-white">{{ job.customerName }}</span>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-brand-accent/15 text-brand-dark dark:text-brand-accent font-bold">
+                <span v-if="false" class="text-[10px] font-mono px-2 py-0.5 rounded bg-brand-accent/15 text-brand-dark dark:text-brand-accent font-bold">
                   {{ job.carPlate }}
                 </span>
               </div>
               <div class="text-[11px] text-slate-400 mt-0.5">
-                {{ job.carModel || 'سيارة' }} • أمر: <span class="font-mono">{{ job.jobNumber }}</span>
+                أمر: <span class="font-mono">{{ job.jobNumber }}</span>
               </div>
             </div>
 
@@ -341,7 +341,7 @@
                 class="px-2 py-0.5 rounded-full text-[9px] font-bold"
                 :class="job.status === 2 ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-600'"
               >
-                {{ job.status === 2 ? 'جاهزة للتسليم' : 'قيد الصيانة' }}
+                {{ job.status === 2 ? 'منتهية — بانتظار الدفع' : 'قيد الخدمة' }}
               </span>
               <span class="block text-xs font-mono font-bold text-slate-700 dark:text-slate-300 mt-1">
                 {{ formatCurrency(job.totalAmount) }}
@@ -413,7 +413,7 @@ import {
   Wallet,
   Clock,
   AlertTriangle,
-  Car,
+  Scissors,
   BarChart3,
   Sliders
 } from "lucide-vue-next";
@@ -489,7 +489,7 @@ async function loadFinancialSummary() {
 const workshopSettings = ref(getBranchSettings());
 
 const workshopTitle = computed(() => {
-  return workshopSettings.value.branchName || authStore.branchName || "لوحة التحكم ومؤشرات أداء الورشة";
+  return workshopSettings.value.branchName || authStore.branchName || "لوحة التحكم ومؤشرات أداء الصالون";
 });
 
 function handleCashDrawerClick() {

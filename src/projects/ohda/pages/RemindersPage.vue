@@ -8,7 +8,7 @@
           <span>المتابعات والتذكيرات (Follow-ups & Reminders)</span>
         </h1>
         <p class="text-xs text-brand-gray dark:text-slate-400 mt-1">
-          متابعة تذكيرات الصيانة الدورية للسيارات، مهام خدمة العملاء اليومية، وتقارير أعمار الديون والتحصيل
+          متابعة العملاء والمهام اليومية والرصيد والتحصيل
         </p>
       </div>
 
@@ -29,6 +29,7 @@
     <!-- Navigation Tabs -->
     <div class="flex items-center gap-2 border-b border-brand-gray/15 pb-2">
       <button
+        v-if="false"
         type="button"
         @click="switchTab('services')"
         class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border"
@@ -66,7 +67,7 @@
     </div>
 
     <!-- TAB 1: Service Reminders (تذكيرات الصيانة الدورية) -->
-    <div v-if="activeTab === 'services'" class="space-y-6">
+    <div v-if="false && activeTab === 'services'" class="space-y-6">
       <!-- Quick KPI Stats Cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-brand-white dark:bg-white/5 p-4 rounded-2xl border border-brand-gray/10 shadow-sm flex items-center gap-3">
@@ -346,7 +347,7 @@
         <!-- Summary Header -->
         <div class="bg-brand-white dark:bg-white/5 p-6 rounded-2xl border border-brand-gray/10 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <span class="text-xs text-brand-gray block">إجمالي المديونيات المستحقة للورشة طرف العملاء</span>
+            <span class="text-xs text-brand-gray block">إجمالي المديونيات المستحقة للصالون طرف العملاء</span>
             <span class="text-3xl font-black text-red-600 dark:text-red-400 font-mono">
               {{ formatCurrency(totalUnpaidReceivables) }}
             </span>
@@ -590,13 +591,12 @@
           <select
             v-model.number="taskForm.clientId"
             required
-            class="w-full px-3.5 py-2.5 rounded-xl border border-brand-gray/25 bg-brand-white dark:bg-brand-dark text-brand-dark dark:text-white focus:border-brand-accent transition-all text-xs"
-          >
-            <option :value="null" disabled>-- اختر العميل --</option>
-            <option v-for="c in clientStore.clients" :key="c.id" :value="c.id">
-              {{ c.name }} ({{ c.phone }})
-            </option>
-          </select>
+            :options="clientStore.clients"
+            option-label="name"
+            option-value="id"
+            placeholder="اختر العميل..."
+            class="w-full text-xs"
+          />  
         </div>
 
         <div>
@@ -607,7 +607,7 @@
             v-model="taskForm.title"
             type="text"
             required
-            placeholder="مثال: الاتصال لمتابعة صوت الفرامل بعد أسبوع..."
+            placeholder="مثال: الاتصال للاطمئنان بعد الزيارة القادمة..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-brand-gray/25 bg-brand-white dark:bg-brand-dark text-brand-dark dark:text-white focus:border-brand-accent transition-all text-xs font-semibold"
           />
         </div>
@@ -695,7 +695,7 @@ const lookupStore = useOhdaLookupStore();
 const confirmStore = useOhdaConfirmStore();
 const toastStore = useToastStore();
 
-const activeTab = ref("services");
+const activeTab = ref("tasks");
 const dueFilter = ref("due_or_overdue");
 const searchQuery = ref("");
 

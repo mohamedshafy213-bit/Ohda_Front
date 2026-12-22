@@ -636,11 +636,11 @@ def format_master_md(design_system: dict) -> str:
     lines.append("## Component Specs")
     lines.append("")
     
-    # Buttons
-    lines.append("### Buttons")
+    # buttons
+    lines.append("### buttons")
     lines.append("")
     lines.append("```css")
-    lines.append("/* Primary Button */")
+    lines.append("/* Primary button */")
     lines.append(".btn-primary {")
     lines.append(f"  background: {colors.get('cta', '#F97316')};")
     lines.append("  color: white;")
@@ -656,7 +656,7 @@ def format_master_md(design_system: dict) -> str:
     lines.append("  transform: translateY(-1px);")
     lines.append("}")
     lines.append("")
-    lines.append("/* Secondary Button */")
+    lines.append("/* Secondary button */")
     lines.append(".btn-secondary {")
     lines.append(f"  background: transparent;")
     lines.append(f"  color: {colors.get('primary', '#2563EB')};")

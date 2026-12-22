@@ -11,7 +11,7 @@ export const HISTORY_SPECIALTY_FILTERS = [
   },
   {
     key: "mechanics",
-    label: "ميكانيكا",
+    label: "خدمات",
     keywords: ["ميكانيك", "محرك", "موتور", "فرامل", "تيل", "طنابير", "سير", "بوجيه", "دبرياج", "كلاتش", "فتيس", "جير", "طلمب", "ردياتير", "تبريد", "جوان", "وش سلندر"]
   },
   {
@@ -381,7 +381,7 @@ export function buildHistoryPrintHtml({
         ${!vehicle ? `<th style="width:95px;">السيارة</th>` : ""}
         <th style="width:72px;text-align:center;">العداد</th>
         <th>الأعمال والصيانة</th>
-        <th>قطع الغيار والزيوت</th>
+        <th>المنتجات والزيوت</th>
         <th>ملاحظات</th>
         <th style="width:82px;text-align:left;">الإجمالي</th>
       </tr>
@@ -621,7 +621,7 @@ export function buildBlankJobOrderHtml({
     <thead>
       <tr>
         <th style="width:7%;">ID</th>
-        <th style="width:37%;">قطع غيار</th>
+        <th style="width:37%;">منتجات</th>
         <th style="width:9%;">الوحدة</th>
         <th style="width:10%;">السعر</th>
         <th style="width:11%;">الاجمالي</th>
@@ -639,7 +639,7 @@ export function buildBlankJobOrderHtml({
   <table class="tech-table">
     <thead>
       <tr>
-        <th style="width:42%;">اسم الفني</th>
+        <th style="width:42%;">اسم الحلاق</th>
         <th style="width:58%;">الاعطال</th>
       </tr>
     </thead>

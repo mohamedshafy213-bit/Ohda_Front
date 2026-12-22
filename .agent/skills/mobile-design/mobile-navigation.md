@@ -114,7 +114,7 @@ Back: Screen slides out to right
 | **Modal Stack** | Focused tasks | Present modally |
 | **Auth Stack** | Login vs Main | Conditional root |
 
-### Back Button Handling
+### Back button Handling
 
 ```
 iOS:

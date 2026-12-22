@@ -106,16 +106,16 @@ Example: `src/projects/structure/pages/mainData/bloodType/BloodTypePage.vue`
 ```vue
 <template>
   <div class="flex flex-col gap-4 py-4 px-1 w-full h-full">
-    <!-- Header with Search and Add Button -->
+    <!-- Header with Search and Add button -->
     <div class="flex gap-2 items-center">
       <SearchField v-model="search" />
       <div class="flex gap-2 grow justify-end">
-        <Button class="p-2! text-sm gap-2" @click="addDialogVisible = true">
+        <button class="p-2! text-sm gap-2" @click="addDialogVisible = true">
           <{Icon} class="w-4 h-4" />
           <span class="font-semibold">
             {{ $t("{module}.{entity}.add{Entity}") }}
           </span>
-        </Button>
+        </button>
       </div>
     </div>
 
@@ -168,8 +168,8 @@ Example: `src/projects/structure/pages/mainData/bloodType/BloodTypePage.vue`
         bodyClass="w-24 !p-0 !px-3"
       >
         <template #body="{ data }">
-          <EditButton @click="edit{Entity}(data)" />
-          <DeleteButtonPrompt
+          <Editbutton @click="edit{Entity}(data)" />
+          <DeletebuttonPrompt
             :itemType="$t('{module}.{entity}.{entity}')"
             :itemName="data.nameEn || data.code"
             :confirm="() => {entity}Store.delete{Entity}(data.id)"
@@ -243,7 +243,7 @@ onUnmounted(() => {
 - Use `SearchField` for searching
 - Use `LoadingSection` while loading
 - Use `DataTable` from Volt components
-- Use `EditButton` and `DeleteButtonPrompt` for actions
+- Use `Editbutton` and `DeletebuttonPrompt` for actions
 - Use `Paginator` for pagination
 - Import the store and dialog component
 
@@ -306,14 +306,14 @@ Example: `src/projects/structure/pages/mainData/bloodType/AddBloodTypeDialog.vue
         <label for="isActive">{{ t("{module}.{entity}.isActive") }}</label>
       </div>
 
-      <!-- Action Buttons -->
+      <!-- Action buttons -->
       <div class="flex flex-row items-center justify-center gap-3 w-full">
-        <Button @click="onSubmit()" class="w-full max-w-40">
+        <button @click="onSubmit()" class="w-full max-w-40">
           {{ isEdit ? t("edit") : t("add") }}
-        </Button>
-        <SecondaryButton @click="visible = false" class="w-full max-w-40">
+        </button>
+        <Secondarybutton @click="visible = false" class="w-full max-w-40">
           {{ t("cancel") }}
-        </SecondaryButton>
+        </Secondarybutton>
       </div>
     </div>
   </Dialog>

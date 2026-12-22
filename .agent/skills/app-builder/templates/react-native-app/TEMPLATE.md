@@ -37,7 +37,7 @@ project-name/
 │   ├── +not-found.tsx   # 404 Page
 │   └── [id].tsx         # Dynamic Route (Typed)
 ├── components/
-│   ├── ui/              # Primitive Components (Button, Text)
+│   ├── ui/              # Primitive Components (button, Text)
 │   └── features/        # Complex Components
 ├── hooks/               # Custom Hooks
 ├── lib/

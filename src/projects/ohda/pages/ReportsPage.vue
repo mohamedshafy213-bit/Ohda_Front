@@ -8,7 +8,7 @@
           <span>مركز التقارير والتحليلات (CRM & Operations)</span>
         </h1>
         <p class="text-xs text-brand-gray mt-1">
-          تقارير ولاء وإنفاق العملاء، كفاءة وإشغال مناطق الصيانة، ومعدل تحويل التذكيرات إلى حجوزات مدفوعة
+          تقارير ولاء وإنفاق العملاء، أداء المواعيد والخدمات، والتحصيل
         </p>
       </div>
 
@@ -71,11 +71,7 @@
         </div>
       </div>
 
-      <div class="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-500/10 border border-purple-500/20 shadow-xs">
-        <div class="text-[10px] text-purple-600 dark:text-purple-400">المركبات النشطة</div>
-        <div class="text-lg font-black font-mono text-purple-700 dark:text-purple-300 mt-0.5">
-          {{ reportsStore.kpis?.totalVehicles || 0 }}
-        </div>
+      <div v-if="false" class="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-500/10 border border-purple-500/20 shadow-xs">
       </div>
 
       <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-500/20 shadow-xs">
@@ -118,10 +114,11 @@
         ]"
       >
         <CalendarDays class="w-4 h-4" />
-        <span>تحليل الحجوزات وإشغال مناطق الصيانة</span>
+        <span>تحليل الحجوزات وإشغال مناطق الخدمة</span>
       </button>
 
       <button
+        v-if="false"
         @click="activeTab = 'reminders'"
         :class="[
           'px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0',
@@ -262,7 +259,7 @@
         <div class="bg-brand-white dark:bg-white/5 p-4 sm:p-5 rounded-2xl border border-brand-gray/15 space-y-3">
           <h3 class="font-bold text-sm text-brand-dark dark:text-white flex items-center gap-2">
             <Warehouse class="w-4 h-4 text-brand-accent" />
-            <span>نسبة إشغال مناطق الصيانة وحارات العمل</span>
+          <span>نسبة إشغال مقاعد وخدمات الصالون</span>
           </h3>
 
           <div class="divide-y divide-brand-gray/10 text-xs">
@@ -328,7 +325,7 @@
           <div class="font-bold font-mono text-sm mt-0.5">{{ reportsStore.bookingsAnalytics?.confirmedCount || 0 }}</div>
         </div>
         <div>
-          <div class="text-[10px] text-emerald-600 dark:text-emerald-400">مكتملة الصيانة</div>
+          <div class="text-[10px] text-emerald-600 dark:text-emerald-400">خدمات مكتملة</div>
           <div class="font-bold font-mono text-sm mt-0.5">{{ reportsStore.bookingsAnalytics?.completedCount || 0 }}</div>
         </div>
         <div>
@@ -343,11 +340,11 @@
     </div>
 
     <!-- TAB 3: Reminders Conversion Report -->
-    <div v-if="activeTab === 'reminders'" class="space-y-4">
+    <div v-if="false && activeTab === 'reminders'" class="space-y-4">
       <div class="p-4 sm:p-5 rounded-2xl bg-brand-white dark:bg-white/5 border border-brand-gray/15">
         <h3 class="font-bold text-sm text-brand-dark dark:text-white mb-1">معدل تحويل التذكيرات حسب الخدمات الدورية</h3>
         <p class="text-xs text-brand-gray mb-4">
-          يقيس هذا التقرير عدد العملاء الذين تلقوا تذكيرات صيانة دورية (تغيير زيت، فحص، فرامل) وقاموا بالحجز الفعلي.
+          يقيس هذا التقرير عدد العملاء الذين تلقوا تذكيرات متابعة وقاموا بحجز موعد جديد.
         </p>
 
         <div class="overflow-x-auto">
@@ -458,7 +455,7 @@ function exportCurrentTabToExcel() {
       csvContent += `"${c.clientName}","${c.phone}","${c.clientType}","${c.totalSpent}","${c.totalPaid}","${c.remainingBalance}","${c.visitsCount}","${c.lastVisitDate || ''}"\n`;
     });
   } else if (activeTab.value === "bookings") {
-    csvContent += "منطقة الصيانة,عدد الحجوزات,ساعات التشغيل,نسبة الإشغال %\n";
+    csvContent += "منطقة الخدمة,عدد الحجوزات,ساعات التشغيل,نسبة الإشغال %\n";
     (reportsStore.bookingsAnalytics?.byBay || []).forEach(b => {
       csvContent += `"${b.bayName}","${b.bookingsCount}","${b.totalBookedHours}","${b.utilizationPercentage}%"\n`;
     });

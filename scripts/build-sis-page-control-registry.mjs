@@ -347,7 +347,7 @@ const pages = [
                 key: "c_academic_levels_delete",
                 description: "Delete level",
                 status: "implemented",
-                ui: ["academicLevelsPage.vue — DeleteButtonPrompt"],
+                ui: ["academicLevelsPage.vue — DeletebuttonPrompt"],
                 apis: [
                     api(
                         "DELETE",

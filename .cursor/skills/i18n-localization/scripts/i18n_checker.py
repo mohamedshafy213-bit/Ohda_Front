@@ -22,7 +22,7 @@ HARDCODED_PATTERNS = {
         r'>\s*[A-Z][a-zA-Z\s]{3,30}\s*</',
         # JSX attribute strings: title="Welcome"
         r'(title|placeholder|label|alt|aria-label)="[A-Z][a-zA-Z\s]{2,}"',
-        # Button/heading text
+        # button/heading text
         r'<(button|h[1-6]|p|span|label)[^>]*>\s*[A-Z][a-zA-Z\s!?.,]{3,}\s*</',
     ],
     'vue': [

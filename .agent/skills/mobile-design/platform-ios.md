@@ -92,7 +92,7 @@ Text("Hello")
 | Weight | iOS Constant | Use Case |
 |--------|--------------|----------|
 | Regular (400) | `.regular` | Body text |
-| Medium (500) | `.medium` | Buttons, emphasis |
+| Medium (500) | `.medium` | buttons, emphasis |
 | Semibold (600) | `.semibold` | Subheadings |
 | Bold (700) | `.bold` | Titles, key info |
 | Heavy (800) | `.heavy` | Rarely, marketing |
@@ -181,7 +181,7 @@ RULE: Never place interactive content in unsafe areas.
 | Grouped table sections | 16pt top/bottom | Breathing room |
 | List item padding | 16pt horizontal | Standard cell padding |
 | Card internal padding | 16pt | Content within cards |
-| Button internal padding | 12pt vertical, 16pt horizontal | Minimum |
+| button internal padding | 12pt vertical, 16pt horizontal | Minimum |
 
 ### iOS Grid System
 
@@ -276,10 +276,10 @@ Rules:
 
 ## 6. iOS Components
 
-### Buttons
+### buttons
 
 ```
-Button Styles (UIKit/SwiftUI):
+button Styles (UIKit/SwiftUI):
 
 ┌──────────────────────────────┐
 │         Tinted               │ ← Primary action (filled)

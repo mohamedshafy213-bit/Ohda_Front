@@ -53,7 +53,7 @@
       :loading="inventoryStore.loading"
       :rowsPerPage="10"
       emptyTitle="لا يوجد موردين مسجلين"
-      emptyMessage="قم بإضافة موردين لتسجيل فواتير الشراء وتوريد قطع الغيار."
+      emptyMessage="قم بإضافة موردين لتسجيل فواتير الشراء وتوريد المنتجات."
       :emptyIcon="Truck"
     >
       <template #companyName="{ data }">
@@ -147,7 +147,7 @@
     <OhdaModal
       v-model:visible="showModal"
       :title="isEditing ? 'تعديل بيانات المورد' : 'إضافة مورد جديد'"
-      :description="isEditing ? 'تعديل بيانات الشركة ومعلومات الاتصال للمورد' : 'تسجيل شركة توريد أو تاجر قطع غيار جديد'"
+      :description="isEditing ? 'تعديل بيانات الشركة ومعلومات الاتصال للمورد' : 'تسجيل شركة توريد أو تاجر منتجات جديد'"
       :icon="Truck"
       maxWidth="max-w-2xl"
     >
@@ -162,7 +162,7 @@
               v-model="form.companyName"
               type="text"
               required
-              placeholder="مثال: شركة النور لقطع الغيار..."
+              placeholder="مثال: شركة النور لالمنتجات..."
               class="w-full bg-brand-light dark:bg-white/5 border border-brand-gray/25 rounded-xl px-3 py-2 text-xs text-brand-dark dark:text-white"
             />
           </div>
@@ -471,7 +471,7 @@ const supplierTemplateColumns = [
 
 const supplierSampleRows = [
   {
-    companyName: "شركة الأهرام لقطع الغيار",
+    companyName: "شركة الأهرام لالمنتجات",
     contactName: "م. محمد حسن",
     phone: "01012345678",
     email: "ahram@parts.com",
@@ -509,7 +509,7 @@ function exportSuppliersToExcel() {
     email: s.email || "",
     taxNumber: s.taxNumber || "",
     currentBalance: s.currentBalance || 0,
-    balanceStatus: s.balanceStatus || (s.currentBalance > 0 ? "مستحق له" : s.currentBalance < 0 ? "مدين للورشة" : "خالص"),
+    balanceStatus: s.balanceStatus || (s.currentBalance > 0 ? "مستحق له" : s.currentBalance < 0 ? "مدين للصالون" : "خالص"),
     address: s.address || ""
   }));
 

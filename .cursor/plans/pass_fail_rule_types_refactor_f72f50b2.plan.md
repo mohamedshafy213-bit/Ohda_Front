@@ -129,7 +129,7 @@ Add:
 - Props: `visible` (v-model), `ruleType` (from RuleTypes API), `regulationId`, `failureActions`, `nextSortOrder`
 - Form: failure action (Select), failure message (InputText/Textarea), title (pre-filled from `ruleType.labelAr`, editable)
 - On confirm: `store.createRule({ passFailRegulationId, ruleType: ruleType.value, sortOrder, isActive: true, failureAction, failureMessage, title })` → emit `rule-added` with created rule
-- Use Volt `Dialog`, `Select`, `InputText`/`Textarea`, `Button`
+- Use Volt `Dialog`, `Select`, `InputText`/`Textarea`, `button`
 
 ---
 

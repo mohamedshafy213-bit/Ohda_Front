@@ -35,7 +35,7 @@ project-name/
 │   ├── components/
 │   │   ├── layout/       # Header, Footer
 │   │   ├── sections/     # Hero, Features, Pricing, CTA
-│   │   └── ui/           # Atomic components (Button, Card)
+│   │   └── ui/           # Atomic components (button, Card)
 │   └── lib/
 │       └── utils.ts      # Helper functions (cn, formatters)
 ├── content/              # Markdown/MDX content

@@ -51,7 +51,7 @@
         :loading="purchaseStore.loading"
         :rowsPerPage="12"
         emptyTitle="لا توجد فواتير شراء مسجلة"
-        emptyMessage="ابدأ بتسجيل أول فاتورة شراء لتوريد قطع الغيار وزيادة المخزون."
+        emptyMessage="ابدأ بتسجيل أول فاتورة شراء لتوريد المنتجات وزيادة المخزون."
         :emptyIcon="ShoppingBag"
       >
         <template #toolbar>
@@ -451,13 +451,12 @@
               <select
                 v-model="item.selectedCategoryId"
                 @change="onCategoryChange(item)"
-                class="w-full bg-brand-light dark:bg-white/5 border border-brand-gray/25 rounded-xl px-3 py-2 text-xs font-semibold text-brand-dark dark:text-white focus:border-brand-accent cursor-pointer"
-              >
-                <option value="">كل التصنيفات (عرض الكل)</option>
-                <option v-for="c in inventoryStore.categories" :key="c.id" :value="c.id">
-                  {{ c.name }}
-                </option>
-              </select>
+                :options="inventoryStore.categories"
+                option-label="name"
+                option-value="id"
+                placeholder="اختر التصنيف..."
+                class="w-full text-xs"
+              />
             </div>
 
             <!-- 2. Product Dropdown (Filtered by Category) -->
@@ -468,13 +467,13 @@
               <select
                 v-model="item.productId"
                 @change="onProductSelect(item)"
-                class="w-full bg-brand-light dark:bg-white/5 border border-brand-gray/25 rounded-xl px-3 py-2 text-xs font-semibold text-brand-dark dark:text-white focus:border-brand-accent cursor-pointer"
+                :options="getCategoryProducts(item.selectedCategoryId)"
+                option-label="name"
+                option-value="id"
+                placeholder="اختر الصنف..."
+                class="w-full text-xs"
+              />  
               >
-                <option value="" disabled>-- اختر الصنف المطلوب --</option>
-                <option v-for="p in getCategoryProducts(item.selectedCategoryId)" :key="p.id" :value="p.id" class="bg-white dark:bg-slate-800">
-                  {{ p.name }} (كود: {{ p.sku }} | الرصيد: {{ p.currentQuantity }} {{ p.unit }})
-                </option>
-              </select>
             </div>
 
             <!-- 3. Fast Text / Barcode Search within Category -->

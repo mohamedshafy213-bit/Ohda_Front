@@ -10,43 +10,25 @@
       </div>
     </header>
 
-    <section class="flex flex-wrap items-end gap-3 rounded-2xl border border-brand-gray/15 bg-brand-white p-4 dark:bg-brand-dark">
-      <label class="space-y-1 text-xs"><span>{{ t('ohda.uiEnhancements.auditLog.from') }}</span><input v-model="filters.from" type="date" class="block rounded-lg border p-2 dark:bg-slate-800"></label>
-      <label class="space-y-1 text-xs"><span>{{ t('ohda.uiEnhancements.auditLog.to') }}</span><input v-model="filters.to" type="date" class="block rounded-lg border p-2 dark:bg-slate-800"></label>
-      <label class="space-y-1 text-xs"><span>{{ t('ohda.uiEnhancements.auditLog.action') }}</span><select v-model="filters.action" class="block min-w-40 rounded-lg border p-2 dark:bg-slate-800"><option value="">{{ t('ohda.uiEnhancements.auditLog.allActions') }}</option><option v-for="item in actions" :key="item" :value="item">{{ actionLabel(item) }}</option></select></label>
-      <label class="space-y-1 text-xs"><span>{{ t('ohda.uiEnhancements.auditLog.userId') }}</span><input v-model="filters.userId" type="number" min="1" class="block w-32 rounded-lg border p-2 dark:bg-slate-800"></label>
-      <label class="min-w-48 flex-1 space-y-1 text-xs"><span>{{ t('ohda.uiEnhancements.auditLog.search') }}</span><input v-model="filters.search" type="search" class="block w-full rounded-lg border p-2 dark:bg-slate-800" @keydown.enter="load(1)"></label>
-      <button type="button" :disabled="loading" class="rounded-lg bg-brand-accent px-4 py-2 text-xs font-bold text-brand-dark disabled:opacity-50" @click="load(1)">{{ t('ohda.uiEnhancements.auditLog.apply') }}</button>
+    <section class="flex flex-wrap items-end gap-3 rounded-2xl border border-brand-gray/15 bg-brand-white p-4 shadow-xs dark:bg-brand-dark">
+      <label class="space-y-1 text-xs"><span class="block font-semibold text-brand-gray">{{ t('ohda.uiEnhancements.auditLog.from') }}</span><input v-model="filters.from" type="date" class="block rounded-xl border border-brand-gray/20 bg-transparent px-3 py-2 text-xs text-brand-dark transition-all focus:border-brand-accent dark:border-white/10 dark:text-white"></label>
+      <label class="space-y-1 text-xs"><span class="block font-semibold text-brand-gray">{{ t('ohda.uiEnhancements.auditLog.to') }}</span><input v-model="filters.to" type="date" class="block rounded-xl border border-brand-gray/20 bg-transparent px-3 py-2 text-xs text-brand-dark transition-all focus:border-brand-accent dark:border-white/10 dark:text-white"></label>
+      <label class="space-y-1 text-xs"><span class="block font-semibold text-brand-gray">{{ t('ohda.uiEnhancements.auditLog.action') }}</span><select v-model="filters.action" class="block min-w-40 rounded-xl border border-brand-gray/20 bg-brand-white px-3 py-2 text-xs text-brand-dark focus:border-brand-accent dark:border-white/10 dark:bg-brand-dark dark:text-white"><option value="">{{ t('ohda.uiEnhancements.auditLog.allActions') }}</option><option v-for="item in actions" :key="item" :value="item">{{ actionLabel(item) }}</option></select></label>
+      <label class="space-y-1 text-xs"><span class="block font-semibold text-brand-gray">{{ t('ohda.uiEnhancements.auditLog.userId') }}</span><input v-model="filters.userId" type="number" min="1" class="block w-32 rounded-xl border border-brand-gray/20 bg-transparent px-3 py-2 text-xs text-brand-dark focus:border-brand-accent dark:border-white/10 dark:text-white"></label>
+      <label class="min-w-48 flex-1 space-y-1 text-xs"><span class="block font-semibold text-brand-gray">{{ t('ohda.uiEnhancements.auditLog.search') }}</span><input v-model="filters.search" type="search" class="block w-full rounded-xl border border-brand-gray/20 bg-transparent px-3 py-2 text-xs text-brand-dark focus:border-brand-accent dark:border-white/10 dark:text-white" @keydown.enter="load(1)"></label>
+      <button type="button" :disabled="loading" class="inline-flex items-center justify-center rounded-xl bg-brand-accent px-4 py-2 text-xs font-bold text-brand-dark shadow-sm transition-colors hover:bg-brand-accent/90 disabled:cursor-not-allowed disabled:opacity-50" @click="load(1)">{{ t('ohda.uiEnhancements.auditLog.apply') }}</button>
     </section>
 
-    <section class="overflow-hidden rounded-2xl border border-brand-gray/15 bg-brand-white dark:bg-brand-dark">
+    <section class="space-y-3">
       <div v-if="errorMessage" class="m-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300">{{ errorMessage }}</div>
-      <div v-if="loading" class="p-10 text-center text-sm text-slate-500">{{ t('ohda.uiEnhancements.auditLog.loading') }}</div>
-      <div v-else-if="!rows.length" class="p-12 text-center">
-        <ClipboardList class="mx-auto mb-3 h-9 w-9 text-slate-300" />
-        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">{{ t('ohda.uiEnhancements.auditLog.noResults') }}</p>
-      </div>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[900px] text-xs">
-          <thead class="bg-slate-50 text-start dark:bg-white/5"><tr><th class="p-3">{{ t('ohda.uiEnhancements.auditLog.dateUser') }}</th><th class="p-3">{{ t('ohda.uiEnhancements.auditLog.action') }}</th><th class="p-3">{{ t('ohda.uiEnhancements.auditLog.document') }}</th><th class="p-3">{{ t('ohda.uiEnhancements.auditLog.reason') }}</th><th class="p-3">{{ t('ohda.uiEnhancements.auditLog.details') }}</th></tr></thead>
-          <tbody class="divide-y divide-brand-gray/10">
-            <tr v-for="row in rows" :key="row.id" class="align-top hover:bg-slate-50/70 dark:hover:bg-white/[0.03]">
-              <td class="whitespace-nowrap p-3"><div class="font-semibold">{{ row.userName || t('ohda.uiEnhancements.auditLog.unknownUser') }}</div><time class="mt-1 block text-slate-500">{{ formatDate(row.timestamp) }}</time></td>
-              <td class="p-3"><span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold" :class="actionClass(row.action)">{{ actionLabel(row.action) }}</span></td>
-              <td class="p-3 font-semibold">{{ entityLabel(row.details) }}</td>
-              <td class="max-w-64 whitespace-normal p-3">{{ row.reason || t('ohda.uiEnhancements.auditLog.noReason') }}</td>
-              <td class="max-w-96 whitespace-normal p-3">
-                <p class="leading-5">{{ friendlyDetails(row.details) }}</p>
-                <details class="mt-2" v-if="row.details || row.ipAddress"><summary class="cursor-pointer text-sky-700">{{ t('ohda.uiEnhancements.auditLog.technicalDetails') }}</summary><pre v-if="row.details" class="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-2 text-[10px] dark:bg-black/20">{{ formatDetails(row.details) }}</pre><span v-if="row.ipAddress" class="mt-1 block text-slate-400">{{ t('ohda.uiEnhancements.auditLog.ip') }}: {{ row.ipAddress }}</span></details>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <footer class="flex flex-wrap items-center justify-between gap-3 border-t p-3 text-xs">
-        <span>{{ t('ohda.uiEnhancements.auditLog.total') }}: {{ totalCount }}</span>
-        <div class="flex items-center gap-2"><button class="rounded border px-3 py-1 disabled:opacity-40" :disabled="page <= 1 || loading" @click="load(page - 1)">{{ t('ohda.uiEnhancements.auditLog.previous') }}</button><span>{{ t('ohda.uiEnhancements.auditLog.page', { page, pages: totalPages || 1 }) }}</span><button class="rounded border px-3 py-1 disabled:opacity-40" :disabled="page >= totalPages || loading" @click="load(page + 1)">{{ t('ohda.uiEnhancements.auditLog.next') }}</button></div>
-      </footer>
+      <OhdaDataTable :items="rows" :columns="columns" :loading="loading" :rows-per-page="50" :empty-title="t('ohda.uiEnhancements.auditLog.noResults')" :empty-message="t('ohda.uiEnhancements.auditLog.noResults')" :empty-icon="ClipboardList">
+        <template #dateUser="{ data }"><div class="font-semibold">{{ data.userName || t('ohda.uiEnhancements.auditLog.unknownUser') }}</div><time class="mt-1 block whitespace-nowrap text-[11px] text-brand-gray">{{ formatDate(data.timestamp) }}</time></template>
+        <template #action="{ data }"><span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold" :class="actionClass(data.action)">{{ actionLabel(data.action) }}</span></template>
+        <template #document="{ data }"><span class="font-semibold">{{ entityLabel(data.details) }}</span></template>
+        <template #reason="{ data }"><span>{{ data.reason || t('ohda.uiEnhancements.auditLog.noReason') }}</span></template>
+        <template #details="{ data }"><p class="leading-5">{{ friendlyDetails(data.details) }}</p><details v-if="data.details || data.ipAddress" class="mt-2"><summary class="cursor-pointer text-brand-accent">{{ t('ohda.uiEnhancements.auditLog.technicalDetails') }}</summary><pre v-if="data.details" class="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-brand-light p-2 text-[10px] dark:bg-black/20">{{ formatDetails(data.details) }}</pre><span v-if="data.ipAddress" class="mt-1 block text-brand-gray">{{ t('ohda.uiEnhancements.auditLog.ip') }}: {{ data.ipAddress }}</span></details></template>
+      </OhdaDataTable>
+      <footer class="flex justify-end px-2 text-xs text-brand-gray">{{ t('ohda.uiEnhancements.auditLog.total') }}: <span class="ms-1 font-bold text-brand-dark dark:text-white">{{ totalCount }}</span></footer>
     </section>
   </div>
 </template>
@@ -56,6 +38,7 @@ import { onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { ClipboardList } from "lucide-vue-next";
 import apiClient from "@/utilities/apiClient";
+import OhdaDataTable from "../components/OhdaDataTable.vue";
 
 const { t, locale } = useI18n();
 const rows = ref([]);
@@ -66,6 +49,13 @@ const totalCount = ref(0);
 const errorMessage = ref("");
 const filters = reactive({ from: "", to: "", action: "", userId: "", search: "" });
 const actions = ref([]);
+const columns = [
+  { field: "dateUser", header: t("ohda.uiEnhancements.auditLog.dateUser"), width: "190px" },
+  { field: "action", header: t("ohda.uiEnhancements.auditLog.action"), width: "190px" },
+  { field: "document", header: t("ohda.uiEnhancements.auditLog.document"), width: "170px" },
+  { field: "reason", header: t("ohda.uiEnhancements.auditLog.reason") },
+  { field: "details", header: t("ohda.uiEnhancements.auditLog.details") }
+];
 
 async function load(targetPage = page.value) {
   loading.value = true;

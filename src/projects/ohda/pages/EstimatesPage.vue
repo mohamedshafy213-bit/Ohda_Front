@@ -8,7 +8,7 @@
           <span>عروض الأسعار والمقايسات (Quotes & Estimates)</span>
         </h1>
         <p class="text-xs text-brand-gray dark:text-slate-400 mt-1">
-          إنشاء مقايسات الصيانة المبدئية وقطع الغيار للعملاء، ومتابعة حالات القبول، والتحويل لأمر شغل بنقرة واحدة
+          إعداد عروض أسعار خدمات ومنتجات الصالون ومتابعة قبولها
         </p>
       </div>
 
@@ -94,7 +94,7 @@
 
       <!-- Search Bar -->
       <div class="bg-brand-white dark:bg-white/5 border border-brand-gray/10 p-3 rounded-2xl shadow-sm flex items-center justify-between gap-3">
-        <searchField v-model="searchQuery" placeholder="ابحث برقم المقايسة، اسم العميل، الهاتف، أو رقم اللوحة..." class="flex-1" />
+        <searchField v-model="searchQuery" placeholder="ابحث برقم العرض أو اسم العميل أو الهاتف..." class="flex-1" />
         <span class="text-xs text-brand-gray dark:text-slate-400 font-mono px-2">
           عرض {{ filteredEstimates.length }} من {{ estimateStore.estimates.length }}
         </span>
@@ -150,7 +150,7 @@
 
       <!-- Vehicle -->
       <template #vehicle="{ data }">
-        <div v-if="data.vehiclePlate">
+        <div v-if="false && data.vehiclePlate">
           <span class="font-mono font-bold text-xs px-2 py-0.5 bg-brand-light dark:bg-white/10 rounded-md border border-brand-gray/15 inline-block">
             {{ data.vehiclePlate }}
           </span>
@@ -225,7 +225,7 @@
             type="button"
             @click="triggerConvertToJob(data)"
             class="p-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition cursor-pointer border border-emerald-500/25"
-            title="إنشاء حجز مسبق بالورشة"
+            title="إنشاء حجز مسبق بالصالون"
           >
             <ArrowRightCircle class="w-4 h-4" />
           </button>
@@ -271,7 +271,7 @@
       :visible="showModal"
       @close="showModal = false"
       :title="isEditing ? `تعديل عرض السعر (${editingNumber})` : 'إنشاء مقايسة / عرض سعر جديد'"
-      :subtitle="isEditing ? 'تعديل بنود المصنعية وقطع الغيار والتكلفة التقديرية' : 'إضافة مقايسة صيانة وقطع غيار لعميل وحفظها كمسودة أو إرسالها'"
+      :subtitle="isEditing ? 'تعديل خدمات ومنتجات العرض' : 'إضافة خدمات ومنتجات للعميل وحفظ العرض أو إرساله'"
       :icon="FileText"
       max-width="max-w-4xl"
       :close-on-backdrop="false"
@@ -296,7 +296,7 @@
             </select>
           </div>
 
-          <div>
+          <div v-if="false">
             <label class="block font-semibold text-brand-dark dark:text-white mb-1.5">
               المركبة / اللوحة
             </label>
@@ -374,7 +374,7 @@
                 <input
                   v-model="s.category"
                   type="text"
-                  placeholder="الفئة (مثال: ميكانيكا)"
+                  placeholder="الفئة (مثال: خدمات)"
                   class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-brand-white dark:bg-brand-dark text-brand-dark dark:text-white text-xs"
                 />
               </div>
@@ -408,12 +408,12 @@
           </div>
         </div>
 
-        <!-- 2. Products Section (قطع الغيار والمستهلكات) -->
+        <!-- 2. Products Section (المنتجات والمستهلكات) -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-brand-dark dark:text-white flex items-center gap-2">
               <Package class="w-4 h-4 text-brand-accent" />
-              <span>بنود قطع الغيار والمستهلكات</span>
+              <span>بنود المنتجات والمستهلكات</span>
             </h3>
             <button
               type="button"
@@ -421,12 +421,12 @@
               class="px-3 py-1.5 rounded-xl bg-brand-accent/20 hover:bg-brand-accent/30 text-brand-dark dark:text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer transition"
             >
               <Plus class="w-3.5 h-3.5" />
-              <span>+ إضافة قطعة غيار</span>
+              <span>+ إضافة منتج</span>
             </button>
           </div>
 
           <div v-if="form.products.length === 0" class="p-4 rounded-xl border border-dashed border-brand-gray/20 text-center text-brand-gray text-xs">
-            لم يتم إضافة قطع غيار. انقر على "+ إضافة قطعة غيار"
+            لم يتم إضافة منتجات. انقر على "+ إضافة منتج"
           </div>
 
           <div v-else class="space-y-2">
@@ -440,7 +440,7 @@
                   @change="(e) => onProductPresetSelected(pIdx, e.target.value)"
                   class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-brand-light/50 dark:bg-brand-dark text-brand-dark dark:text-white text-xs mb-1"
                 >
-                  <option value="">-- اختر من مخزن قطع الغيار --</option>
+                  <option value="">-- اختر من مخزن المنتجات --</option>
                   <option v-for="item in inventoryStore.products" :key="item.id" :value="item.id">
                     {{ item.name }} (سعر: {{ formatCurrency(item.unitPrice || 0) }})
                   </option>
@@ -580,7 +580,7 @@
       :visible="showPreviewModal"
       @close="showPreviewModal = false"
       title="معاينة وطباعة عرض السعر (A4)"
-      subtitle="عرض السعر المعتمد بتصميم الورشة الرسمي والجاهز للطباعة المباشرة للعميل"
+      subtitle="عرض السعر المعتمد بتصميم الصالون الرسمي والجاهز للطباعة المباشرة للعميل"
       :icon="Printer"
       max-width="max-w-3xl"
       :close-on-backdrop="false"
@@ -589,7 +589,7 @@
         <!-- Quote Header -->
         <div class="flex items-center justify-between border-b pb-6 mb-6">
           <div>
-            <h2 class="text-2xl font-black tracking-tight text-gray-900">مقايسة وعرض أسعار صيانة</h2>
+            <h2 class="text-2xl font-black tracking-tight text-gray-900">عرض أسعار خدمات الصالون</h2>
             <span class="text-xs text-gray-500 font-mono block mt-1">ESTIMATE / QUOTATION</span>
           </div>
           <div class="text-left font-mono">
@@ -606,7 +606,7 @@
             <span class="font-bold text-gray-900 text-sm block">{{ previewEstimate.clientName }}</span>
             <span class="text-gray-600 font-mono dir-ltr inline-block mt-0.5">{{ previewEstimate.clientPhone }}</span>
           </div>
-          <div class="text-left">
+          <div v-if="false" class="text-left">
             <span class="text-gray-400 block text-[10px] font-bold">بيانات السيارة:</span>
             <span class="font-mono font-bold text-gray-900 text-sm block">{{ previewEstimate.vehiclePlate || '—' }}</span>
             <span class="text-gray-600 text-xs block mt-0.5">{{ previewEstimate.vehicleModel || '' }}</span>
@@ -636,7 +636,7 @@
 
         <!-- Products Table -->
         <div v-if="previewEstimate.products?.length" class="mb-6">
-          <h4 class="text-xs font-bold text-gray-700 mb-2 border-b pb-1">ثانياً: قطع الغيار والمستهلكات</h4>
+          <h4 class="text-xs font-bold text-gray-700 mb-2 border-b pb-1">ثانياً: المنتجات والمستهلكات</h4>
           <table class="w-full text-right text-xs border-collapse">
             <thead>
               <tr class="border-b border-gray-200 text-gray-500 text-[10px] font-bold">
@@ -801,7 +801,6 @@ const statusOptions = [
 const tableColumns = [
   { field: "estimateNumber", header: "رقم المقايسة والصلاحية", sortable: true, width: "20%" },
   { field: "client", header: "العميل", sortable: true, width: "18%" },
-  { field: "vehicle", header: "السيارة", width: "15%" },
   { field: "totalAmount", header: "القيمة التقديرية", sortable: true, width: "15%" },
   { field: "status", header: "الحالة", align: "center", width: "12%" },
   { field: "jobCard", header: "أمر الشغل", align: "center", width: "10%" },
@@ -851,8 +850,7 @@ const clientVehicles = computed(() => {
 });
 
 function onClientChanged() {
-  const vList = clientVehicles.value;
-  form.value.vehicleId = vList.length > 0 ? vList[0].id : null;
+  form.value.vehicleId = null;
 }
 
 const computedSubTotal = computed(() => {
@@ -919,7 +917,7 @@ function addServiceRow() {
   form.value.services.push({
     workshopServiceId: null,
     serviceName: "",
-    category: "ميكانيكا",
+    category: "خدمات",
     price: 0
   });
 }
@@ -934,7 +932,7 @@ function onServicePresetSelected(idx, serviceId) {
   if (srv) {
     form.value.services[idx].workshopServiceId = srv.id;
     form.value.services[idx].serviceName = srv.name;
-    form.value.services[idx].category = srv.category || "ميكانيكا";
+    form.value.services[idx].category = srv.category || "خدمات";
     form.value.services[idx].price = Number(srv.price) || 0;
   }
 }
@@ -980,7 +978,7 @@ function openCreateModal() {
     tax: 0,
     notes: "عرض السعر صالح لمدة 7 أيام من تاريخه. الأسعار تشمل التركيب.",
     services: [
-      { workshopServiceId: null, serviceName: "فحص وتحديد أعطال", category: "ميكانيكا", price: 150 }
+      { workshopServiceId: null, serviceName: "فحص وتحديد أعطال", category: "خدمات", price: 150 }
     ],
     products: []
   };
@@ -1004,7 +1002,7 @@ function openEditModal(estimate) {
     services: (estimate.services || []).map(s => ({
       workshopServiceId: s.workshopServiceId,
       serviceName: s.ServiceName || s.serviceName,
-      category: s.category || "ميكانيكا",
+      category: s.category || "خدمات",
       price: Number(s.price) || 0
     })),
     products: (estimate.products || []).map(p => ({
@@ -1025,14 +1023,14 @@ async function submitEstimate() {
   }
 
   if (form.value.services.length === 0 && form.value.products.length === 0) {
-    toastStore.showToast("يرجى إضافة بند خدمة أو قطعة غيار واحدة على الأقل", "error");
+    toastStore.showToast("يرجى إضافة بند خدمة أو منتج واحدة على الأقل", "error");
     return;
   }
 
   saving.value = true;
   const payload = {
     clientId: form.value.clientId,
-    vehicleId: form.value.vehicleId || null,
+    vehicleId: null,
     validUntil: form.value.validUntilStr ? new Date(form.value.validUntilStr).toISOString() : null,
     discount: Number(form.value.discount) || 0,
     tax: Number(form.value.tax) || 0,
@@ -1040,7 +1038,7 @@ async function submitEstimate() {
     services: form.value.services.map(s => ({
       workshopServiceId: s.workshopServiceId || null,
       serviceName: s.serviceName,
-      category: s.category || "ميكانيكا",
+      category: s.category || "خدمات",
       price: Number(s.price) || 0
     })),
     products: form.value.products.map(p => ({
@@ -1084,7 +1082,7 @@ async function changeStatus(id, newStatus) {
 async function triggerConvertToJob(estimate) {
   const ok = await confirmStore.showConfirm({
     title: "تحويل عرض السعر إلى حجز",
-    message: `هل أنت متأكد من رغبتك في تحويل عرض السعر (${estimate.estimateNumber}) إلى حجز مسبق بالورشة؟`,
+    message: `هل أنت متأكد من رغبتك في تحويل عرض السعر (${estimate.estimateNumber}) إلى حجز مسبق بالصالون؟`,
     confirmText: "نعم، تحويل لحجز",
     isDestructive: false
   });

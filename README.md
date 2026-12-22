@@ -341,15 +341,15 @@ const toggleDark = useToggle(isDark);
 </script>
 
 <template>
-    <button
-        type="button"
+    <Button
+        type="Button"
         @click="toggleDark()"
         class="rounded-full h-10 w-10 grid place-items-center bg-surface-0 hover:bg-surface-100 dark:bg-surface-950 dark:hover:bg-surface-700"
         aria-label="Toggle theme"
     >
         <span class="block dark:hidden">☀️</span>
         <span class="hidden dark:block">🌙</span>
-    </button>
+    </Button>
     <!-- Example usage of dark variant classes -->
     <!-- <h1 class="text-primary-600 dark:text-primary-300">Hello</h1> -->
 </template>

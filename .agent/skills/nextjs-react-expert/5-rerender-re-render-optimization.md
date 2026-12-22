@@ -64,7 +64,7 @@ Don't subscribe to dynamic state (searchParams, localStorage) if you only read i
 **Incorrect (subscribes to all searchParams changes):**
 
 ```tsx
-function ShareButton({ chatId }: { chatId: string }) {
+function Sharebutton({ chatId }: { chatId: string }) {
   const searchParams = useSearchParams()
 
   const handleShare = () => {
@@ -79,7 +79,7 @@ function ShareButton({ chatId }: { chatId: string }) {
 **Correct (reads on demand, no subscription):**
 
 ```tsx
-function ShareButton({ chatId }: { chatId: string }) {
+function Sharebutton({ chatId }: { chatId: string }) {
   const handleShare = () => {
     const params = new URLSearchParams(window.location.search)
     const ref = params.get('ref')

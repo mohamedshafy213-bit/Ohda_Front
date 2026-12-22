@@ -122,7 +122,7 @@
       :visible="showModal"
       @close="showModal = false"
       :title="isEditing ? $t('ohda.categories.editCategory') : $t('ohda.categories.addCategory')"
-      description="إدخال تفاصيل التصنيف أو فئة قطع الغيار والزيوت"
+      description="إدخال تفاصيل التصنيف أو فئة المنتجات والزيوت"
       max-width="max-w-md"
     >
       <form @submit.prevent="saveCategory" id="categoryForm" class="space-y-4 text-xs">

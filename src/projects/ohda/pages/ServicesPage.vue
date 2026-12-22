@@ -5,10 +5,10 @@
       <div>
         <h1 class="text-2xl font-bold text-brand-dark dark:text-white flex items-center gap-3">
           <Wrench class="w-7 h-7 text-brand-accent" />
-          <span>قائمة الخدمات وأسعار الصيانة</span>
+          <span>خدمات الصالون والأسعار</span>
         </h1>
         <p class="text-xs text-brand-gray dark:text-slate-400 mt-1">
-          إدارة باقات وخدمات الورشة، أسعار المصنعيات، والقطع المستهلكة تلقائياً مع كل خدمة
+          إدارة خدمات الصالون وأسعارها والمنتجات المستخدمة معها
         </p>
       </div>
 
@@ -30,7 +30,7 @@
           type="button"
           @click="showImportModal = true"
           class="px-3.5 py-2.5 rounded-xl border border-brand-gray/20 hover:border-brand-accent text-brand-dark dark:text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-          title="استيراد خدمات الورشة وأسعارها من ملف Excel أو CSV"
+          title="استيراد خدمات الصالون وأسعارها من ملف Excel أو CSV"
         >
           <Upload class="w-4 h-4 text-brand-accent" />
           <span>استيراد Excel</span>
@@ -136,7 +136,7 @@
       :columns="serviceColumns"
       :loading="serviceStore.loading"
       empty-title="لا توجد خدمات مضافة حالياً"
-      empty-message="يمكنك إضافة خدمات صيانة جديدة بالنقر على الزر أدناه."
+      empty-message="يمكنك إضافة خدمات الصالون بالنقر على الزر أدناه."
       :rows-per-page="15"
     >
       <template #empty-action>
@@ -239,8 +239,8 @@
     <OhdaModal
       :visible="showModal"
       @close="showModal = false"
-      :title="isEditing ? 'تعديل بيانات الخدمة' : 'إضافة خدمة صيانة جديدة'"
-      description="أدخل تفاصيل الخدمة، الفئة، سعر المصنعية، والقطع المستهلكة من المخزن"
+      :title="isEditing ? 'تعديل بيانات الخدمة' : 'إضافة خدمة جديدة'"
+      description="أدخل اسم الخدمة وسعرها ومدتها، ويمكنك ربط المنتجات المستخدمة بها"
       :icon="Wrench"
       max-width="max-w-2xl"
     >
@@ -254,7 +254,7 @@
             v-model="form.name"
             required
             type="text"
-            placeholder="مثال: تغيير زيت وفلتر، صيانة فرامل، غسيل شامل وتلميع..."
+            placeholder="مثال: قص شعر، صبغة، تصفيف، عناية بالبشرة..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-white/5 text-brand-dark dark:text-white font-medium focus:border-brand-accent transition-all text-xs"
           />
         </div>
@@ -266,15 +266,10 @@
             <label class="block font-semibold text-brand-dark dark:text-white mb-1.5">
               فئة الخدمة <span class="text-red-500">*</span>
             </label>
-            <select
-              v-model="form.category"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-brand-dark text-brand-dark dark:text-white text-xs font-medium focus:border-brand-accent transition-all"
-            >
-              <option v-for="cat in availableCategories" :key="cat" :value="cat">
-                {{ cat }}
-              </option>
-            </select>
+            <input v-model="form.category" required type="text" list="service-category-options" placeholder="اكتب فئة الخدمة" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-brand-dark text-brand-dark dark:text-white text-xs font-medium focus:border-brand-accent transition-all" />
+            <datalist id="service-category-options">
+              <option v-for="cat in availableCategories" :key="cat" :value="cat" />
+            </datalist>
           </div>
 
           <!-- Price -->
@@ -308,7 +303,7 @@
           </div>
 
           <!-- Repeat Interval Months -->
-          <div>
+          <div v-if="false">
             <label class="block font-semibold text-brand-dark dark:text-white mb-1.5">
               تكرار الصيانة كل (شهور)
             </label>
@@ -322,7 +317,7 @@
           </div>
 
           <!-- Repeat Interval Km -->
-          <div>
+          <div v-if="false">
             <label class="block font-semibold text-brand-dark dark:text-white mb-1.5">
               تكرار الصيانة كل (كيلومتر)
             </label>
@@ -385,12 +380,12 @@
             >
               <select
                 v-model="cp.productId"
+                :options="inventoryStore.products"
+                option-label="name"
+                option-value="id"
+                placeholder="اختر الصنف..."
                 class="flex-1 px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-transparent text-xs text-brand-dark dark:text-white focus:border-brand-accent"
-              >
-                <option v-for="p in inventoryStore.products" :key="p.id" :value="p.id">
-                  {{ p.name }} (متاح: {{ p.currentQuantity ?? p.quantity }})
-                </option>
-              </select>
+              />
 
               <input
                 v-model.number="cp.quantity"
@@ -524,23 +519,13 @@ const serviceTemplateColumns = [
 ];
 
 const serviceSampleRows = [
-  { name: "تغيير زيت المحرك وفلتر الزيت", price: "150", category: "تغيير زيوت وسوائل", estimatedDurationMinutes: "30", description: "شامل تغيير الزيت وفلتر وتفقد السوائل" },
-  { name: "ترصيص وضبط زوايا العجلات", price: "200", category: "كاوتش وضبط زوايا", estimatedDurationMinutes: "45", description: "ضبط زوايا إلكتروني وترصيص أمامي وخلفي" },
-  { name: "فحص وبرمجة كمبيوتر شاملة", price: "300", category: "فحص وتكويد كمبيوتر", estimatedDurationMinutes: "40", description: "فحص أعطال وتشخيص الحساسات" }
+  { name: "قص شعر", price: "150", category: "قص وتصفيف", estimatedDurationMinutes: "30", description: "قص وتصفيف حسب رغبة العميلة" },
+  { name: "صبغة شعر", price: "500", category: "صبغات", estimatedDurationMinutes: "90", description: "تحديد اللون بعد استشارة العميلة" },
+  { name: "تصفيف شعر", price: "250", category: "تصفيف", estimatedDurationMinutes: "45", description: "تصفيف للمناسبات" }
 ];
 
 const searchQuery = ref("");
 const selectedCategory = ref(null);
-
-const commonCategories = [
-  "ميكانيكا",
-  "كهرباء",
-  "تغيير زيوت وسوائل",
-  "غسيل وتلميع",
-  "عفشة وتكييف",
-  "فحص وتكويد كمبيوتر",
-  "كاوتش وضبط زوايا"
-];
 
 const serviceColumns = [
   { field: "name", header: "الخدمة", sortable: true, width: "24%" },
@@ -560,7 +545,7 @@ const saving = ref(false);
 
 const form = ref({
   name: "",
-  category: "ميكانيكا",
+  category: "",
   price: 0,
   estimatedDurationMinutes: 30,
   repeatIntervalMonths: null,
@@ -582,12 +567,8 @@ onMounted(async () => {
   ]);
 });
 
-// Categories list combining predefined and existing in db
-const availableCategories = computed(() => {
-  const fromServices = serviceStore.categories;
-  const merged = Array.from(new Set([...commonCategories, ...fromServices]));
-  return merged;
-});
+// Suggest categories from saved services and allow new categories.
+const availableCategories = computed(() => serviceStore.categories);
 
 function countServicesInCategory(cat) {
   return serviceStore.services.filter(s => s.category === cat).length;
@@ -640,7 +621,7 @@ function openAddModal() {
   editingId.value = null;
   form.value = {
     name: "",
-    category: "ميكانيكا",
+    category: "",
     price: 0,
     estimatedDurationMinutes: 30,
     repeatIntervalMonths: null,
@@ -657,7 +638,7 @@ function openEditModal(service) {
   editingId.value = service.id;
   form.value = {
     name: service.name,
-    category: service.category || "ميكانيكا",
+    category: service.category || "",
     price: Number(service.price) || 0,
     estimatedDurationMinutes: service.estimatedDurationMinutes || 30,
     repeatIntervalMonths: service.repeatIntervalMonths || null,
@@ -695,7 +676,7 @@ async function saveService() {
   try {
     const payload = {
       name: form.value.name.trim(),
-      category: form.value.category?.trim() || "ميكانيكا",
+      category: form.value.category.trim(),
       price: form.value.price || 0,
       estimatedDurationMinutes: form.value.estimatedDurationMinutes || 30,
       repeatIntervalMonths: form.value.repeatIntervalMonths || null,

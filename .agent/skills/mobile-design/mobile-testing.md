@@ -276,7 +276,7 @@ WHERE TO TEST:
 | Interactive elements | Have accessibilityLabel |
 | Images | Have alt text or decorative flag |
 | Forms | Labels linked to inputs |
-| Buttons | Role = button |
+| buttons | Role = button |
 | Touch targets | ≥ 44x44 (iOS) / 48x48 (Android) |
 | Color contrast | WCAG AA minimum |
 
