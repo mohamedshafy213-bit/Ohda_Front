@@ -393,6 +393,7 @@
             <Column :header="$t('ohda.common.actions')">
               <template #body="{ data }">
                 <div class="flex items-center justify-center gap-2">
+                  <PersonQrBadge :person-id="data.id ?? data.militaryNumber" :name="data.personName || data.username || ''" kind="user" />
                   <editButton @click="openEditModal(data)" />
                   <deleteButton v-if="data.role !== 0" @click="promptDeleteUser(data)" />
                 </div>
@@ -938,6 +939,7 @@
 </template>
 
 <script setup>
+import PersonQrBadge from "../components/PersonQrBadge.vue";
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useToast } from "primevue/usetoast";

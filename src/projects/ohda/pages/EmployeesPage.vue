@@ -34,6 +34,7 @@
     </div>
 
     <!-- Quick Stats Cards -->
+    <AttendanceQrScanner v-if="showAttendanceScanner && activeView === 'attendance'" @close="showAttendanceScanner = false" @recorded="onAttendanceScanned" />
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 print:hidden">
       <!-- Total Employees -->
       <div class="bg-brand-white dark:bg-white/5 p-4 rounded-2xl border border-brand-gray/10 shadow-sm flex items-center gap-3">
@@ -131,6 +132,9 @@
       </div>
 
       <div v-else-if="activeView === 'attendance'" class="flex items-center gap-2">
+        <Button type="button" @click="showAttendanceScanner = !showAttendanceScanner" class="!bg-brand-accent !text-brand-dark !rounded-xl !px-3 !py-2 !text-xs">
+          {{ showAttendanceScanner ? 'إغلاق الكاميرا' : 'مسح QR بالكاميرا' }}
+        </Button>
         <span class="text-xs text-slate-500 font-semibold">تاريخ اليوم:</span>
         <input
           type="date"
@@ -282,6 +286,7 @@
               <!-- Actions -->
               <td class="p-3.5 text-center whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1">
+                  <PersonQrBadge :person-id="emp.id" :name="emp.name || ''" kind="employee" />
                   <Button
                     @click="openLoanModal(emp)"
                     class="p-1.5 text-emerald-600 hover:bg-emerald-500/10 rounded-lg transition-colors cursor-pointer"
@@ -1351,6 +1356,8 @@
 </template>
 
 <script setup>
+import AttendanceQrScanner from "../components/AttendanceQrScanner.vue";
+import PersonQrBadge from "../components/PersonQrBadge.vue";
 import { notifyApp } from "../utilities/appFeedback";
 import { ref, computed, onMounted } from "vue";
 import { useOhdaHRStore } from "../stores/useOhdaHRStore";
@@ -1587,6 +1594,22 @@ async function loadAttendance() {
 }
 
 const attendanceSuccessMsg = ref("");
+const showAttendanceScanner = ref(false);
+async function onAttendanceScanned(record) {
+  // Refresh only the scanned row, preserving edits to other employees.
+  if (attendanceDate.value !== record.date) return;
+  try {
+    const response = await apiGet(`/api/Employee/attendance?date=${record.date}`);
+    if (attendanceDate.value !== record.date) return;
+    const updated = response?.data?.objects?.find(row => row.employeeId === record.employeeId);
+    if (!updated) return;
+    const index = localAttendance.value.findIndex(row => row.employeeId === record.employeeId);
+    if (index >= 0) localAttendance.value[index] = updated;
+    else localAttendance.value.push(updated);
+  } catch {
+    notifyApp('تم حفظ الحركة، لكن تعذر تحديث الكشف. أعد تحميل الكشف لعرضها.');
+  }
+}
 let attendanceTimer = null;
 
 function onStatusChange(record) {
