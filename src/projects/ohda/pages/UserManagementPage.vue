@@ -393,8 +393,8 @@
             <Column :header="$t('ohda.common.actions')">
               <template #body="{ data }">
                 <div class="flex items-center justify-center gap-2">
-                  <editButton @click="openEditModal(data)" />
-                  <deleteButton v-if="data.role !== 0" @click="promptDeleteUser(data)" />
+                  <editButton v-if="canEditUser(data)" @click="openEditModal(data)" />
+                  <deleteButton v-if="canDeleteUser(data)" @click="promptDeleteUser(data)" />
                 </div>
               </template>
             </Column>
@@ -535,7 +535,21 @@
             class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
           >
             <option :value="null" disabled>اختر مجموعة الصلاحيات...</option>
-            <option v-for="opt in groupOptions" :key="opt.value" :value="opt.value">
+            <option v-for="opt in groupOptions(registerForm.branchId)" :key="opt.value" :value="opt.value">
+              {{ opt.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Account type: chosen explicitly by SuperAdmin, never guessed from the group's name -->
+        <div v-if="authStore.isSuperAdmin">
+          <label class="block font-semibold text-brand-dark mb-1">نوع الحساب *</label>
+          <select
+            v-model="registerForm.role"
+            required
+            class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
+          >
+            <option v-for="opt in accountTypeOptions(2)" :key="opt.value" :value="opt.value">
               {{ opt.label }}
             </option>
           </select>
@@ -571,6 +585,7 @@
           <label class="block font-semibold text-brand-dark mb-1">{{ $t('ohda.users.assignedBranch') }} *</label>
           <select
             v-model="registerForm.branchId"
+            @change="onFormBranchChange(registerForm)"
             required
             class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
           >
@@ -621,7 +636,21 @@
             class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
           >
             <option :value="null">اختر مجموعة الصلاحيات...</option>
-            <option v-for="opt in groupOptions" :key="opt.value" :value="opt.value">
+            <option v-for="opt in groupOptions(editForm.branchId)" :key="opt.value" :value="opt.value">
+              {{ opt.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Account type: chosen explicitly by SuperAdmin, never guessed from the group's name -->
+        <div v-if="authStore.isSuperAdmin && editForm.role !== 0">
+          <label class="block font-semibold text-brand-dark mb-1">نوع الحساب *</label>
+          <select
+            v-model="editForm.role"
+            required
+            class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
+          >
+            <option v-for="opt in accountTypeOptions(editForm.role)" :key="opt.value" :value="opt.value">
               {{ opt.label }}
             </option>
           </select>
@@ -657,6 +686,7 @@
           <label class="block font-semibold text-brand-dark mb-1">{{ $t('ohda.users.assignedBranch') }}</label>
           <select
             v-model="editForm.branchId"
+            @change="onFormBranchChange(editForm)"
             class="w-full px-3 py-2 bg-brand-light border border-brand-gray/25 focus:border-brand-accent text-brand-dark text-xs rounded-xl outline-none cursor-pointer"
           >
             <option :value="null">اختر الفرع...</option>
@@ -1254,19 +1284,33 @@ const editForm = ref({
   userGroupId: null
 });
 
-const roleOptions = computed(() => [
-  { value: 1, label: t('ohda.users.admin') },
-  { value: 2, label: t('ohda.users.employee') },
-  { value: 3, label: t('ohda.users.supervisor') },
-  { value: 4, label: t('ohda.users.manager') }
-]);
+// Admin or Employee, plus the user's current role when it is another one, so editing never changes it by accident.
+function accountTypeOptions(currentRole) {
+  return [2, 1, ...([1, 2].includes(currentRole) ? [] : [currentRole])]
+    .map(value => ({ value, label: getRoleName(value) }));
+}
 
-const groupOptions = computed(() => {
-  return filteredGroups.value.map(g => ({
-    value: g.id,
-    label: `${g.name} (${g.branchName || getBranchName(g.branchId)})`
-  }));
-});
+// These only hide buttons. The API enforces the same rules.
+function canEditUser(user) {
+  return authStore.isSuperAdmin || user.role > 1 || user.id === authStore.user?.id;
+}
+function canDeleteUser(user) {
+  return user.role !== 0 && (authStore.isSuperAdmin || user.role > 1);
+}
+
+// Only groups of the chosen branch: the API refuses a group from another branch.
+function groupOptions(branchId) {
+  return filteredGroups.value
+    .filter(g => !authStore.isSuperAdmin || !branchId || g.branchId === branchId)
+    .map(g => ({
+      value: g.id,
+      label: `${g.name} (${g.branchName || getBranchName(g.branchId)})`
+    }));
+}
+
+function onFormBranchChange(form) {
+  if (!groupOptions(form.branchId).some(o => o.value === form.userGroupId)) form.userGroupId = null;
+}
 
 function getUserGroupName(groupId) {
   if (!groupId) return "غير محدد";
@@ -1288,7 +1332,7 @@ function openRegisterModal() {
     password: "123456",
     role: 2,
     branchId: defaultBranchId,
-    userGroupId: groupStore.groups[0]?.id || null
+    userGroupId: groupOptions(defaultBranchId)[0]?.value || null
   };
   showRegisterModal.value = true;
 }
@@ -1302,12 +1346,6 @@ async function handleRegisterUser() {
       life: 4000
     });
     return;
-  }
-  const selectedGroup = groupStore.groups.find(g => g.id === registerForm.value.userGroupId);
-  if (selectedGroup && (selectedGroup.name.includes("مدير") || selectedGroup.name.includes("Admin"))) {
-    registerForm.value.role = 1;
-  } else {
-    registerForm.value.role = 2;
   }
   const { id, ...dataToSend } = registerForm.value;
   const payload = {
@@ -1346,7 +1384,7 @@ function openEditModal(user) {
     password: "",
     role: user.role ?? 2,
     branchId: user.branchId || null,
-    userGroupId: user.userGroupId || user.userGroup?.id || (groupStore.groups[0]?.id || null)
+    userGroupId: user.userGroupId || user.userGroup?.id || null
   };
   showEditModal.value = true;
 }
@@ -1360,10 +1398,6 @@ async function handleUpdateUser() {
       life: 4000
     });
     return;
-  }
-  const selectedGroup = groupStore.groups.find(g => g.id === editForm.value.userGroupId);
-  if (selectedGroup && (selectedGroup.name.includes("مدير") || selectedGroup.name.includes("Admin"))) {
-    editForm.value.role = 1;
   }
   const payload = {
     ...editForm.value,

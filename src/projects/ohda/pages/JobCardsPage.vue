@@ -574,7 +574,7 @@
                 <button
                   type="button"
                   @click="openFormHistoryModal"
-                  class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shadow-xs"
+                  class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-brand-navy hover:bg-[#0F2C4D] text-white cursor-pointer shadow-xs"
                 >
                   عرض وطباعة السجل الكامل
                 </button>

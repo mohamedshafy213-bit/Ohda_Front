@@ -297,7 +297,7 @@ const categoryChartData = computed(() => {
   const labels = breakdown.map(c => c.categoryName);
   const data = breakdown.map(c => c.productCount);
   const colors = [
-    "#3b82f6", "#10b981", "#cca752", "#8b5cf6",
+    "#247DB6", "#8AC7E7", "#cca752", "#8b5cf6",
     "#ec4899", "#f97316", "#06b6d4", "#64748b"
   ];
 
@@ -317,7 +317,7 @@ const conditionChartData = computed(() => {
   const breakdown = dashboardData.value?.conditionBreakdown || [];
   const labels = breakdown.map(c => c.statusName);
   const data = breakdown.map(c => c.itemCount);
-  const colors = ["#10b981", "#3b82f6", "#ef4444", "#f59e0b"];
+  const colors = ["#247DB6", "#8AC7E7", "#ef4444", "#f59e0b"];
 
   return {
     labels,
@@ -357,7 +357,7 @@ const requestsBarData = computed(() => {
     datasets: [
       {
         label: "العدد",
-        backgroundColor: ["#f59e0b", "#10b981", "#ef4444", "#3b82f6", "#8b5cf6"],
+        backgroundColor: ["#f59e0b", "#247DB6", "#ef4444", "#8AC7E7", "#8b5cf6"],
         borderRadius: 6,
         data: [
           stats.pendingCount || 0,

@@ -25,7 +25,7 @@
         <button
           v-if="activeTab === 'holidays'"
           @click="openAddHolidayModal"
-          class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all cursor-pointer active:scale-95"
+          class="px-4 py-2 rounded-xl bg-brand-navy hover:bg-[#0F2C4D] text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all cursor-pointer active:scale-95"
         >
           <Plus class="w-4 h-4" />
           <span>إضافة عطلة رسمية</span>
@@ -285,7 +285,7 @@
         <button
           type="button"
           @click="openAddHolidayModal"
-          class="mt-4 px-4 py-2 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center gap-2 cursor-pointer"
+          class="mt-4 px-4 py-2 rounded-xl bg-brand-navy text-white font-bold text-xs inline-flex items-center gap-2 cursor-pointer"
         >
           <Plus class="w-4 h-4" />
           <span>إضافة عطلة</span>
@@ -482,7 +482,7 @@
           type="submit"
           form="holidayForm"
           :disabled="submitting"
-          class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50"
+          class="px-5 py-2 rounded-xl bg-brand-navy hover:bg-[#0F2C4D] text-white font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50"
         >
           {{ submitting ? 'جاري الحفظ...' : 'حفظ العطلة' }}
         </button>

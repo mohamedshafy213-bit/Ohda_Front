@@ -1,16 +1,35 @@
-// Theme Manager for Ohda AutoCare
+// Theme Manager for Shaghal
 // Manages system-wide dynamic color palette, branding tokens, and workshop identity settings
+
+export const DEFAULT_THEME_COLOR = "#247DB6";
+// Old product defaults: branches that never picked a colour still have these saved.
+const LEGACY_DEFAULT_COLORS = ["#10b981", "#21c87a"];
+
+export function normalizeThemeColor(hexColor) {
+  if (!hexColor || !hexColor.startsWith("#")) return DEFAULT_THEME_COLOR;
+  return LEGACY_DEFAULT_COLORS.includes(hexColor.toLowerCase()) ? DEFAULT_THEME_COLOR : hexColor;
+}
 
 export const PRESET_PALETTES = [
   {
+    id: "shaghal",
+    nameAr: "أزرق شغال (الافتراضي)",
+    nameEn: "Shaghal Blue (Default)",
+    color: DEFAULT_THEME_COLOR,
+    soft: "#D7EDF6",
+    hover: "#1D6A9E",
+    darkHover: "#54A5D3",
+    description: "الهوية الأساسية المعتمدة لمنظومة شغال"
+  },
+  {
     id: "emerald",
-    nameAr: "أخضر زمردي (الافتراضي)",
-    nameEn: "Emerald Green (Default)",
-    color: "#10b981",
+    nameAr: "أخضر زمردي",
+    nameEn: "Emerald Green",
+    color: "#059669",
     soft: "#ecfdf5",
-    hover: "#059669",
+    hover: "#047857",
     darkHover: "#34d399",
-    description: "الهوية الأساسية المعتمدة لنظام العهدة وإدارة الورش"
+    description: "طابع أخضر هادئ لمراكز الصيانة والعناية بالسيارات"
   },
   {
     id: "volt",
@@ -114,16 +133,28 @@ function adjustColorBrightness(hex, percent) {
 }
 
 /**
+ * White or dark text, whichever reads better on the accent color
+ */
+function readableTextColor(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance > 0.25 ? "#0F172A" : "#FFFFFF";
+}
+
+/**
  * Apply the accent color across CSS variables and document root
  */
 export function applyTheme(hexColor, save = true) {
-  if (!hexColor || !hexColor.startsWith("#")) {
-    hexColor = "#10b981";
-  }
+  hexColor = normalizeThemeColor(hexColor);
+  const preset = PRESET_PALETTES.find(p => p.color.toLowerCase() === hexColor.toLowerCase());
 
-  const hoverColor = adjustColorBrightness(hexColor, -15);
+  const hoverColor = preset?.hover || adjustColorBrightness(hexColor, -15);
+  const onAccentColor = readableTextColor(hexColor);
   const activeColor = adjustColorBrightness(hexColor, -25);
-  const softColor = adjustColorBrightness(hexColor, 88);
+  const softColor = preset?.soft || adjustColorBrightness(hexColor, 88);
   const darkSoft = adjustColorBrightness(hexColor, -75);
 
   const styleId = "ohda-dynamic-theme-vars";
@@ -137,6 +168,7 @@ export function applyTheme(hexColor, save = true) {
   styleTag.innerHTML = `
     :root {
       --color-brand-accent: ${hexColor} !important;
+      --color-brand-on-accent: ${onAccentColor} !important;
       --color-brand-soft: ${softColor} !important;
       --p-primary-50: ${softColor} !important;
       --p-primary-500: ${hexColor} !important;
@@ -150,6 +182,7 @@ export function applyTheme(hexColor, save = true) {
     }
     .dark {
       --color-brand-accent: ${hexColor} !important;
+      --color-brand-on-accent: ${onAccentColor} !important;
       --color-brand-soft: ${darkSoft} !important;
       --p-primary-50: ${darkSoft} !important;
       --p-primary-500: ${hexColor} !important;
@@ -167,13 +200,13 @@ export function applyTheme(hexColor, save = true) {
 }
 
 /**
- * Read the stored theme color (defaults to emerald)
+ * Read the stored theme color (defaults to Shaghal blue)
  */
 export function getStoredThemeColor() {
   try {
-    return localStorage.getItem(STORAGE_KEY_THEME) || "#10b981";
+    return normalizeThemeColor(localStorage.getItem(STORAGE_KEY_THEME));
   } catch (e) {
-    return "#10b981";
+    return DEFAULT_THEME_COLOR;
   }
 }
 
@@ -197,7 +230,7 @@ export function getBranchSettings() {
     taxNumber: "",
     crNumber: "",
     warrantyTerms: "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب وقطع الغيار الأصلية. لا يشمل الضمان سوء الاستخدام.",
-    themeColor: "#10b981",
+    themeColor: DEFAULT_THEME_COLOR,
     printFormat: "a4",
     currency: "EGP",
     showLogoOnPrint: true

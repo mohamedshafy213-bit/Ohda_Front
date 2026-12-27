@@ -61,7 +61,7 @@
           <button
             type="button"
             @click="openCloseDayModal"
-            class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
+            class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-[#0F2C4D] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
           >
             <CheckCircle2 class="w-4 h-4" />
             <span>تقفيل اليومية والوردية</span>
@@ -451,7 +451,7 @@
           type="submit"
           form="closeDrawerForm"
           :disabled="submitting"
-          class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 flex items-center gap-2"
+          class="px-5 py-2 rounded-xl bg-brand-navy hover:bg-[#0F2C4D] text-white font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 flex items-center gap-2"
         >
           <CheckCircle2 class="w-4 h-4" />
           <span>{{ submitting ? 'جاري التقفيل...' : 'تأكيد التقفيل وإصدار تقرير اليومية' }}</span>
@@ -704,7 +704,7 @@
           <div style="text-align: center;">توقيع الكاشير<br><br>...................</div>
           <div style="text-align: center;">توقيع المدير<br><br>...................</div>
         </div>
-        <div style="margin-top: 10px; font-size: 9px; color: #555;">طبع بواسطة نظام العهدة وإدارة الورش</div>
+        <div style="margin-top: 10px; font-size: 9px; color: #555;">طبع بواسطة منظومة شغال - منظومة إدارة مراكز السيارات</div>
       </div>
     </div>
 

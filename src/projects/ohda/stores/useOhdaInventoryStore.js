@@ -487,7 +487,7 @@ export const useOhdaInventoryStore = defineStore("ohdaInventory", {
             const url = URL.createObjectURL(new Blob([res.data]));
             const link = document.createElement("a");
             link.href = url;
-            link.download = `Ohda_${entityName}_Export_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            link.download = `Shaghal_${entityName}_Export_${new Date().toISOString().slice(0, 10)}.xlsx`;
             link.click();
             URL.revokeObjectURL(url);
             return;

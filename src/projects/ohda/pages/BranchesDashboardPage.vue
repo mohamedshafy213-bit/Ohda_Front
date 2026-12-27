@@ -573,8 +573,8 @@ const productDoughnutData = computed(() => {
     datasets: [
       {
         data: [currentScopeProducts.value, currentScopeRemainingProducts.value],
-        backgroundColor: ["#10b981", "#e2e8f0"],
-        hoverBackgroundColor: ["#059669", "#cbd5e1"],
+        backgroundColor: ["#247DB6", "#e2e8f0"],
+        hoverBackgroundColor: ["#1D6A9E", "#cbd5e1"],
         borderWidth: 0
       }
     ]

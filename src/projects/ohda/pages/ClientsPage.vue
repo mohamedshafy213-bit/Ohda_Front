@@ -643,7 +643,7 @@
                   @click="clientHistorySpecialty = spec.key"
                   class="px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border"
                   :class="clientHistorySpecialty === spec.key
-                    ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                    ? 'bg-brand-navy text-white border-purple-600 shadow-xs'
                     : 'bg-white dark:bg-brand-dark text-brand-gray border-brand-gray/20 hover:text-brand-dark'"
                 >
                   {{ spec.label }}
@@ -1910,7 +1910,7 @@ function exportClientsToExcel() {
   ];
 
   exportToExcelCsv(
-    `Ohda_قائمة_العملاء_${new Date().toISOString().slice(0, 10)}`,
+    `Shaghal_قائمة_العملاء_${new Date().toISOString().slice(0, 10)}`,
     exportCols,
     clientStore.clients || []
   );

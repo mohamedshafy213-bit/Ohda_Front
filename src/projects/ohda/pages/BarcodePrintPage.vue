@@ -229,7 +229,7 @@
                 >
                   <!-- Header: Branch & SKU -->
                   <div class="w-full flex items-center justify-between text-[9px] font-semibold text-slate-500 border-b border-slate-100 pb-1 mb-1">
-                    <span v-if="labelOptions.showBranch" class="truncate">{{ authStore.branchName || 'نظام العهدة' }}</span>
+                    <span v-if="labelOptions.showBranch" class="truncate">{{ authStore.branchName || 'شغال' }}</span>
                     <span v-if="labelOptions.showSku" class="font-mono">{{ item.sku }}</span>
                   </div>
 
@@ -282,7 +282,7 @@
         >
           <!-- Header: Branch & SKU -->
           <div class="label-header">
-            <span v-if="labelOptions.showBranch" class="branch-name">{{ authStore.branchName || 'نظام العهدة' }}</span>
+            <span v-if="labelOptions.showBranch" class="branch-name">{{ authStore.branchName || 'شغال' }}</span>
             <span v-if="labelOptions.showSku" class="sku-text">{{ item.sku }}</span>
           </div>
 

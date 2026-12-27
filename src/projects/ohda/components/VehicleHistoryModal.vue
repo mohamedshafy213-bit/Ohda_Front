@@ -78,7 +78,7 @@
                 type="button"
                 :disabled="!newSelectedClientId || changingOwner"
                 @click="submitChangeOwner"
-                class="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs disabled:opacity-40 cursor-pointer transition shrink-0"
+                class="px-4 py-1.5 rounded-lg bg-brand-navy hover:bg-[#0F2C4D] text-white font-bold text-xs disabled:opacity-40 cursor-pointer transition shrink-0"
               >
                 {{ changingOwner ? 'جاري النقل...' : 'تأكيد النقل' }}
               </button>
@@ -134,7 +134,7 @@
                 type="button"
                 @click="historyFilter = 'imported'"
                 class="px-2.5 py-1 rounded text-xs font-bold transition cursor-pointer"
-                :class="historyFilter === 'imported' ? 'bg-purple-600 text-white shadow-xs' : 'text-brand-gray hover:text-brand-dark'"
+                :class="historyFilter === 'imported' ? 'bg-brand-navy text-white shadow-xs' : 'text-brand-gray hover:text-brand-dark'"
               >
                 أرشيف مستورد
               </button>
@@ -187,7 +187,7 @@
               @click="specialtyFilter = spec.key"
               class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border"
               :class="specialtyFilter === spec.key
-                ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                ? 'bg-brand-navy text-white border-purple-600 shadow-xs'
                 : 'bg-white dark:bg-brand-dark text-brand-gray border-brand-gray/20 hover:text-brand-dark hover:border-purple-400'"
             >
               {{ spec.label }}

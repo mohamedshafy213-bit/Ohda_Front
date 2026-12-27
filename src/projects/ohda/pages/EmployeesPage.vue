@@ -170,7 +170,7 @@
         <Button
           @click="generatePayrollForMonth"
           :disabled="hrStore.loading"
-          class="!bg-purple-600 hover:!bg-purple-700 !text-white !font-bold !rounded-xl !px-3.5 !py-1.5 !text-xs flex items-center gap-1.5 cursor-pointer"
+          class="!bg-brand-navy hover:!bg-[#0F2C4D] !text-white !font-bold !rounded-xl !px-3.5 !py-1.5 !text-xs flex items-center gap-1.5 cursor-pointer"
         >
           <RefreshCw class="w-3.5 h-3.5" />
           <span>توليد مسير الشهر</span>
@@ -953,7 +953,7 @@
           type="submit"
           form="payrollItemForm"
           :disabled="hrStore.loading"
-          class="px-5 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shadow-sm disabled:opacity-50"
+          class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-navy hover:bg-[#0F2C4D] text-white cursor-pointer shadow-sm disabled:opacity-50"
         >
           حفظ التعديلات
         </button>
@@ -1345,7 +1345,7 @@
           v-if="selectedJobCardsEmp"
           type="button"
           @click="downloadEmployeePdf(selectedJobCardsEmp.id, selectedJobCardsEmp.name)"
-          class="px-5 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shadow-sm flex items-center gap-1.5"
+          class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-navy hover:bg-[#0F2C4D] text-white cursor-pointer shadow-sm flex items-center gap-1.5"
         >
           <Download class="w-4 h-4" />
           <span>تنزيل ملف الفني (PDF)</span>
@@ -1361,6 +1361,7 @@ import { ref, computed, onMounted } from "vue";
 import { useOhdaHRStore } from "../stores/useOhdaHRStore";
 import { apiGet, apiPost } from "@/utilities/fetchApi";
 import { useOhdaUserPermissionStore } from "../stores/useOhdaUserPermissionStore";
+import { useOhdaAuthStore } from "../stores/useOhdaAuthStore";
 import { useOhdaLookupStore } from "../stores/useOhdaLookupStore";
 import { filterPhone, filterNationalId, isValidPhone, isValidNationalIdNumber, allowOnlyNumbers } from "@/utilities/validations";
 import OhdaModal from "../components/OhdaModal.vue";
@@ -1395,6 +1396,7 @@ import { downloadServerPdf } from "../utils/pdfHelper";
 
 const hrStore = useOhdaHRStore();
 const userStore = useOhdaUserPermissionStore();
+const authStore = useOhdaAuthStore();
 const lookupStore = useOhdaLookupStore();
 
 const activeView = ref("employees");
@@ -1557,7 +1559,8 @@ onMounted(async () => {
     hrStore.fetchEmployees(),
     loadAttendance(),
     loadPayroll(),
-    userStore.fetchUsers(),
+    // Only SuperAdmin and the branch Admin may list accounts.
+    authStore.isAdmin ? userStore.fetchUsers() : null,
     lookupStore.fetchAllActive()
   ]);
 });

@@ -308,7 +308,7 @@
               v-if="financeStore.hasActiveDrawer"
               type="button"
               @click="drawerWidgetRef?.openCloseDayModal()"
-              class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition-transform active:scale-95"
+              class="px-4 py-2 rounded-xl bg-brand-navy hover:bg-[#0F2C4D] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition-transform active:scale-95"
             >
               <CheckCircle class="w-4 h-4" />
               <span>تقفيل الوردية اليومية</span>
@@ -426,7 +426,7 @@
               <button
                 type="button"
                 @click="drawerWidgetRef?.openCloseDayModal()"
-                class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs cursor-pointer shadow-sm transition-transform active:scale-95"
+                class="px-5 py-2.5 rounded-xl bg-brand-navy hover:bg-[#0F2C4D] text-white font-bold text-xs cursor-pointer shadow-sm transition-transform active:scale-95"
               >
                 تقفيل اليومية الآن
               </button>

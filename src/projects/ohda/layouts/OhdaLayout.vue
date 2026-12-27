@@ -8,7 +8,7 @@
       <button type="button" class="rounded-lg border border-white/50 px-3 py-1 hover:bg-orange-600" @click="exitBackdatedMode">إنهاء وضع التاريخ السابق</button>
     </div>
     <!-- Topbar Navigation -->
-    <header class="bg-brand-dark border-b border-white/10 sticky top-0 z-40 backdrop-blur-md px-4 py-3 flex items-center justify-between text-white">
+    <header class="app-shell-dark bg-brand-dark border-b border-white/10 sticky top-0 z-40 backdrop-blur-md px-4 py-3 flex items-center justify-between text-white">
       <!-- Brand & Sidebar Toggle (Mobile + Desktop) -->
       <div class="flex items-center gap-3">
         <button
@@ -22,15 +22,15 @@
           <Menu class="w-5 h-5 md:hidden" />
         </button>
         <router-link :to="authStore.isSuperAdmin ? '/ohda/branches' : '/ohda/dashboard'" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 bg-brand-accent rounded-xl flex items-center justify-center shadow-lg shadow-brand-accent/20 group-hover:scale-105 transition-transform overflow-hidden">
+          <div class="w-10 h-10 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform overflow-hidden">
             <img v-if="branchSettings.logoUrl" :src="branchSettings.logoUrl" alt="شعار المركز" class="w-full h-full object-cover" />
-            <Box v-else class="w-5 h-5 text-brand-dark font-bold" />
+            <ShaghalLogo v-else class="w-6 h-6" />
           </div>
           <div>
             <h1 class="text-base font-bold text-white tracking-wide group-hover:text-brand-accent transition-colors">
               {{ displayBranchName }}
             </h1>
-            <span class="text-[10px] text-brand-accent font-mono font-semibold block">v2.5 Enterprise</span>
+            <span class="text-[10px] text-brand-accent font-semibold block">{{ $t("ohda.brand.platform") }}</span>
           </div>
         </router-link>
       </div>
@@ -177,7 +177,7 @@
       <!-- Sidebar Navigation -->
       <aside
         :class="[
-          'w-64 bg-brand-dark border-e border-white/10 shrink-0 backdrop-blur transition-all duration-300 z-30 flex-col h-[calc(100vh-3.75rem)]',
+          'app-shell-dark w-64 bg-brand-dark border-e border-white/10 shrink-0 backdrop-blur transition-all duration-300 z-30 flex-col h-[calc(100vh-3.75rem)]',
           sidebarOpen ? 'flex fixed inset-y-0 start-0 top-[3.75rem] shadow-2xl z-50' : 'hidden',
           desktopSidebarOpen ? 'md:flex md:sticky md:top-[3.75rem]' : 'md:hidden'
         ]"
@@ -266,10 +266,10 @@
           <!-- Ohda Version Badge -->
           <div class="flex items-center justify-between px-2 pt-1 border-t border-white/5 text-[10px] text-slate-400 font-medium select-none">
             <span class="flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              نظام العهدة والمخزون
+              <ShaghalLogo class="w-3.5 h-3.5" />
+              {{ $t("ohda.brand.subtitle") }}
             </span>
-            <span class="font-mono text-slate-300 bg-white/5 px-2 py-0.5 rounded-md border border-white/10 text-[9px] font-semibold">v2.5 Enterprise</span>
+            <span class="font-mono text-slate-300 bg-white/5 px-2 py-0.5 rounded-md border border-white/10 text-[9px] font-semibold">v2.5</span>
           </div>
         </div>
       </aside>
@@ -323,6 +323,7 @@ import { useI18n } from "vue-i18n";
 import PageHelpDrawer from "../components/PageHelpDrawer.vue";
 import ForceChangePasswordDialog from "../components/ForceChangePasswordDialog.vue";
 import GlobalSearchModal from "../components/GlobalSearchModal.vue";
+import ShaghalLogo from "../components/ShaghalLogo.vue";
 import OhdaConfirmModal from "../components/OhdaConfirmModal.vue";
 import { 
   KeyRound, 
@@ -434,8 +435,8 @@ const showGlobalSearch = ref(false);
 const branchSettings = ref(getBranchSettings());
 
 const displayBranchName = computed(() => {
-  if (authStore.isSuperAdmin) return currentLocale.value === "ar" ? "نظام إدارة الورش والمنصة" : "Central Workshop Platform";
-  return  authStore.branchName || (currentLocale.value === "ar" ? "نظام إدارة الورشة والعناية بالسيارات" : "AutoCare Workshop Management");
+  if (authStore.isSuperAdmin) return currentLocale.value === "ar" ? "منظومة شغال المركزية" : "Shaghal Central Platform";
+  return  authStore.branchName || (currentLocale.value === "ar" ? "منظومة إدارة مراكز السيارات" : "Auto Center Management System");
 });
 
 window.addEventListener("storage", (e) => {

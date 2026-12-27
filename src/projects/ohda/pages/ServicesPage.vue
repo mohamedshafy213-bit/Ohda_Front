@@ -762,7 +762,7 @@ function exportServicesToExcel() {
   ];
 
   exportToExcelCsv(
-    `Ohda_قائمة_الخدمات_${new Date().toISOString().slice(0, 10)}`,
+    `Shaghal_قائمة_الخدمات_${new Date().toISOString().slice(0, 10)}`,
     exportCols,
     serviceStore.services || []
   );

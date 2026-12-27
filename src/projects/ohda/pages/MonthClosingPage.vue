@@ -85,7 +85,7 @@
         <Button
           v-if="!closingStore.isMonthLocked"
           @click="openCloseModal"
-          class="!bg-purple-600 hover:!bg-purple-700 !text-white !font-bold !rounded-xl !px-4 !py-2 !text-xs flex items-center gap-1.5 shadow-md shadow-purple-600/20 cursor-pointer"
+          class="!bg-brand-navy hover:!bg-[#0F2C4D] !text-white !font-bold !rounded-xl !px-4 !py-2 !text-xs flex items-center gap-1.5 shadow-md shadow-brand-navy/20 cursor-pointer"
         >
           <Lock class="w-4 h-4" />
           <span>إقفال الشهر واعتماده</span>
@@ -126,7 +126,7 @@
 
       <span
         class="px-3 py-1 rounded-full text-[11px] font-bold border shrink-0"
-        :class="closingStore.isMonthLocked ? 'bg-purple-600 text-white border-purple-500' : 'bg-amber-500 text-white border-amber-400'"
+        :class="closingStore.isMonthLocked ? 'bg-brand-navy text-white border-purple-500' : 'bg-amber-500 text-white border-amber-400'"
       >
         {{ closingStore.isMonthLocked ? 'شهر مغلق ومحمي' : 'شهر مفتوح' }}
       </span>
@@ -1051,7 +1051,7 @@
           type="submit"
           form="closeMonthForm"
           :disabled="closingStore.loading"
-          class="px-5 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shadow-sm disabled:opacity-50"
+          class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-navy hover:bg-[#0F2C4D] text-white cursor-pointer shadow-sm disabled:opacity-50"
         >
           تأكيد الإقفال والاعتماد
         </button>

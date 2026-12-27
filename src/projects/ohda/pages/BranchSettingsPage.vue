@@ -11,7 +11,7 @@
         </div>
         <div class="space-y-1">
           <h2 class="text-base font-bold text-brand-dark dark:text-white flex items-center gap-2">
-            <span>🎉 مرحباً بك في نظام إدارة ورشة الصيانة والعناية بالسيارات!</span>
+            <span>🎉 مرحباً بك في شغال - منظومة إدارة مراكز السيارات!</span>
             <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-accent/20 text-brand-accent border border-brand-accent/30">
               الخطوة الأولى: إعداد الهوية
             </span>
@@ -199,9 +199,9 @@
 
               <!-- 1. Topbar Preview -->
               <div class="p-3 rounded-xl bg-brand-dark text-white border border-white/10 flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-brand-accent flex items-center justify-center overflow-hidden shrink-0 shadow-md">
+                <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
                   <img v-if="form.logoUrl" :src="form.logoUrl" alt="شعار الورشة" class="w-full h-full object-cover" />
-                  <Box v-else class="w-5 h-5 text-brand-dark" />
+                  <ShaghalLogo v-else class="w-5 h-5" />
                 </div>
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-white truncate">{{ form.branchName || 'اسم المركز' }}</div>
@@ -637,6 +637,7 @@
 </template>
 
 <script setup>
+import ShaghalLogo from "../components/ShaghalLogo.vue";
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useToast } from "primevue/usetoast";
@@ -645,6 +646,7 @@ import { apiGet, apiPut, apiPost } from "@/utilities/fetchApi";
 import {
   PRESET_PALETTES,
   applyTheme,
+  normalizeThemeColor,
   getBranchSettings,
   saveBranchSettings,
   getStoredThemeColor
@@ -657,7 +659,6 @@ import {
   ImageIcon,
   UploadCloud,
   Trash2,
-  Box,
   Palette,
   CheckCircle2,
   Phone,
@@ -804,7 +805,7 @@ const form = ref({
   costDiffWarnPercent: 30,
   returnWindowDays: 14,
   warrantyTerms: "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب وقطع الغيار الأصلية. لا يشمل الضمان سوء الاستخدام.",
-  themeColor: "#10b981",
+  themeColor: "#247DB6",
   printFormat: "a4",
   currency: "EGP",
   showLogoOnPrint: true,
@@ -879,11 +880,11 @@ function applyThemeLive() {
 }
 
 function resetToDefaults() {
-  form.value.themeColor = "#10b981";
+  form.value.themeColor = "#247DB6";
   form.value.printFormat = "a4";
   form.value.showLogoOnPrint = true;
   form.value.warrantyTerms = "الضمان سارٍ لمدة 30 يوماً أو 1,000 كم ضد عيوب التركيب وقطع الغيار الأصلية. لا يشمل الضمان سوء الاستخدام.";
-  applyTheme("#10b981", false);
+  applyTheme("#247DB6", false);
 }
 
 async function loadSettings() {
@@ -943,7 +944,7 @@ async function loadSettings() {
           if (ext.taxNumber) form.value.taxNumber = ext.taxNumber;
           if (ext.crNumber) form.value.crNumber = ext.crNumber;
           if (ext.warrantyTerms) form.value.warrantyTerms = ext.warrantyTerms;
-          if (ext.themeColor) form.value.themeColor = ext.themeColor;
+          if (ext.themeColor) form.value.themeColor = normalizeThemeColor(ext.themeColor);
           if (ext.printFormat) form.value.printFormat = ext.printFormat;
         } catch (e) { }
       }

@@ -349,7 +349,7 @@
               type="button"
               @click="submitSaleWithMethod(3)"
               :disabled="cartItems.length === 0 || posStore.loading"
-              class="py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs cursor-pointer shadow-sm disabled:opacity-40"
+              class="py-3 rounded-2xl bg-brand-navy hover:bg-[#0F2C4D] text-white font-bold text-xs cursor-pointer shadow-sm disabled:opacity-40"
             >
               📱 إنستاباي [F3]
             </button>

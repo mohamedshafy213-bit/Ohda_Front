@@ -12,7 +12,7 @@
             <span>{{ workshopTitle }}</span>
           </h1>
           <p class="text-xs text-brand-gray dark:text-slate-400 mt-1">
-            {{ workshopSettings.slogan || 'نظام إدارة ورشة الصيانة والعناية بالسيارات' }} — مرحباً بك
+            {{ workshopSettings.slogan || 'منظومة إدارة مراكز السيارات' }} — مرحباً بك
             <span class="font-bold text-brand-accent">{{ authStore.userName }}</span>
             ({{ authStore.user?.roleName || 'مدير الورشة' }})
           </p>

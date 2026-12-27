@@ -34,7 +34,7 @@
           @click="openQuickAttendance"
           class="px-3.5 py-2 rounded-xl bg-purple-600/15 hover:bg-purple-600/25 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
         >
-          <span class="w-2 h-2 rounded-full bg-purple-600 animate-ping"></span>
+          <span class="w-2 h-2 rounded-full bg-brand-navy animate-ping"></span>
           <UserCheck class="w-4 h-4" />
           <span>تسجيل حضور</span>
         </button>
@@ -224,7 +224,7 @@
               <span>مؤكد</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-purple-600 shrink-0"></span>
+              <span class="w-3 h-3 rounded-full bg-brand-navy shrink-0"></span>
               <span>حضر بالورشة</span>
             </div>
             <div class="flex items-center gap-2">
@@ -1282,7 +1282,7 @@
             <button
               v-if="selectedBooking.status === 2 || selectedBooking.status === 1"
               @click="changeStatus(selectedBooking.id, 3)"
-              class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+              class="px-3 py-2 rounded-xl bg-brand-navy hover:bg-[#0F2C4D] text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Car class="w-3.5 h-3.5" />
               <span>تسجيل وصول (حضر)</span>
@@ -2968,7 +2968,7 @@ function getStatusDotColor(status) {
   switch (status) {
     case 1: return "bg-amber-500";
     case 2: return "bg-blue-600";
-    case 3: return "bg-purple-600";
+    case 3: return "bg-brand-navy";
     case 4: return "bg-cyan-500";
     case 5: return "bg-teal-600";
     case 6: return "bg-rose-500";

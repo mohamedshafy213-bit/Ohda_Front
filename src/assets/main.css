@@ -46,8 +46,8 @@ button:focus-visible,
 .p-select:focus,
 .p-select:focus-visible {
     outline: none !important;
-    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25) !important;
-    border-color: #10b981 !important;
+    box-shadow: 0 0 0 2px rgba(36, 125, 182, 0.25) !important;
+    border-color: #247DB6 !important;
 }
 
 /* Primary and Surface Palettes */
@@ -79,28 +79,81 @@ button:focus-visible,
 } */
 
 @theme {
-    --color-brand-light: #F7F9FC;
+    --color-brand-light: #F4F6F8;
     --color-brand-white: #FFFFFF;
-    --color-brand-dark: #101828;
-    --color-brand-accent: #21C87A;
-    --color-brand-soft: #DDF8EA;
-    --color-brand-gray: #667085;
+    --color-brand-dark: #0F172A;
+    --color-brand-accent: #247DB6;
+    --color-brand-soft: #D7EDF6;
+    --color-brand-gray: #64748B;
+    --color-brand-navy: #163D68;
+    --color-brand-on-accent: #FFFFFF;
+
+    /* Greens follow the Shaghal blue scale, as in the clinics system */
+    --color-emerald-50: #F0F7FC;
+    --color-emerald-100: #D7EDF6;
+    --color-emerald-200: #BCE0F3;
+    --color-emerald-300: #8AC7E7;
+    --color-emerald-400: #54A5D3;
+    --color-emerald-500: #247DB6;
+    --color-emerald-600: #1D6A9E;
+    --color-emerald-700: #175786;
+    --color-emerald-800: #14496F;
+    --color-emerald-900: #163D68;
+    --color-emerald-950: #0F172A;
+    --color-green-50: #F0F7FC;
+    --color-green-100: #D7EDF6;
+    --color-green-200: #BCE0F3;
+    --color-green-300: #8AC7E7;
+    --color-green-400: #54A5D3;
+    --color-green-500: #247DB6;
+    --color-green-600: #1D6A9E;
+    --color-green-700: #175786;
+    --color-green-800: #14496F;
+    --color-green-900: #163D68;
+    --color-green-950: #0F172A;
+    --color-teal-50: #F0F7FC;
+    --color-teal-100: #D7EDF6;
+    --color-teal-200: #BCE0F3;
+    --color-teal-300: #8AC7E7;
+    --color-teal-400: #54A5D3;
+    --color-teal-500: #247DB6;
+    --color-teal-600: #1D6A9E;
+    --color-teal-700: #175786;
+    --color-teal-800: #14496F;
+    --color-teal-900: #163D68;
+    --color-teal-950: #0F172A;
+}
+
+/* Text on accent-filled buttons and badges.
+   In the base layer so !important also beats the "!text-*" utilities. */
+@layer base {
+    :is([class~="bg-brand-accent"], [class~="!bg-brand-accent"]):is([class~="text-brand-dark"], [class~="!text-brand-dark"], [class~="text-surface-900"], [class~="!text-surface-900"]) {
+        color: var(--color-brand-on-accent) !important;
+    }
+}
+
+/* Lighter accent text so it stays readable on the dark topbar, sidebar and boxes */
+.app-shell-dark .text-brand-accent,
+.bg-brand-dark.text-brand-accent,
+.bg-brand-dark .text-brand-accent,
+.bg-slate-900 .text-brand-accent {
+    color: color-mix(in srgb, var(--color-brand-accent), white 38%);
 }
 
 /* Primary and Surface Palettes */
 :root {
     --p-primary-0: #eff6ff;
-    --p-primary-50: #DDF8EA;
-    --p-primary-100: #b5f2cf;
-    --p-primary-200: #8cecb3;
-    --p-primary-300: #5fe399;
-    --p-primary-400: #3ee08b;
-    --p-primary-500: #21C87A;
-    --p-primary-600: #1cb56c;
-    --p-primary-700: #179b5c;
-    --p-primary-800: #12824c;
-    --p-primary-900: #0d683c;
-    --p-primary-950: #074e2d;
+    --p-primary-50: #F0F7FC;
+    --p-primary-100: #D7EDF6;
+    --p-primary-200: #BCE0F3;
+    --p-primary-300: #8AC7E7;
+    --p-primary-400: #54A5D3;
+    --p-primary-500: #247DB6;
+    --p-primary-600: #1D6A9E;
+    --p-primary-700: #175786;
+    --p-primary-800: #14496F;
+    --p-primary-900: #163D68;
+    --p-primary-950: #0F172A;
 
     --p-surface-0: #ffffff;
     --p-surface-50: #F7F9FC;
@@ -112,7 +165,7 @@ button:focus-visible,
     --p-surface-600: #4B5563;
     --p-surface-700: #374151;
     --p-surface-800: #1F2937;
-    --p-surface-900: #101828;
+    --p-surface-900: #0F172A;
     --p-surface-950: #0B0F19;
     --p-content-border-radius: 8px;
 }
@@ -137,17 +190,17 @@ button:focus-visible,
 }
 
 :root[class="dark"] {
-    --p-primary-0: #074e2d;
-    --p-primary-50: #0d683c;
-    --p-primary-100: #12824c;
-    --p-primary-200: #179b5c;
-    --p-primary-300: #1cb56c;
-    --p-primary-400: #21C87A;
-    --p-primary-500: #3ee08b;
-    --p-primary-600: #5fe399;
-    --p-primary-700: #8cecb3;
-    --p-primary-800: #b5f2cf;
-    --p-primary-900: #DDF8EA;
+    --p-primary-0: #0F172A;
+    --p-primary-50: #163D68;
+    --p-primary-100: #14496F;
+    --p-primary-200: #175786;
+    --p-primary-300: #1D6A9E;
+    --p-primary-400: #247DB6;
+    --p-primary-500: #54A5D3;
+    --p-primary-600: #8AC7E7;
+    --p-primary-700: #BCE0F3;
+    --p-primary-800: #D7EDF6;
+    --p-primary-900: #F0F7FC;
     --p-primary-950: #eff6ff;
 
     --p-surface-0: #152238;
@@ -388,7 +441,7 @@ button:focus-visible,
             }
 
             .p-paginator-page.p-highlight {
-                background-color: #21C87A !important;
+                background-color: #247DB6 !important;
                 color: #101828 !important;
                 font-weight: 700 !important;
             }

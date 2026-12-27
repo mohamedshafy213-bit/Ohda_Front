@@ -1,7 +1,29 @@
 export default {
   ar: {
     ohda: {
-      systemTitle: "نظام إدارة ورشة الصيانة والعناية بالسيارات",
+      systemTitle: "شغال - منظومة إدارة مراكز السيارات",
+      brand: {
+        name: "شغال",
+        subtitle: "منظومة إدارة مراكز السيارات",
+        platform: "منظومة شغال",
+        hero: "كل شغل مركزك،",
+        heroHighlight: "شغّال بنظام وسهولة",
+        description: "منظومة شغال تجمع أوامر الشغل وقطع الغيار والخزينة وتذكيرات الصيانة ومتابعة العملاء في مكان واحد.",
+        features: {
+          jobsTitle: "أوامر الشغل والفواتير",
+          jobsDesc: "الخدمات وقطع الغيار والمدفوعات لكل سيارة في أمر واحد",
+          stockTitle: "المخزون والخزينة",
+          stockDesc: "خصم تلقائي للقطع، وتنبيه للنواقص، وإقفال يومي للخزينة",
+          branchesTitle: "متعدد الفروع",
+          branchesDesc: "بيانات كل فرع معزولة، وصلاحيات محددة لكل موظف"
+        },
+        rememberMe: "تذكر اسم المستخدم",
+        forgotPassword: "نسيت كلمة المرور؟",
+        forgotPasswordHelp: "تواصل مع مدير المركز لإعادة تعيين كلمة المرور الخاصة بك.",
+        showPassword: "إظهار كلمة المرور",
+        hidePassword: "إخفاء كلمة المرور",
+        enter: "دخول إلى المنظومة"
+      },
       uiEnhancements: {
         auditLog: {
           title: "سجل النشاطات",
@@ -539,7 +561,7 @@ export default {
         noGroups: "لم يتم إسناد أي مجموعات لهذه الخطوة بعد."
       },
       auth: {
-        loginTitle: "تسجيل الدخول - نظام العهدة",
+        loginTitle: "تسجيل الدخول - شغال",
         subTitle: "يرجى إدخال اسم المستخدم وكلمة المرور للمتابعة",
         username: "اسم المستخدم",
         password: "كلمة المرور",
@@ -686,7 +708,29 @@ export default {
   },
   en: {
     ohda: {
-      systemTitle: "Auto Workshop & Car Care Management",
+      systemTitle: "Shaghal - Auto Center Management",
+      brand: {
+        name: "Shaghal",
+        subtitle: "Auto Center Management System",
+        platform: "Shaghal Platform",
+        hero: "Your whole center,",
+        heroHighlight: "running smoothly",
+        description: "Shaghal brings job orders, spare parts, the cash drawer, service reminders and customer follow-up together in one place.",
+        features: {
+          jobsTitle: "Job orders & invoices",
+          jobsDesc: "Services, parts and payments for each car in one order",
+          stockTitle: "Stock & cash",
+          stockDesc: "Automatic parts deduction, low-stock alerts and daily cash closing",
+          branchesTitle: "Multi-branch",
+          branchesDesc: "Each branch's data is isolated, with set permissions per employee"
+        },
+        rememberMe: "Remember username",
+        forgotPassword: "Forgot password?",
+        forgotPasswordHelp: "Contact your center manager to reset your password.",
+        showPassword: "Show password",
+        hidePassword: "Hide password",
+        enter: "Sign in"
+      },
       uiEnhancements: {
         auditLog: {
           title: "Activity log",
@@ -1223,7 +1267,7 @@ export default {
         noGroups: "No user groups assigned to this step yet."
       },
       auth: {
-        loginTitle: "Login - Inventory & Asset System",
+        loginTitle: "Login - Shaghal",
         subTitle: "Please enter your username and password to continue",
         username: "Username",
         password: "Password",
