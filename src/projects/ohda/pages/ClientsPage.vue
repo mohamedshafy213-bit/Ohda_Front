@@ -419,7 +419,7 @@
           <button
             type="button"
             @click="crmTab = 'vehicles'"
-            class="px-4 py-2.5 border-b-2 flex items-center gap-2 transition-colors cursor-pointer"
+            class="px-4 py-2.5 border-b-2 flex shrink-0 whitespace-nowrap items-center gap-2 transition-colors cursor-pointer"
             :class="crmTab === 'vehicles' ? 'border-brand-accent text-brand-dark dark:text-white font-extrabold' : 'border-transparent text-brand-gray hover:text-brand-dark'"
           >
             <Car class="w-4 h-4 text-purple-600" />
@@ -429,7 +429,7 @@
           <button
             type="button"
             @click="crmTab = 'statement'"
-            class="px-4 py-2.5 border-b-2 flex items-center gap-2 transition-colors cursor-pointer"
+            class="px-4 py-2.5 border-b-2 flex shrink-0 whitespace-nowrap items-center gap-2 transition-colors cursor-pointer"
             :class="crmTab === 'statement' ? 'border-brand-accent text-brand-dark dark:text-white font-extrabold' : 'border-transparent text-brand-gray hover:text-brand-dark'"
           >
             <FileText class="w-4 h-4 text-blue-600" />
@@ -439,7 +439,7 @@
           <button
             type="button"
             @click="crmTab = 'history'"
-            class="px-4 py-2.5 border-b-2 flex items-center gap-2 transition-colors cursor-pointer"
+            class="px-4 py-2.5 border-b-2 flex shrink-0 whitespace-nowrap items-center gap-2 transition-colors cursor-pointer"
             :class="crmTab === 'history' ? 'border-brand-accent text-brand-dark dark:text-white font-extrabold' : 'border-transparent text-brand-gray hover:text-brand-dark'"
           >
             <Wrench class="w-4 h-4 text-emerald-600" />
@@ -449,7 +449,7 @@
           <button
             type="button"
             @click="crmTab = 'details'"
-            class="px-4 py-2.5 border-b-2 flex items-center gap-2 transition-colors cursor-pointer"
+            class="px-4 py-2.5 border-b-2 flex shrink-0 whitespace-nowrap items-center gap-2 transition-colors cursor-pointer"
             :class="crmTab === 'details' ? 'border-brand-accent text-brand-dark dark:text-white font-extrabold' : 'border-transparent text-brand-gray hover:text-brand-dark'"
           >
             <Info class="w-4 h-4 text-amber-600" />
@@ -1144,10 +1144,8 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-brand-dark dark:text-white mb-1">قراءة العداد الحالية (كم)</label>
-            <input
-              v-model.number="vehicleForm.currentMileage"
-              type="number"
-              min="0"
+            <MileageInput
+              v-model="vehicleForm.currentMileage"
               placeholder="54000"
               class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-brand-light/50 dark:bg-white/5 font-mono text-xs focus:border-brand-accent transition-all"
             />
@@ -1309,6 +1307,7 @@ import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
 import { useOhdaJobCardStore } from "../stores/useOhdaJobCardStore";
 import { useOhdaConfirmStore } from "../stores/useOhdaConfirmStore";
 import { useOhdaAuthStore } from "../stores/useOhdaAuthStore";
+import MileageInput from "../components/MileageInput.vue";
 import OhdaModal from "../components/OhdaModal.vue";
 import MultiPaymentMethodSelector from "../components/MultiPaymentMethodSelector.vue";
 import OhdaDataTable from "../components/OhdaDataTable.vue";

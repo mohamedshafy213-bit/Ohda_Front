@@ -82,7 +82,7 @@
 
     <!-- Main Navigation Mode Switcher -->
     <div class="bg-brand-white dark:bg-white/5 p-3 rounded-2xl border border-brand-gray/10 shadow-sm flex flex-wrap items-center justify-between gap-4 print:hidden">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 max-w-full overflow-x-auto no-scrollbar *:shrink-0">
         <button
           @click="activeView = 'employees'"
           class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2"

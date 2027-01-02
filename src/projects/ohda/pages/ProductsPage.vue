@@ -975,7 +975,7 @@
     >
       <div class="space-y-4 text-xs">
         <!-- Existing Packaging Options Table -->
-        <div v-if="productPackages.length" class="border border-brand-gray/10 rounded-2xl overflow-hidden">
+        <div v-if="productPackages.length" class="border border-brand-gray/10 rounded-2xl overflow-x-auto">
           <table class="w-full text-right text-xs">
             <thead class="bg-brand-light/70 dark:bg-white/5 border-b border-brand-gray/10 text-brand-dark dark:text-white font-bold">
               <tr>

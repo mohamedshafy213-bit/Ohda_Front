@@ -5,10 +5,25 @@
       <slot name="toolbar" />
     </div>
 
+    <!-- Phone: rows are cards without a header row, so sorting gets its own control -->
+    <div v-if="sortableColumns.length && items.length > 1" class="md:hidden flex items-center gap-2 text-xs text-brand-gray">
+      <label class="flex flex-1 items-center gap-2 min-w-0">
+        <span class="shrink-0">ترتيب حسب:</span>
+        <select v-model="sortField" class="flex-1 min-w-0 rounded-xl border border-brand-gray/25 bg-brand-white dark:bg-brand-dark px-3 py-2 text-brand-dark dark:text-white">
+          <option value="">الافتراضي</option>
+          <option v-for="col in sortableColumns" :key="col.field" :value="col.field">{{ col.header }}</option>
+        </select>
+      </label>
+      <button v-if="sortField" type="button" class="p-2.5 rounded-xl border border-brand-gray/25 bg-brand-white dark:bg-brand-dark" aria-label="عكس الترتيب" @click="sortOrder = -sortOrder">
+        <ArrowUp v-if="sortOrder === 1" class="w-4 h-4 text-brand-accent" />
+        <ArrowDown v-else class="w-4 h-4 text-brand-accent" />
+      </button>
+    </div>
+
     <!-- Table Container -->
     <div class="bg-brand-white dark:bg-brand-dark rounded-2xl border border-brand-gray/15 overflow-hidden shadow-xs">
       <div class="overflow-x-auto">
-        <table class="w-full text-xs text-right border-collapse" style="table-layout: fixed;">
+        <table class="ohda-cards w-full text-xs text-right border-collapse" style="table-layout: fixed;">
           <!-- Table Header -->
           <thead>
             <tr class="bg-brand-light/70 dark:bg-white/5 border-b border-brand-gray/15 text-brand-gray dark:text-brand-gray/80 font-bold select-none">
@@ -57,6 +72,7 @@
               <td
                 v-for="col in columns"
                 :key="col.field || col.header"
+                :data-label="col.header"
                 class="py-3.5 px-4 align-middle"
                 :class="[
                   col.align === 'center' ? 'text-center' : col.align === 'left' ? 'text-left' : 'text-right',
@@ -77,7 +93,7 @@
       </div>
 
       <!-- Clean Empty State (Displayed when not loading & 0 records) -->
-      <div v-if="!loading && paginatedItems.length === 0" class="p-12 text-center bg-brand-white dark:bg-brand-dark">
+      <div v-if="!loading && paginatedItems.length === 0" class="p-8 sm:p-12 text-center bg-brand-white dark:bg-brand-dark">
         <div class="w-16 h-16 rounded-3xl bg-brand-light dark:bg-white/5 text-brand-gray flex items-center justify-center mx-auto mb-3 border border-brand-gray/10">
           <component :is="emptyIcon || Inbox" class="w-8 h-8 text-brand-gray/70" />
         </div>
@@ -95,7 +111,7 @@
       <!-- Visible Pagination Bar -->
       <div
         v-if="totalRecordsCount > 0"
-        class="p-4 px-6 border-t border-brand-gray/10 bg-brand-light/30 dark:bg-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-gray"
+        class="p-3 sm:p-4 sm:px-6 border-t border-brand-gray/10 bg-brand-light/30 dark:bg-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-gray"
       >
         <!-- Range Summary -->
         <div class="flex items-center gap-2">
@@ -109,7 +125,7 @@
         </div>
 
         <!-- Controls (Rows per page + Page numbers + Prev/Next) -->
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center justify-center gap-3">
           <div class="flex items-center gap-1.5">
             <span class="text-[11px]">الصفوف:</span>
             <select
@@ -243,6 +259,8 @@ watch(() => props.items.length, () => {
     currentPage.value = Math.max(1, totalPages.value);
   }
 });
+
+const sortableColumns = computed(() => props.columns.filter(col => col.sortable && col.field));
 
 const sortedItems = computed(() => {
   if (!sortField.value) return props.items;

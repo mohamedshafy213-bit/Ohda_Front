@@ -4,6 +4,7 @@
     :title="confirmStore.title"
     :icon="confirmStore.isDestructive ? Trash2 : AlertCircle"
     maxWidth="max-w-md"
+    zIndex="z-[1300]"
     :closeOnBackdrop="false"
     @close="confirmStore.handleCancel"
   >

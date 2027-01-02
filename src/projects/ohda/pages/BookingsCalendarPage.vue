@@ -862,10 +862,8 @@
                     آخر قراءة: {{ vehicleLastMileage.toLocaleString() }} كم
                   </span>
                 </label>
-                <input
-                  v-model.number="bookingForm.odometer"
-                  type="number"
-                  min="0"
+                <MileageInput
+                  v-model="bookingForm.odometer"
                   placeholder="مثال: 125000"
                   class="w-full px-3 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono font-bold text-xs"
                 />
@@ -1581,10 +1579,8 @@
                   آخر قراءة: {{ walkInLastMileage.toLocaleString() }} كم
                 </span>
               </label>
-              <input
-                v-model.number="walkInForm.odometer"
-                type="number"
-                min="0"
+              <MileageInput
+                v-model="walkInForm.odometer"
                 placeholder="مثال: 95000"
                 class="w-full p-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white font-mono font-bold text-xs"
               />
@@ -1708,6 +1704,7 @@ import { useOhdaClientStore } from "../stores/useOhdaClientStore";
 import { useOhdaLookupStore } from "../stores/useOhdaLookupStore";
 import { useOhdaConfirmStore } from "../stores/useOhdaConfirmStore";
 import apiClient from "@/utilities/apiClient";
+import MileageInput from "../components/MileageInput.vue";
 import OhdaModal from "../components/OhdaModal.vue";
 import VehicleHistoryModal from "../components/VehicleHistoryModal.vue";
 import { buildBlankJobOrderHtml, printHtmlDocument } from "../utils/printHelper";
@@ -1964,6 +1961,14 @@ async function lookupPlate(plateRaw, mode = "booking") {
           life: 3000
         });
       }
+    } else if (mode === "booking") {
+      bookingForm.value.vehicleId = null;
+      vehicleRecentVisits.value = [];
+      vehicleLastMileage.value = null;
+    } else {
+      walkInForm.value.vehicleId = null;
+      walkInRecentVisits.value = [];
+      walkInLastMileage.value = null;
     }
   } catch (err) {
     console.error("Plate lookup error:", err);

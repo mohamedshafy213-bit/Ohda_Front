@@ -10,7 +10,7 @@
     >
       <div
         v-if="visible"
-        :class="[zIndex, 'fixed inset-0 flex items-center justify-center p-4 bg-brand-dark/50 backdrop-blur-xs']"
+        :class="[zIndex, 'fixed inset-0 flex items-end sm:items-center justify-center sm:p-4 bg-brand-dark/50 backdrop-blur-xs']"
         @click.self="closeOnBackdrop && close()"
       >
         <Transition
@@ -22,12 +22,12 @@
           leave-to-class="opacity-0 scale-95 translate-y-2"
         >
           <div
-            class="w-full bg-brand-white dark:bg-brand-dark rounded-3xl shadow-2xl border border-brand-gray/15 overflow-hidden flex flex-col max-h-[90vh] text-brand-dark dark:text-white"
+            class="w-full bg-brand-white dark:bg-brand-dark rounded-t-3xl sm:rounded-3xl shadow-2xl border border-brand-gray/15 overflow-hidden flex flex-col max-h-[94dvh] sm:max-h-[90vh] text-brand-dark dark:text-white"
             :class="maxWidthClass"
           >
             <!-- Header (Title + Description + Close button) -->
-            <div class="p-5 px-6 border-b border-brand-gray/10 flex items-start justify-between gap-4 shrink-0 bg-brand-white/80 dark:bg-brand-dark/80 backdrop-blur-sm z-10">
-              <div class="flex items-start gap-3">
+            <div class="p-4 sm:p-5 sm:px-6 border-b border-brand-gray/10 flex items-start justify-between gap-4 shrink-0 bg-brand-white/80 dark:bg-brand-dark/80 backdrop-blur-sm z-10">
+              <div class="flex items-start gap-3 min-w-0">
                 <div
                   v-if="icon"
                   class="w-10 h-10 rounded-2xl bg-brand-soft dark:bg-brand-accent/15 text-brand-accent flex items-center justify-center shrink-0 border border-brand-accent/20 mt-0.5"
@@ -56,14 +56,14 @@
             </div>
 
             <!-- Scrollable Body with Padding -->
-            <div class="p-6 overflow-y-auto flex-1 space-y-4">
+            <div class="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 space-y-4">
               <slot />
             </div>
 
             <!-- Sticky Footer with Actions -->
             <div
               v-if="$slots.footer"
-              class="p-4 px-6 border-t border-brand-gray/10 bg-brand-light/40 dark:bg-brand-dark/90 flex items-center justify-end gap-3 shrink-0 sticky bottom-0 z-10"
+              class="ohda-modal-footer p-3 sm:p-4 sm:px-6 border-t border-brand-gray/10 bg-brand-light/40 dark:bg-brand-dark/90 flex flex-wrap items-center justify-end gap-3 shrink-0 sticky bottom-0 z-10"
             >
               <slot name="footer" :close="close" />
             </div>

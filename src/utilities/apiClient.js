@@ -143,6 +143,19 @@ apiClient.interceptors.response.use(
         }
         const msg = data?.returnMessage || getLocalizedText("تعارض في البيانات. السجل موجود مسبقاً أو مرتبط بعمليات أخرى.", "Data conflict: Record already exists or is in use.");
         toastStore.addErrorToast(msg);
+      } else if (status === 400 && data?.code === "LOWER_MILEAGE") {
+        // The reading is below the last recorded one. Ask, then resend the same request with the confirmation.
+        return useOhdaConfirmStore().showConfirm({
+          title: "قراءة العداد أقل من آخر قراءة مسجلة",
+          message: data.returnMessage,
+          confirmText: "نعم، القراءة صحيحة واحفظها",
+          cancelText: "رجوع لتعديل القراءة",
+          isDestructive: false
+        }).then((confirmed) => {
+          if (!confirmed) return Promise.reject(error);
+          const body = typeof error.config.data === "string" ? JSON.parse(error.config.data) : error.config.data;
+          return apiClient.request({ ...error.config, data: { ...body, confirmLowerMileage: true } });
+        });
       } else if (status === 400 || status === 422) {
         let msg = data?.returnMessage || data?.title;
         if (!msg && data?.errors && typeof data.errors === "object") {

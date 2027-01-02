@@ -358,7 +358,7 @@
         </div>
 
         <!-- Statement Table -->
-        <div class="border border-brand-gray/15 rounded-xl overflow-hidden">
+        <div class="border border-brand-gray/15 rounded-xl overflow-x-auto">
           <table class="w-full text-right text-xs">
             <thead class="bg-brand-light/70 dark:bg-white/5 text-brand-gray font-bold">
               <tr>

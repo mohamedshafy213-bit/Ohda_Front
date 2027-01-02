@@ -403,7 +403,7 @@ function buildFallbackHistoryObject(visits, overrideVehicle = null) {
       currentMileage: overrideVehicle?.currentMileage || maxKm
     },
     totalVisits: mapped.length,
-    lastRecordedMileage: maxKm || overrideVehicle?.currentMileage || 0,
+    lastRecordedMileage: overrideVehicle?.currentMileage || maxKm || 0,
     totalSpent,
     history: mapped
   };

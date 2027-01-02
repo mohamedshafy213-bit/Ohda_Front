@@ -8,53 +8,53 @@
       <button type="button" class="rounded-lg border border-white/50 px-3 py-1 hover:bg-orange-600" @click="exitBackdatedMode">إنهاء وضع التاريخ السابق</button>
     </div>
     <!-- Topbar Navigation -->
-    <header class="app-shell-dark bg-brand-dark border-b border-white/10 sticky top-0 z-40 backdrop-blur-md px-4 py-3 flex items-center justify-between text-white">
+    <header class="app-shell-dark bg-brand-dark border-b border-white/10 sticky top-0 z-40 backdrop-blur-md px-3 py-2 md:px-4 md:py-3 flex items-center justify-between gap-2 text-white">
       <!-- Brand & Sidebar Toggle (Mobile + Desktop) -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 md:gap-3 min-w-0">
         <button
           type="button"
           @click="toggleSidebar"
-          class="text-slate-300 hover:text-white hover:bg-white/10 p-1.5 rounded-xl border border-white/10 transition-colors cursor-pointer"
+          class="shrink-0 text-slate-300 hover:text-white hover:bg-white/10 p-2 md:p-1.5 rounded-xl border border-white/10 transition-colors cursor-pointer"
           :title="currentLocale === 'ar' ? (desktopSidebarOpen ? 'إغلاق القائمة الجانبية لعرض الصفحة كاملة' : 'فتح القائمة الجانبية') : (desktopSidebarOpen ? 'Hide Sidebar' : 'Show Sidebar')"
         >
           <PanelRightClose v-if="desktopSidebarOpen" class="w-5 h-5 hidden md:block text-brand-accent" />
           <PanelRightOpen v-else class="w-5 h-5 hidden md:block text-brand-accent" />
           <Menu class="w-5 h-5 md:hidden" />
         </button>
-        <router-link :to="authStore.isSuperAdmin ? '/ohda/branches' : '/ohda/dashboard'" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform overflow-hidden">
+        <router-link :to="authStore.isSuperAdmin ? '/ohda/branches' : '/ohda/dashboard'" class="flex items-center gap-2 md:gap-3 group min-w-0">
+          <div class="w-9 h-9 md:w-10 md:h-10 shrink-0 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform overflow-hidden">
             <img v-if="branchSettings.logoUrl" :src="branchSettings.logoUrl" alt="شعار المركز" class="w-full h-full object-cover" />
             <ShaghalLogo v-else class="w-6 h-6" />
           </div>
-          <div>
-            <h1 class="text-base font-bold text-white tracking-wide group-hover:text-brand-accent transition-colors">
+          <div class="min-w-0">
+            <h1 class="truncate text-sm md:text-base font-bold text-white tracking-wide group-hover:text-brand-accent transition-colors">
               {{ displayBranchName }}
             </h1>
-            <span class="text-[10px] text-brand-accent font-semibold block">{{ $t("ohda.brand.platform") }}</span>
+            <span class="truncate text-[10px] text-brand-accent font-semibold block">{{ $t("ohda.brand.platform") }}</span>
           </div>
         </router-link>
       </div>
 
       <!-- Global Search Bar in Header (Ctrl+K) -->
-      <div class="flex-1 max-w-md mx-4 hidden md:block">
+      <div class="flex-1 min-w-0 max-w-md md:mx-1 lg:mx-4 hidden md:block">
         <button
           type="button"
           @click="showGlobalSearch = true"
-          class="w-full flex items-center justify-between px-3.5 py-1.5 bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white border border-white/10 rounded-xl text-xs transition-all cursor-pointer shadow-xs"
+          class="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white border border-white/10 rounded-xl text-xs transition-all cursor-pointer shadow-xs"
           title="البحث الموحد في النظام (Ctrl+K)"
         >
-          <div class="flex items-center gap-2">
-            <Search class="w-3.5 h-3.5 text-brand-accent" />
-            <span class="text-slate-400">بحث سريع في الورشة (عميل، هاتف، لوحة، صنف، فاتورة)...</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <Search class="w-3.5 h-3.5 shrink-0 text-brand-accent" />
+            <span class="truncate text-slate-400">بحث سريع في الورشة (عميل، هاتف، لوحة، صنف، فاتورة)...</span>
           </div>
-          <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-400 border border-white/10">
+          <kbd class="hidden lg:inline shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-400 border border-white/10">
             Ctrl+K
           </kbd>
         </button>
       </div>
 
-      <!-- Right Header Tools: Language Switcher, Notifications, Profile & Logout -->
-      <div class="flex items-center gap-3">
+      <!-- Right Header Tools: Language Switcher, Notifications, Profile & Logout (phones find the rest in the side menu) -->
+      <div class="flex items-center gap-2 md:gap-3 shrink-0">
         <!-- Mobile Search Button -->
         <button
           @click="showGlobalSearch = true"
@@ -66,7 +66,7 @@
         <!-- Page Help Guide Button -->
         <button
           @click="showPageHelp = true"
-          class="px-3 py-1.5 bg-brand-accent/20 hover:bg-brand-accent/30 text-brand-accent border border-brand-accent/40 rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer font-bold shadow-sm"
+          class="hidden md:flex px-3 py-1.5 bg-brand-accent/20 hover:bg-brand-accent/30 text-brand-accent border border-brand-accent/40 rounded-xl text-xs items-center gap-1.5 transition-all cursor-pointer font-bold shadow-sm"
           :title="currentLocale === 'ar' ? 'دليل استخدام الصفحة (F1)' : 'Page Help Guide (F1)'"
         >
           <HelpCircle class="w-4 h-4 text-brand-accent" />
@@ -76,7 +76,7 @@
         <!-- Language Switcher -->
         <button
           @click="toggleLanguage"
-          class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl text-xs flex items-center gap-2 transition-all cursor-pointer"
+          class="hidden md:flex px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl text-xs items-center gap-2 transition-all cursor-pointer"
         >
           <Globe class="w-4 h-4 text-brand-accent" />
           <span class="font-bold">{{ currentLocale === 'ar' ? 'EN' : 'عربي' }}</span>
@@ -97,7 +97,7 @@
           <!-- Notifications Panel -->
           <div
             v-if="showNotifications"
-            class="absolute end-0 mt-2 w-80 bg-brand-dark border border-white/10 rounded-2xl shadow-2xl p-4 z-50 space-y-3"
+            class="fixed inset-x-3 top-16 md:absolute md:inset-x-auto md:top-auto md:end-0 md:mt-2 md:w-80 bg-brand-dark border border-white/10 rounded-2xl shadow-2xl p-4 z-50 space-y-3"
           >
             <div class="flex items-center justify-between border-b border-white/10 pb-2">
               <h3 class="text-xs font-bold text-white flex items-center gap-2">
@@ -125,7 +125,7 @@
         </div>
 
         <!-- User Profile & Role Pill -->
-        <div class="hidden sm:flex items-center gap-2 px-3 py-1 bg-white/10 border border-white/10 rounded-xl">
+        <div class="hidden lg:flex items-center gap-2 px-3 py-1 bg-white/10 border border-white/10 rounded-xl">
           <User class="w-4 h-4 text-brand-accent" />
           <div class="text-start">
             <span class="text-xs font-bold text-white block">{{ authStore.userName }}</span>
@@ -140,7 +140,7 @@
         <router-link
           v-if="!authStore.isSuperAdmin"
           to="/ohda/settings"
-          class="p-2 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl transition-all cursor-pointer"
+          class="hidden md:block p-2 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl transition-all cursor-pointer"
           :title="currentLocale === 'ar' ? 'إعدادات وهوية المركز' : 'Workshop Settings'"
         >
           <Sliders class="w-4 h-4 text-brand-accent" />
@@ -149,7 +149,7 @@
         <!-- Change Password Button -->
         <button
           @click="showChangePasswordModal = true"
-          class="p-2 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl transition-all cursor-pointer"
+          class="hidden md:block p-2 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl transition-all cursor-pointer"
           :title="currentLocale === 'ar' ? 'تغيير كلمة المرور' : 'Change Password'"
         >
           <KeyRound class="w-4 h-4 text-brand-accent" />
@@ -158,7 +158,7 @@
         <!-- Logout Button -->
         <button
           @click="logout"
-          class="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl transition-all cursor-pointer"
+          class="hidden md:block p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl transition-all cursor-pointer"
           title="تسجيل الخروج"
         >
           <LogOut class="w-4 h-4" />
@@ -171,14 +171,14 @@
       <div
         v-if="sidebarOpen"
         @click="sidebarOpen = false"
-        class="fixed inset-0 bg-black/50 z-40 md:hidden"
+        class="fixed inset-0 bg-black/50 z-[55] md:hidden"
       ></div>
 
       <!-- Sidebar Navigation -->
       <aside
         :class="[
           'app-shell-dark w-64 bg-brand-dark border-e border-white/10 shrink-0 backdrop-blur transition-all duration-300 z-30 flex-col h-[calc(100vh-3.75rem)]',
-          sidebarOpen ? 'flex fixed inset-y-0 start-0 top-[3.75rem] shadow-2xl z-50' : 'hidden',
+          sidebarOpen ? 'max-md:flex max-md:fixed max-md:inset-y-0 max-md:start-0 max-md:h-dvh max-md:w-[82vw] max-md:max-w-80 max-md:shadow-2xl max-md:z-[60]' : 'max-md:hidden',
           desktopSidebarOpen ? 'md:flex md:sticky md:top-[3.75rem]' : 'md:hidden'
         ]"
       >
@@ -231,7 +231,7 @@
                 v-for="item in group.items"
                 :key="item.path"
                 :to="item.path"
-                class="flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-semibold transition-all group"
+                class="flex items-center justify-between px-3 py-2.5 md:py-1.5 rounded-xl text-xs font-semibold transition-all group"
                 :class="$route.path === item.path ? 'bg-brand-accent/15 text-brand-accent border border-brand-accent/30 font-bold shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'"
               >
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -253,7 +253,26 @@
         </nav>
 
         <!-- Sidebar Bottom Footer: Logout & Version -->
-        <div class="p-3 border-t border-white/10 bg-brand-dark/95 backdrop-blur shrink-0 space-y-2.5">
+        <div class="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-white/10 bg-brand-dark/95 backdrop-blur shrink-0 space-y-2.5">
+          <!-- Phone: the tools that do not fit in the top bar -->
+          <div class="md:hidden space-y-2">
+            <div class="flex items-center gap-2 px-1 text-xs text-white min-w-0">
+              <User class="w-4 h-4 text-brand-accent shrink-0" />
+              <span class="font-bold truncate">{{ authStore.userName }}</span>
+              <span class="text-[10px] text-slate-400 truncate">{{ authStore.user?.roleName }}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[10px] font-bold text-slate-300">
+              <button type="button" class="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 py-2" @click="sidebarOpen = false; showPageHelp = true">
+                <HelpCircle class="w-4 h-4 text-brand-accent" />{{ currentLocale === 'ar' ? 'دليل الصفحة' : 'Guide' }}
+              </button>
+              <button type="button" class="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 py-2" @click="toggleLanguage">
+                <Globe class="w-4 h-4 text-brand-accent" />{{ currentLocale === 'ar' ? 'English' : 'عربي' }}
+              </button>
+              <button type="button" class="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 py-2" @click="sidebarOpen = false; showChangePasswordModal = true">
+                <KeyRound class="w-4 h-4 text-brand-accent" />{{ currentLocale === 'ar' ? 'كلمة المرور' : 'Password' }}
+              </button>
+            </div>
+          </div>
           <!-- Sidebar Logout Button -->
           <button
             @click="logout"
@@ -275,7 +294,7 @@
       </aside>
 
       <!-- Main Content Router Area -->
-      <main class="flex-1 min-w-0 overflow-y-auto p-6 bg-brand-light dark:bg-brand-dark/40">
+      <main class="flex-1 min-w-0 md:overflow-y-auto p-3 pb-24 sm:p-4 sm:pb-24 md:p-6 bg-brand-light dark:bg-brand-dark/40">
         <section
           v-if="operations.status?.nextRequired"
           class="mb-5 flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-right sm:flex-row sm:items-center sm:justify-between"
@@ -293,6 +312,24 @@
         <router-view />
       </main>
     </div>
+
+    <!-- Phone: bottom navigation to the daily screens -->
+    <nav class="app-shell-dark md:hidden fixed bottom-0 inset-x-0 z-40 flex bg-brand-dark border-t border-white/10 px-1 pb-[env(safe-area-inset-bottom)]" aria-label="التنقل السريع">
+      <router-link
+        v-for="item in quickNav"
+        :key="item.path"
+        :to="item.path"
+        class="flex-1 min-w-0 flex flex-col items-center gap-1 py-2 text-[10px] font-bold"
+        :class="$route.path === item.path ? 'text-brand-accent' : 'text-slate-400'"
+      >
+        <component :is="getIconComponent(item.icon)" class="w-5 h-5" />
+        <span class="truncate max-w-full px-1">{{ item.short }}</span>
+      </router-link>
+      <button type="button" class="flex-1 min-w-0 flex flex-col items-center gap-1 py-2 text-[10px] font-bold text-slate-400" @click="sidebarOpen = true">
+        <Menu class="w-5 h-5" />
+        <span>{{ currentLocale === 'ar' ? 'المزيد' : 'More' }}</span>
+      </button>
+    </nav>
 
     <!-- Global Interactive Page Help Drawer -->
     <PageHelpDrawer v-model="showPageHelp" />
@@ -350,6 +387,7 @@ function getIconComponent(iconName) {
   return LucideIcons[iconName] || LucideIcons.FileText;
 }
 
+const sidebarOpen = ref(false);
 const router = useRouter();
 const route = useRoute();
 const authStore = useOhdaAuthStore();
@@ -408,7 +446,6 @@ async function refreshOperationalStatus(showWelcome = false) {
   if (confirmed) router.push("/ohda/finance");
 }
 
-const sidebarOpen = ref(false);
 const desktopSidebarOpen = ref(localStorage.getItem("ohda_sidebar_open") !== "false");
 const showNotifications = ref(false);
 
@@ -704,6 +741,23 @@ const groupedNav = computed(() => {
   return groups;
 });
 
+const QUICK_NAV = {
+  "/ohda/bookings-calendar": ["الحجوزات", "Bookings"],
+  "/ohda/jobs": ["أوامر الشغل", "Jobs"],
+  "/ohda/clients": ["العملاء", "Clients"],
+  "/ohda/pos": ["البيع", "POS"],
+  "/ohda/dashboard": ["الرئيسية", "Home"],
+  "/ohda/branches": ["الفروع", "Branches"],
+  "/ohda/users": ["المستخدمون", "Users"]
+};
+const quickNav = computed(() => {
+  const shown = new Map(groupedNav.value.flatMap(g => g.items).map(item => [item.path, item]));
+  return Object.entries(QUICK_NAV)
+    .filter(([path]) => shown.has(path))
+    .slice(0, 4)
+    .map(([path, names]) => ({ ...shown.get(path), short: names[currentLocale.value === "ar" ? 0 : 1] }));
+});
+
 function toggleLanguage() {
   const target = currentLocale.value === "ar" ? "en" : "ar";
   setLocale(target);
@@ -718,6 +772,7 @@ function logout() {
 watch(
   () => route.path,
   (currentPath) => {
+    sidebarOpen.value = false;
     refreshOperationalStatus(false).catch((error) => console.error("Could not load branch operations status", error));
     if (!currentPath) return;
     for (const group of groupedNav.value) {

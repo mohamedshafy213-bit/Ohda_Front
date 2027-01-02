@@ -221,7 +221,7 @@
         <div class="flex items-center gap-2 border-b border-brand-gray/10 pb-3">
           <select
             v-model="selectedClientId"
-            class="flex-1 text-xs p-2.5 rounded-xl border border-brand-gray/20 bg-brand-light/40 dark:bg-white/5 font-semibold text-brand-dark dark:text-white"
+            class="flex-1 min-w-0 text-xs p-2.5 rounded-xl border border-brand-gray/20 bg-brand-light/40 dark:bg-white/5 font-semibold text-brand-dark dark:text-white"
           >
             <option :value="null">عميل نقدي مباشر (بدون تسجيل)</option>
             <option v-for="c in clients" :key="c.id" :value="c.id" class="bg-white dark:bg-slate-800">

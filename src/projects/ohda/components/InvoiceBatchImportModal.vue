@@ -458,9 +458,8 @@
 
                   <!-- Odometer / km -->
                   <td class="p-2">
-                    <input
-                      type="number"
-                      v-model.number="item.odometer"
+                    <MileageInput
+                      v-model="item.odometer"
                       placeholder="كم"
                       class="w-20 px-1.5 py-1 rounded border border-brand-gray/25 bg-transparent font-mono text-xs focus:border-brand-accent focus:outline-none"
                     />
@@ -726,6 +725,7 @@
 </template>
 
 <script setup>
+import MileageInput from "./MileageInput.vue";
 import { ref, computed } from "vue";
 import apiClient from "@/utilities/apiClient";
 import { useToastStore } from "@/stores/toastStore";

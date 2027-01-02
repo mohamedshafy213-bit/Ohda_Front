@@ -536,10 +536,8 @@
             </div>
             <div>
               <label class="block font-semibold mb-1">عداد الكيلومترات (كم)</label>
-              <input
-                v-model.number="form.odometer"
-                type="number"
-                min="0"
+              <MileageInput
+                v-model="form.odometer"
                 placeholder="مثال: 65000"
                 class="w-full px-3.5 py-2 rounded-xl border border-brand-gray/25 bg-white dark:bg-brand-dark text-brand-dark dark:text-white text-xs font-mono focus:border-brand-accent transition-all"
               />
@@ -1307,7 +1305,7 @@
           </label>
           <label class="space-y-1">
             <span class="font-semibold">قراءة العداد</span>
-            <input v-model.number="customerDetailsForm.odometer" type="number" min="0" class="w-full rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark px-3 py-2" />
+            <MileageInput v-model="customerDetailsForm.odometer" class="w-full rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark px-3 py-2" />
           </label>
           <label class="space-y-1 sm:col-span-2">
             <span class="font-semibold">سبب التعديل *</span>
@@ -1440,9 +1438,8 @@
           </div>
           <div>
             <label class="block font-semibold text-brand-gray mb-1">قراءة العداد</label>
-            <input
+            <MileageInput
               v-model="blankJobForm.odometer"
-              type="number"
               placeholder="كم"
               class="w-full px-2.5 py-1.5 rounded-lg border border-brand-gray/25 bg-white dark:bg-brand-dark font-mono text-xs focus:border-brand-accent focus:outline-none"
             />
@@ -1561,6 +1558,7 @@ import { useOhdaFinanceStore } from "../stores/useOhdaFinanceStore";
 import { useToastStore } from "@/stores/toastStore";
 import apiClient from "@/utilities/apiClient";
 import OhdaDataTable from "../components/OhdaDataTable.vue";
+import MileageInput from "../components/MileageInput.vue";
 import OhdaModal from "../components/OhdaModal.vue";
 import InvoiceBatchImportModal from "../components/InvoiceBatchImportModal.vue";
 import MultiPaymentMethodSelector from "../components/MultiPaymentMethodSelector.vue";

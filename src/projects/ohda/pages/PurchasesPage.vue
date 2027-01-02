@@ -749,7 +749,7 @@
       </div>
 
       <!-- STICKY BOTTOM ACTION BAR -->
-      <div class="fixed bottom-0 left-0 right-0 z-40 bg-brand-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-brand-gray/20 shadow-2xl px-6 py-3.5">
+      <div class="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] md:bottom-0 left-0 right-0 z-40 bg-brand-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-brand-gray/20 shadow-2xl px-3 py-2.5 md:px-6 md:py-3.5">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
           <div class="flex flex-wrap items-center gap-5">
             <div>
@@ -832,7 +832,7 @@
           </div>
         </div>
 
-        <div class="border border-brand-gray/15 rounded-xl overflow-hidden">
+        <div class="border border-brand-gray/15 rounded-xl overflow-x-auto">
           <table class="w-full text-right text-xs">
             <thead class="bg-brand-light/60 dark:bg-white/5 text-brand-gray font-bold">
               <tr>

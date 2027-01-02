@@ -35,7 +35,7 @@
         </select>
 
         <!-- Custom Date Range Picker by Day -->
-        <div class="flex items-center gap-1 bg-black/5 dark:bg-white/5 px-2 py-1 rounded-xl border border-brand-gray/20 dark:border-white/10 text-xs">
+        <div class="flex flex-wrap items-center gap-1 max-w-full bg-black/5 dark:bg-white/5 px-2 py-1 rounded-xl border border-brand-gray/20 dark:border-white/10 text-xs">
           <CalendarDays class="w-3.5 h-3.5 text-brand-gray dark:text-slate-400 shrink-0" />
           <span class="text-[11px] text-slate-500 font-medium">من:</span>
           <input
